@@ -213,7 +213,16 @@ const TechText = ({
       invalidateLayout();
     };
 
-    const family = (s: Settings) => s.fontFamily || getComputedStyle(container).fontFamily || 'sans-serif';
+    const resolveCssVars = (raw: string) =>
+      raw.replace(/var\(\s*(--[^,\s)]+)\s*(?:,\s*([^)]+))?\)/g, (_, name: string, fallback?: string) => {
+        const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        return value || (fallback ? fallback.trim() : '');
+      });
+
+    const family = (s: Settings) => {
+      const raw = s.fontFamily || getComputedStyle(container).fontFamily || 'sans-serif';
+      return raw.includes('var(') ? resolveCssVars(raw) || 'sans-serif' : raw;
+    };
     const fontFor = (s: Settings, size: number) => `${s.fontWeight} ${size}px ${family(s)}`;
 
     const palette = (s: Settings) => {

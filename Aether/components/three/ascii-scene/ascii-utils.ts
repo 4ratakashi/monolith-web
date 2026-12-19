@@ -58,10 +58,8 @@ export function createCharAtlasTexture(ramp: string = DEFAULT_CHAR_RAMP): {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    // White glyph alpha is read by the ASCII shader; final colors come from token uniforms.
-    ctx.fillStyle = getComputedStyle(document.documentElement)
-      .getPropertyValue('--color-text-inverse')
-      .trim() || 'rgb(255, 255, 255)';
+    // Glyph alpha is read by the ASCII shader; final colors come from token uniforms.
+    ctx.fillStyle = readCssToken('--color-text-inverse', '--color-text-primary');
 
     for (let i = 0; i < charCount; i++) {
       ctx.fillText(safeRamp[i], i * glyphWidth + glyphWidth / 2, glyphHeight / 2 + 2);

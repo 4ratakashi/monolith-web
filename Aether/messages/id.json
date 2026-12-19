@@ -6,6 +6,20 @@
     "contact": "HUBUNGI"
   },
   "home": {
+    "hero": {
+      "index": "01",
+      "label": "AETHER / REALM",
+      "coord": "06.2088° S / 106.8456° E",
+      "title_primary": "Beyond the Ordinary",
+      "title_secondary": "Where Ideas Take Form",
+      "description": "Eksplorasi teknologi, desain, dan ekspresi visual — diwujudkan menjadi pengalaman digital yang bermakna.",
+      "explore_cta": "Jelajahi Karya",
+      "scene_aria": "Megastruktur 3D ASCII interaktif",
+      "scene_loading": "Memuat megastruktur…",
+      "scene_fallback": "Scene ASCII tidak tersedia — pratinjau statis aktif",
+      "scene_state_ready": "RENDER / ASCII",
+      "scene_state_loading": "INIT / STREAM"
+    },
     "tagline": "Developer & Designer yang membangun sistem presisi dengan estetika taktis.",
     "cta_projects": "LIHAT PROYEK",
     "cta_contact": "HUBUNGI SAYA",

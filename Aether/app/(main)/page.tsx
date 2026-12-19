@@ -7,8 +7,9 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   return (
-    <main className="w-full bg-[#111216]">
+    <main className="w-full bg-[var(--color-bg-deep)]">
       <Hero />
+      <div id="introduction" aria-hidden="true" />
     </main>
   );
 }
