@@ -4,7 +4,9 @@
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  opacity: 0.62;
+  opacity: 0.48;
+  filter: blur(28px);
+  transform: scale(1.08);
   background-color: var(--color-bg-deep);
 }
 

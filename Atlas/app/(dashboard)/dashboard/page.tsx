@@ -315,6 +315,7 @@ export default async function AdminDashboard({ searchParams }: DashboardPageProp
         </div>
       ),
       colSpan: 2,
+      rowSpan: 2,
     },
     {
       id: 'recent-contacts',
@@ -349,6 +350,7 @@ export default async function AdminDashboard({ searchParams }: DashboardPageProp
         </div>
       ),
       colSpan: 2,
+      rowSpan: 2,
     },
   ];
 

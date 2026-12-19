@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ArrowLeft, Save, Loader2, Plus, ArrowUp, ArrowDown, Trash2 } from 'lucide-react';
+import { ArrowLeft, Save, Loader2, Plus, ArrowUp, ArrowDown, Trash2, Image as ImageIcon } from 'lucide-react';
 import { apiFetchBrowser } from '../../lib/api/client-browser';
 import type { PostSummary, PostCategory, PostStatus } from '../../lib/api/posts';
 import type { SeriesDetail } from '../../lib/api/series';
@@ -34,6 +34,8 @@ interface PlaylistItem {
   postId: string;
   title: string;
   slug: string;
+  excerpt: string;
+  coverImage: string | null;
 }
 
 interface SeriesFormProps {
@@ -53,7 +55,13 @@ export function SeriesForm({ initialData, availableArticles }: SeriesFormProps) 
     if (initialData?.posts) {
       return [...initialData.posts]
         .sort((a, b) => a.order - b.order)
-        .map((sp) => ({ postId: sp.postId, title: sp.post.title, slug: sp.post.slug }));
+        .map((sp) => ({
+          postId: sp.postId,
+          title: sp.post.title,
+          slug: sp.post.slug,
+          excerpt: sp.post.excerpt ?? '',
+          coverImage: sp.post.coverImage ?? null,
+        }));
     }
     return [];
   });
@@ -98,7 +106,16 @@ export function SeriesForm({ initialData, availableArticles }: SeriesFormProps) 
       alert('This article is already in the playlist');
       return;
     }
-    setPlaylist((prev) => [...prev, { postId: found.id, title: found.title, slug: found.slug }]);
+    setPlaylist((prev) => [
+      ...prev,
+      {
+        postId: found.id,
+        title: found.title,
+        slug: found.slug,
+        excerpt: found.excerpt ?? '',
+        coverImage: found.coverImage ?? null,
+      },
+    ]);
     setSelectedArticleId('');
   }
 
@@ -319,37 +336,56 @@ export function SeriesForm({ initialData, availableArticles }: SeriesFormProps) 
                 <div className={styles.playlistList}>
                   {playlist.map((item, index) => (
                     <div key={item.postId} className={styles.playlistItem}>
-                      <div className={styles.itemLeft}>
-                        <span className={styles.orderBadge}>Part {index + 1}</span>
-                        <span className={styles.itemTitle} title={item.title}>{item.title}</span>
+                      <div className={styles.itemCover}>
+                        {item.coverImage ? (
+                          <img
+                            src={item.coverImage}
+                            alt=""
+                            aria-hidden="true"
+                            className={styles.itemCoverImg}
+                          />
+                        ) : (
+                          <div className={styles.itemCoverPlaceholder} aria-hidden="true">
+                            <ImageIcon size={20} />
+                          </div>
+                        )}
                       </div>
-                      <div className={styles.itemControls}>
-                        <button
-                          type="button"
-                          onClick={() => handleMoveUp(index)}
-                          disabled={index === 0}
-                          className={styles.controlBtn}
-                          aria-label="Move up"
-                        >
-                          <ArrowUp size={13} aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleMoveDown(index)}
-                          disabled={index === playlist.length - 1}
-                          className={styles.controlBtn}
-                          aria-label="Move down"
-                        >
-                          <ArrowDown size={13} aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleRemove(index)}
-                          className={`${styles.controlBtn} ${styles.removeBtn}`}
-                          aria-label={`Remove ${item.title} from playlist`}
-                        >
-                          <Trash2 size={13} aria-hidden="true" />
-                        </button>
+                      <div className={styles.itemBody}>
+                        <div className={styles.itemHeader}>
+                          <span className={styles.orderBadge}>Part {index + 1}</span>
+                          <div className={styles.itemControls}>
+                            <button
+                              type="button"
+                              onClick={() => handleMoveUp(index)}
+                              disabled={index === 0}
+                              className={styles.controlBtn}
+                              aria-label="Move up"
+                            >
+                              <ArrowUp size={13} aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleMoveDown(index)}
+                              disabled={index === playlist.length - 1}
+                              className={styles.controlBtn}
+                              aria-label="Move down"
+                            >
+                              <ArrowDown size={13} aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRemove(index)}
+                              className={`${styles.controlBtn} ${styles.removeBtn}`}
+                              aria-label={`Remove ${item.title} from playlist`}
+                            >
+                              <Trash2 size={13} aria-hidden="true" />
+                            </button>
+                          </div>
+                        </div>
+                        <p className={styles.itemTitle} title={item.title}>{item.title}</p>
+                        {item.excerpt && (
+                          <p className={styles.itemExcerpt}>{item.excerpt}</p>
+                        )}
                       </div>
                     </div>
                   ))}

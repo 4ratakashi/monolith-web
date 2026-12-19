@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @import "../../Packages/ui/src/styles/theme.css";
 
+:root {
+  --glass-panel-bg:          color-mix(in srgb, var(--color-bg-canvas) 58%, transparent);
+  --glass-card-bg:           color-mix(in srgb, var(--color-bg-surface) 68%, transparent);
+  --glass-card-hover-bg:     color-mix(in srgb, var(--color-bg-elevated) 76%, transparent);
+}
+
 @layer base {
   body {
     background-color: var(--color-bg-canvas);

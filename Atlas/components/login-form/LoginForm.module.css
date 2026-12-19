@@ -47,10 +47,11 @@
 /* ─── Form Pane (Left) ───────────────────────────────────────────────────── */
 
 .formPane {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 2.5rem 3rem;
+  padding: 4.5rem 3rem 2.5rem;
   background-color: color-mix(in srgb, var(--color-bg-canvas) 65%, transparent);
   border-right: 1px solid var(--glass-panel-border);
 }
@@ -65,6 +66,9 @@
 }
 
 .brand {
+  position: absolute;
+  top: 2rem;
+  left: 2.25rem;
   display: flex;
   align-items: center;
 }
