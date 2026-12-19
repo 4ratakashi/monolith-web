@@ -75,6 +75,7 @@ function MegastructureModel({
 
   const normalized = useMemo(() => {
     const clone = gltf.scene.clone(true);
+    clone.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(clone);
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
@@ -82,8 +83,10 @@ function MegastructureModel({
     const scale = 3.25 / maxDim;
 
     clone.position.sub(center);
-    clone.scale.setScalar(scale);
-    return clone;
+    const pivot = new THREE.Group();
+    pivot.add(clone);
+    pivot.scale.setScalar(scale);
+    return pivot;
   }, [gltf.scene]);
 
   useEffect(() => {
