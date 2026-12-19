@@ -192,6 +192,7 @@ export function SeriesForm({ initialData, availableArticles }: SeriesFormProps) 
             <div className={styles.cardTitle}>
               Series Details
             </div>
+            <div className={styles.cardBody}>
 
             {/* Title + Slug */}
             <div className={styles.section}>
@@ -290,6 +291,7 @@ export function SeriesForm({ initialData, availableArticles }: SeriesFormProps) 
                 )}
               </button>
             </div>
+            </div>
           </BentoSurface>
 
           {/* ── Right column: playlist builder ───────────────────────────── */}
@@ -298,6 +300,7 @@ export function SeriesForm({ initialData, availableArticles }: SeriesFormProps) 
               <span>Playlist</span>
               <span className={styles.cardTag}>{playlist.length} part{playlist.length !== 1 ? 's' : ''}</span>
             </div>
+            <div className={styles.cardBody}>
 
             {/* Article picker */}
             <div className={styles.section}>
@@ -391,6 +394,7 @@ export function SeriesForm({ initialData, availableArticles }: SeriesFormProps) 
                   ))}
                 </div>
               )}
+            </div>
             </div>
           </BentoSurface>
 
