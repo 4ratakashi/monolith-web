@@ -30,7 +30,7 @@ export const asciiFragmentShader = /* glsl */ `
     return fract(p.x * p.y);
   }
 
-  float luminance(vec3 c) {
+  float computeLuma(vec3 c) {
     return dot(c, vec3(0.299, 0.587, 0.114));
   }
 
@@ -67,7 +67,7 @@ export const asciiFragmentShader = /* glsl */ `
       vec3 s4 = texture2D(uScene, cellUv - vec2(0.0, stepUv.y)).rgb;
       vec3 sceneColor = (s0 * 2.0 + s1 + s2 + s3 + s4) / 6.0;
 
-      float lum = max(luminance(sceneColor), 0.0001);
+      float lum = max(computeLuma(sceneColor), 0.0001);
       float shaped = clamp(pow(lum, 0.92) * uContrast, 0.0, 1.0);
 
       if (edgeSpark > 0.01 && shaped > 0.025) {
