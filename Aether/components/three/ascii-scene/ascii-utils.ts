@@ -37,6 +37,13 @@ export function readMonolithPalette(): MonolithShaderPalette {
   };
 }
 
+function resolveCssVars(raw: string): string {
+  return raw.replace(/var\(\s*(--[^,\s)]+)\s*(?:,\s*([^)]+))?\)/g, (_, name: string, fallback?: string) => {
+    const value = readCssToken(name);
+    return value || (fallback ? fallback.trim() : '');
+  });
+}
+
 export function createCharAtlasTexture(ramp: string = DEFAULT_CHAR_RAMP): {
   texture: THREE.CanvasTexture;
   charCount: number;
@@ -53,8 +60,9 @@ export function createCharAtlasTexture(ramp: string = DEFAULT_CHAR_RAMP): {
   const ctx = canvas.getContext('2d');
   if (ctx) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const monoFont = readCssToken('--font-mono');
-    ctx.font = `600 34px ${monoFont || 'monospace'}`;
+    const rawMonoFont = readCssToken('--font-mono');
+    const resolvedFont = rawMonoFont.includes('var(') ? resolveCssVars(rawMonoFont) : rawMonoFont;
+    ctx.font = `600 34px ${resolvedFont || 'monospace'}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 

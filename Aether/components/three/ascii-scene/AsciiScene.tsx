@@ -41,6 +41,10 @@ class SceneErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryStat
     return { hasError: true };
   }
 
+  componentDidCatch(error: Error) {
+    console.warn('[AsciiScene] Scene error boundary caught:', error);
+  }
+
   render() {
     if (this.state.hasError) {
       return this.props.fallback;
@@ -177,7 +181,7 @@ function AsciiPipeline({
     () => ({
       uScene: { value: target.texture },
       uAtlas: { value: atlas.texture },
-      uResolution: { value: new THREE.Vector2(size.width, size.height) },
+      uResolution: { value: new THREE.Vector2(1, 1) },
       uCellSize: { value: cellSize },
       uCharCount: { value: atlas.charCount },
       uBgColor: { value: palette.background },
@@ -189,17 +193,8 @@ function AsciiPipeline({
       uReveal: { value: reducedMotion ? 1 : 0 },
       uTime: { value: 0 },
     }),
-    [
-      atlas.charCount,
-      atlas.texture,
-      cellSize,
-      contrast,
-      palette,
-      reducedMotion,
-      size.height,
-      size.width,
-      target.texture,
-    ]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [atlas.charCount, atlas.texture, palette, target.texture]
   );
 
   const asciiMaterial = useMemo(
@@ -401,6 +396,13 @@ export function AsciiScene({
                   setContextLost(true);
                 };
                 canvas.addEventListener('webglcontextlost', handleLost, { once: true });
+                gl.debug.onShaderError = (webgl, program, glVertexShader, glFragmentShader) => {
+                  const programLog = webgl.getProgramInfoLog(program) || '';
+                  const vsLog = webgl.getShaderInfoLog(glVertexShader) || '';
+                  const fsLog = webgl.getShaderInfoLog(glFragmentShader) || '';
+                  console.warn('[AsciiScene] Shader compile/link failed:', { programLog, vsLog, fsLog });
+                  setContextLost(true);
+                };
               }}
             >
               <AsciiPipeline
