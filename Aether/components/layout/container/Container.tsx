@@ -1,8 +1,9 @@
+import type { ElementType, ReactNode } from "react";
 import { cn } from "@/utils";
 import type { WithChildren, WithClassName } from "@/types";
 
 interface ContainerProps extends WithChildren, WithClassName {
-  as?: React.ElementType;
+  as?: ElementType<{ className?: string; children?: ReactNode }>;
   /** Ukuran max-width container */
   size?: "sm" | "md" | "lg" | "xl" | "full";
 }
