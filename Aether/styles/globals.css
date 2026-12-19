@@ -6,6 +6,7 @@
 @source "../../../Packages/ui/src/**/*.{ts,tsx}";
 
 @import "tailwindcss";
+@import "../../Packages/ui/src/styles/theme.css";
 
 /* ── Plugin: @tailwindcss/typography ─────────────────────────────────────────── */
 @plugin "@tailwindcss/typography";
