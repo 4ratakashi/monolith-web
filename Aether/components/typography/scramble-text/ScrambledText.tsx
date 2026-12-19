@@ -5,7 +5,7 @@ import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
 
-import './ScrambledText.css';
+import styles from './ScrambledText.module.css';
 
 gsap.registerPlugin(SplitText, ScrambleTextPlugin);
 
@@ -401,10 +401,10 @@ const ScrambledText: React.FC<ScrambledTextProps> = ({
   return (
     <div
       ref={rootRef}
-      className={`scrambled-text ${className}`}
+      className={`${styles.root} ${className}`.trim()}
       style={{ ...style, ...(color ? { color } : null), ...(fontFamily ? { fontFamily } : null) }}
     >
-      <span className="scrambled-text-sr">{children}</span>
+      <span className={styles.sr}>{children}</span>
       <p key={textKey} ref={textRef} aria-hidden="true">
         {children}
       </p>

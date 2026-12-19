@@ -1,11 +1,10 @@
-.scrambled-text {
-  margin: 7vw;
+.root {
   max-width: 800px;
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-size: clamp(14px, 4vw, 32px);
 }
 
-.scrambled-text-sr {
+.sr {
   position: absolute;
   width: 1px;
   height: 1px;

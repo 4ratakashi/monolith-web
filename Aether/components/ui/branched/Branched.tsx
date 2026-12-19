@@ -13,7 +13,7 @@ import {
   Settings02Icon,
   TextFontIcon
 } from '@hugeicons/core-free-icons';
-import './Branched.css';
+import styles from './Branched.module.css';
 
 export interface BranchedMenuChild {
   value: string;
@@ -81,9 +81,9 @@ const BranchedMenu: React.FC<BranchedMenuProps> = ({
   defaultActive = '',
   onSelect,
   onToggle,
-  color = '#f5f5f5',
-  accentColor = '#f5f5f5',
-  lineColor = '#3f3f46',
+  color = 'var(--color-text-primary)',
+  accentColor = 'var(--color-accent-soft)',
+  lineColor = 'var(--color-border-strong)',
   width = 240,
   rowHeight = 36,
   indent = 40,
@@ -159,7 +159,7 @@ const BranchedMenu: React.FC<BranchedMenuProps> = ({
   return (
     <nav
       ref={navRef}
-      className={`branched-menu${className ? ` ${className}` : ''}`}
+      className={`${styles.root}${className ? ` ${className}` : ''}`}
       style={
         {
           '--bm-w': `${width}px`,
@@ -175,7 +175,7 @@ const BranchedMenu: React.FC<BranchedMenuProps> = ({
         } as CSSProperties
       }
     >
-      <span ref={markerRef} className="branched-menu__marker" aria-hidden="true" />
+      <span ref={markerRef} className={styles.marker} aria-hidden="true" />
       {items.map((item, i) => {
         const kids = item.children;
         const isOpen = kids ? open.has(i) : false;
@@ -183,13 +183,13 @@ const BranchedMenu: React.FC<BranchedMenuProps> = ({
         const leafActive = !kids && leafValue === active;
         const bodyH = kids ? PAD * 2 + kids.length * rowHeight : 0;
         return (
-          <div key={item.value ?? item.label} className="branched-menu__section" data-open={isOpen ? '' : undefined}>
+          <div key={item.value ?? item.label} className={styles.section} data-open={isOpen ? '' : undefined}>
             <button
               ref={el => {
                 heads.current[i] = el;
               }}
               type="button"
-              className="branched-menu__head"
+              className={styles.head}
               aria-expanded={kids ? isOpen : undefined}
               aria-current={leafActive ? 'true' : undefined}
               data-active={leafActive ? '' : undefined}
@@ -197,24 +197,24 @@ const BranchedMenu: React.FC<BranchedMenuProps> = ({
             >
               {item.label}
               {kids ? (
-                <span className="branched-menu__chevron" aria-hidden="true">
+                <span className={styles.chevron} aria-hidden="true">
                   <HugeiconsIcon icon={ArrowDown01Icon} size={16} strokeWidth={2} />
                 </span>
               ) : null}
             </button>
             {kids ? (
-              <div className="branched-menu__body">
-                <div className="branched-menu__fold">
-                  <div aria-hidden={!isOpen} className="branched-menu__tree" style={{ height: bodyH }}>
-                    <svg className="branched-menu__lines" width={indent} height={bodyH} aria-hidden="true">
-                      <path className="branched-menu__base" d={`M ${trunk} 0 V ${rowY(kids.length - 1) - r}`} />
+              <div className={styles.body}>
+                <div className={styles.fold}>
+                  <div aria-hidden={!isOpen} className={styles.tree} style={{ height: bodyH }}>
+                    <svg className={styles.lines} width={indent} height={bodyH} aria-hidden="true">
+                      <path className={styles.base} d={`M ${trunk} 0 V ${rowY(kids.length - 1) - r}`} />
                       {kids.map((kid, k) => (
-                        <path key={kid.value} className="branched-menu__base" d={branch(k)} />
+                        <path key={kid.value} className={styles.base} d={branch(k)} />
                       ))}
                       {kids.map((kid, k) => (
                         <path
                           key={kid.value}
-                          className="branched-menu__reach"
+                          className={styles.reach}
                           d={reach(k)}
                           style={{
                             strokeDasharray: length(k),
@@ -227,18 +227,18 @@ const BranchedMenu: React.FC<BranchedMenuProps> = ({
                       <button
                         key={kid.value}
                         type="button"
-                        className="branched-menu__item"
+                        className={styles.item}
                         aria-current={kid.value === active ? 'true' : undefined}
                         data-active={kid.value === active ? '' : undefined}
                         tabIndex={isOpen ? 0 : -1}
                         onClick={() => select(kid.value, kid)}
                       >
                         {kid.icon ? (
-                          <span className="branched-menu__icon" aria-hidden="true">
+                          <span className={styles.icon} aria-hidden="true">
                             {renderIcon(kid.icon)}
                           </span>
                         ) : null}
-                        <span className="branched-menu__label">{kid.label}</span>
+                        <span className={styles.label}>{kid.label}</span>
                       </button>
                     ))}
                   </div>

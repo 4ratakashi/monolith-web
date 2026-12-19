@@ -1,8 +1,8 @@
-.branched-menu {
+.root {
   --bm-w: 240px;
-  --bm-ink: #f5f5f5;
-  --bm-accent: #f5f5f5;
-  --bm-line: #3f3f46;
+  --bm-ink: var(--color-text-primary);
+  --bm-accent: var(--color-accent-soft);
+  --bm-line: var(--color-border-strong);
   --bm-font: 14px;
   --bm-row: 36px;
   --bm-indent: 40px;
@@ -26,7 +26,7 @@
   line-height: 1.2;
 }
 
-.branched-menu::before {
+.root::before {
   content: '';
   position: absolute;
   top: 8px;
@@ -37,7 +37,7 @@
   background: linear-gradient(to bottom, var(--bm-line) 0%, var(--bm-line) 66%, transparent 100%);
 }
 
-.branched-menu__marker {
+.marker {
   position: absolute;
   top: -1px;
   left: 0;
@@ -52,16 +52,16 @@
     opacity 150ms ease;
 }
 
-.branched-menu__marker[data-on] {
+.marker[data-on] {
   opacity: 1;
 }
 
-.branched-menu__section {
+.section {
   display: flex;
   flex-direction: column;
 }
 
-.branched-menu__head {
+.head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -82,39 +82,39 @@
   transition: color 200ms ease;
 }
 
-.branched-menu__section[data-open] .branched-menu__head,
-.branched-menu__head[data-active] {
+.section[data-open] .head,
+.head[data-active] {
   color: var(--bm-ink);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .branched-menu__head:hover {
+  .head:hover {
     color: var(--bm-ink);
   }
 }
 
-.branched-menu__body {
+.body {
   display: grid;
   grid-template-rows: 0fr;
   transition: grid-template-rows var(--bm-fold) var(--bm-ease-out);
 }
 
-.branched-menu__section[data-open] .branched-menu__body {
+.section[data-open] .body {
   grid-template-rows: 1fr;
 }
 
-.branched-menu__fold {
+.fold {
   min-height: 0;
   overflow: hidden;
 }
 
-.branched-menu__tree {
+.tree {
   position: relative;
   padding: 6px 0;
   box-sizing: border-box;
 }
 
-.branched-menu__lines {
+.lines {
   position: absolute;
   top: 0;
   left: 0;
@@ -124,29 +124,29 @@
   transition: opacity 200ms ease;
 }
 
-.branched-menu__section[data-open] .branched-menu__lines {
+.section[data-open] .lines {
   opacity: 1;
   transition: opacity 250ms ease 100ms;
 }
 
-.branched-menu__base,
-.branched-menu__reach {
+.base,
+.reach {
   fill: none;
   stroke-width: var(--bm-line-w);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.branched-menu__base {
+.base {
   stroke: var(--bm-line);
 }
 
-.branched-menu__reach {
+.reach {
   stroke: var(--bm-accent);
   transition: stroke-dashoffset var(--bm-draw) var(--bm-ease-out);
 }
 
-.branched-menu__item {
+.item {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -169,37 +169,37 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .branched-menu__item:hover {
+  .item:hover {
     color: var(--bm-ink);
   }
 }
 
-.branched-menu__item[data-active] {
+.item[data-active] {
   color: var(--bm-accent);
   font-weight: 500;
 }
 
-.branched-menu__icon {
+.icon {
   display: inline-flex;
   flex: none;
 }
 
-.branched-menu__label {
+.label {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.branched-menu__chevron {
+.chevron {
   display: inline-flex;
   opacity: 0.6;
 }
 
-.branched-menu__section[data-open] .branched-menu__chevron {
+.section[data-open] .chevron {
   transform: rotate(180deg);
 }
 
-.branched-menu__item::before {
+.item::before {
   content: '';
   position: absolute;
   inset: 1px 0 1px var(--bm-indent);
@@ -210,46 +210,46 @@
 }
 
 @media (hover: hover) {
-  .branched-menu__item:hover::before {
+  .item:hover::before {
     opacity: 0.055;
   }
 }
 
-.branched-menu__item[data-active]::before {
+.item[data-active]::before {
   opacity: 0.095;
 }
 
-.branched-menu__head:focus-visible,
-.branched-menu__item:focus-visible {
+.head:focus-visible,
+.item:focus-visible {
   outline: 1px solid color-mix(in srgb, var(--bm-ink) 40%, transparent);
   outline-offset: 3px;
 }
 
-.branched-menu__item:focus-visible {
+.item:focus-visible {
   outline-offset: -1px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .branched-menu__chevron,
-  .branched-menu__item > span {
+  .chevron,
+  .item > span {
     transition: transform 200ms var(--bm-ease-out);
   }
 
-  .branched-menu__item:active > span {
+  .item:active > span {
     transform: scale(0.97);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .branched-menu__marker {
+  .marker {
     transition: opacity 150ms ease;
   }
 
-  .branched-menu__body {
+  .body {
     transition: none;
   }
 
-  .branched-menu__reach {
+  .reach {
     transition: none;
   }
 }

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 
-import './TechText.css';
+import styles from './TechText.module.css';
 
 type Box = { x1: number; y1: number; x2: number; y2: number };
 type Art = { image: HTMLCanvasElement; left: number; top: number };
@@ -217,9 +217,13 @@ const TechText = ({
     const fontFor = (s: Settings, size: number) => `${s.fontWeight} ${size}px ${family(s)}`;
 
     const palette = (s: Settings) => {
-      const current = getComputedStyle(container).color || '#000000';
-      const pick = (value: string) => (!value || INHERIT.test(String(value).trim()) ? current : value);
-      return { ink: pick(s.color), accent: pick(s.accentColor) };
+      const rootStyles = getComputedStyle(document.documentElement);
+      const tokenInk = rootStyles.getPropertyValue('--color-text-primary').trim();
+      const tokenAccent = rootStyles.getPropertyValue('--color-accent-soft').trim();
+      const current = getComputedStyle(container).color || tokenInk;
+      const pick = (value: string, fallback: string) =>
+        !value || INHERIT.test(String(value).trim()) ? fallback : value;
+      return { ink: pick(s.color, current), accent: pick(s.accentColor, tokenAccent || current) };
     };
 
     const setFont = (target: CanvasRenderingContext2D, s: Settings, size: number) => {
@@ -1074,8 +1078,8 @@ const TechText = ({
   }, []);
 
   return (
-    <div ref={containerRef} className={`tech-text ${className}`.trim()} style={style} role="img" aria-label={text}>
-      <canvas ref={canvasRef} className="tech-text-canvas" />
+    <div ref={containerRef} className={`${styles.root} ${className}`.trim()} style={style} role="img" aria-label={text}>
+      <canvas ref={canvasRef} className={styles.canvas} />
     </div>
   );
 };
