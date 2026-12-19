@@ -53,6 +53,12 @@ export interface NavbarProps {
   socialItems?: SocialItem[];
   languageOptions?: LanguageOption[];
   defaultLanguage?: string;
+  onLanguageChange?: (code: string) => void;
   showThemeToggle?: boolean;
   logoSlot?: React.ReactNode;
+  logoHref?: string;
+  logoAriaLabel?: string;
+  bottomSlot?: React.ReactNode;
+  openMenuLabel?: string;
+  closeMenuLabel?: string;
 }

@@ -3,7 +3,10 @@
     "home": "HOME",
     "about": "PROFIL",
     "projects": "PROYEK",
-    "contact": "HUBUNGI"
+    "labs": "LABS",
+    "contact": "HUBUNGI",
+    "open_menu": "Buka menu",
+    "close_menu": "Tutup menu"
   },
   "home": {
     "hero": {

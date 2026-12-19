@@ -1,0 +1,23 @@
+.logoFull {
+  display: block;
+  height: 26px;
+  width: auto;
+  color: var(--color-text-primary);
+}
+
+.logoIcon {
+  display: none;
+  height: 26px;
+  width: auto;
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 640px) {
+  .logoFull {
+    display: none;
+  }
+
+  .logoIcon {
+    display: block;
+  }
+}

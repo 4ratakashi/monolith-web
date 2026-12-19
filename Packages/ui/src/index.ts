@@ -1,4 +1,5 @@
 export { AtlasLogoFull, AtlasLogoIcon } from "./logos/AtlasLogo";
+export { AetherLogoFull, AetherLogoIcon } from "./logos/AetherLogo";
 export { SidebarTooltip } from "./Tooltip/SidebarTooltip";
 export { Navbar } from "./Navbar/Navbar";
 export { Card } from "./Card/Card";

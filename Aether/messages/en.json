@@ -3,7 +3,10 @@
     "home": "HOME",
     "about": "PROFILE",
     "projects": "PROJECTS",
-    "contact": "GET IN TOUCH"
+    "labs": "LABS",
+    "contact": "GET IN TOUCH",
+    "open_menu": "Open menu",
+    "close_menu": "Close menu"
   },
   "home": {
     "hero": {
