@@ -88,7 +88,7 @@ The existing global token system is the sole source of truth for colors. Before 
 3. Use existing token aliases for backgrounds, surfaces, borders, text, accents, gradients, and states.
 4. If a visual reference contains a color that is not represented in the token system, adapt the treatment using existing tokens instead of introducing a new color.
 5. Do not hardcode hex, RGB, HSL, or arbitrary Tailwind color values in Aether components when an existing token is available.
-6. Do not add a new gradient token simply to support the ASCII Hero. Compose the gradient from existing approved tokens.
+6. Do not add a new gradient token simply to support the Hero visual. Compose the gradient from existing approved tokens.
 7. If a genuinely missing semantic role is discovered, document the gap and request a design-system decision. Do not silently add a token.
 
 This policy applies to CSS, Tailwind classes, GLSL uniforms, canvas rendering, WebGL materials, loading states, and fallback visuals. Shader colors must be supplied from the existing token/theme values or their approved runtime equivalents.
@@ -168,7 +168,7 @@ The page should feel like a curated digital exhibition rather than a conventiona
 ### 4.2 Final section order
 
 ```text
-01. Hero — ASCII Megastructure
+01. Hero — SVG Particle Cloud
 02. Introduction — Short Positioning Statement
 03. Selected Work — Four Featured Projects
 04. Disciplines — Four Equal Creative Fields
@@ -181,29 +181,29 @@ The order is intentional: identity → context → proof of work → breadth →
 
 ---
 
-## 5. Home / Section 01 — Hero: ASCII Megastructure
+## 5. Home / Section 01 — Hero: SVG Particle Cloud
 
-**Status:** `[NOT YET IMPLEMENTED — DESIGN DIRECTION CONFIRMED]`
+**Status:** `[DESIGN DIRECTION UPDATED — AWAITING SVG ASSET]`
 
 ### 5.1 Concept
 
-The Hero uses the user's own Blender megastructure as its visual centerpiece. Rather than presenting the model as a conventional 3D render, the scene is reconstructed as **Full ASCII** with a **Dynamic Gradient**.
+Instead of a 3D ASCII megastructure (removed due to rendering complexity and asset weight), the Hero renders a curated **SVG illustration** that is sampled and processed into an interactive **Particle Cloud**.
 
 Creative direction:
 
-> An architectural world, reconstructed through digital characters and light.
+> Form distilled into light and points — an SVG silhouette reimagined as a living particle field.
 
-The ASCII representation should feel like an atmospheric architectural environment, not a terminal screenshot or a static text texture.
+The particle cloud should feel atmospheric, architectural, and restrained, preserving the recognizable silhouette of the source SVG while staying crisp and lightweight across devices.
 
 ### 5.2 Composition
 
 Use an asymmetric, editorial split:
 
 - One side: monumental headline, concise supporting statement, and primary CTA.
-- Other side / dominant visual area: interactive ASCII megastructure.
+- Other side / dominant visual area: interactive SVG particle cloud.
 - Small metadata: location/context, scene state, discipline label, or scroll cue.
-- Maintain sufficient room for the 3D scene; it should occupy approximately 55–65% of the desktop Hero's visual emphasis when the composition allows.
-- On mobile, stack headline, supporting copy, ASCII scene, and CTA in a readable order.
+- Maintain sufficient room for the visual stage; it should occupy approximately 55–65% of the desktop Hero's visual emphasis when the composition allows.
+- On mobile, stack headline, supporting copy, particle cloud visual, and CTA in a readable order.
 
 The exact side placement may be tuned to the existing page grid. Do not treat the percentage as a rigid breakpoint-independent rule.
 
@@ -220,95 +220,53 @@ Working copy direction (not final locked copy):
 
 Copy must be localized through the existing `en.json` and `id.json` message files.
 
-### 5.4 ASCII rendering behavior
+### 5.4 Particle cloud rendering behavior
 
-The chosen mode is **Full ASCII**:
+- Sample particle coordinates directly from the source SVG (rasterized offscreen via HTML Canvas 2D or path sampling).
+- Preserve the SVG's silhouette, density hierarchy, and focal contours.
+- Keep particle count adaptable to viewport size and device capability.
+- Avoid excessive flicker, chaotic jitter, or heavy continuous distortion that obscures the form.
+- Respect `prefers-reduced-motion` by rendering a static, settled particle field or clean SVG fallback.
 
-- The visible 3D object is represented throughout by ASCII characters.
-- Do not place a conventional shaded 3D render as the dominant visible layer once the ASCII experience is active.
-- A non-ASCII poster or low-cost preview may be used only as a loading/fallback state.
-- Character distribution should preserve the megastructure's silhouette, volume, and important structural features.
-- Character density should be adjustable according to screen size and performance.
-- Avoid excessive flicker, random character noise, or glitch effects that make the structure unreadable.
+### 5.5 Dynamic color behavior
 
-The character ramp is an implementation parameter, not a design token. Start with a restrained ramp such as:
-
-```text
- .,:;+=*#%@
-```
-
-The final ramp, ordering, and mapping must be tested against the actual model and shader output.
-
-### 5.5 Dynamic Gradient behavior
-
-The gradient is derived from the rendered scene and its lighting, not from an unrelated animated CSS overlay.
-
-- Use the existing Aether/global color tokens as the only color source.
-- Map scene luminance and lighting information to the approved existing color range.
-- Preserve readable contrast between darker and brighter character regions.
-- Allow lighting and camera changes to influence the visual distribution.
-- Any spectral variation must be composed only from already-approved tokens.
+- Use the existing Aether/global MONOLITH color tokens as the sole color source (read at runtime via CSS custom properties).
+- Map particle brightness, depth, or density across the approved background → surface → accent → highlight tokens.
+- Preserve readable contrast against the dark Hero background.
 - Do not add a new cyan, violet, blue, or other color token specifically for this effect.
 
-Suggested visual mapping is based on the existing token roles (shadow/background → subdued surface values → existing accent/highlight values). The actual token names and values must be read from the repository; do not infer or invent them here.
+### 5.6 Interaction
 
-### 5.6 Camera and interaction
+Candidate behaviors (to be tuned once the SVG asset is ready):
 
-The final camera mode remains a configuration decision. Candidate behaviors:
+- Subtle idle drift/breathing motion.
+- Bounded pointer repulsion or parallax on pointer-capable devices.
+- Soft entrance assembly animation on load.
+- Optional scroll-linked parallax or fade.
 
-- **Cinematic perspective:** authored camera motion with depth and controlled parallax.
-- **Controlled orbit:** bounded pointer-driven camera exploration.
-- **Fixed cinematic view:** a composed camera with motion driven primarily by scroll and authored animation.
-
-Interactions under consideration:
-
-- Slow idle movement.
-- Cursor parallax on pointer devices.
-- Subtle camera movement tied to scroll.
-- Dynamic lighting response.
-- Adjustable ASCII density.
-- Rare, restrained character distortion as an optional effect.
-
-Do not enable every interaction by default. Select a coherent set after testing readability and performance. Camera movement must be bounded so the structure does not leave the intended composition.
+Keep interactions restrained so they support hierarchy without competing with typography or navigation.
 
 ### 5.7 Technical architecture
 
-Use the following direction:
-
-- React Three Fiber for the React scene lifecycle.
-- Three.js for the rendering foundation.
-- Custom GLSL shader(s) for GPU-based ASCII conversion and dynamic color.
-- `@react-three/drei` helpers where they simplify loading and scene management.
-- GLTF/GLB as the web delivery format.
-- Draco decoding only for assets that use `KHR_draco_mesh_compression`.
-- KTX2/Basis Universal only where texture conversion is appropriate and tested.
-
-Conceptual pipeline:
+Use a lightweight 2D Canvas rendering pipeline (no Three.js / React Three Fiber / WebGL / GLB / Draco dependencies):
 
 ```text
-Blender master scene
+Source SVG asset (author-supplied)
         ↓
-Scene audit and selective optimization
+Offscreen Canvas / path sampling
         ↓
-Desktop / mobile GLB exports
+Normalized particle cloud data (position, weight, opacity)
         ↓
-React Three Fiber scene
+Token-driven 2D Canvas particle renderer
         ↓
-Scene render / render target
-        ↓
-GPU ASCII shader
-  - luminance sampling
-  - character-cell mapping
-  - dynamic token-driven color
-        ↓
-Full ASCII Hero output
+Hero SVG Particle Cloud output
 ```
 
-The ASCII renderer should be implemented as a reusable component (working name: `AsciiScene`) rather than hardcoded into the Home Hero. It should accept explicit configuration for model source, character density/ramp, color inputs, camera behavior, and quality settings. Keep the public component API aligned with the actual implementation; this document does not prescribe unverified prop names.
+Implement the renderer as a reusable component (e.g. `ParticleCloudScene`) rather than hardcoding it into the Home Hero. Accept explicit configuration for SVG source, particle density/sampling step, particle size, motion sensitivity, and fallback behavior.
 
 ### 5.8 React Bits usage
 
-React Bits is a source of selected reusable interaction/component ideas, not the primary animation system and not a replacement for the 3D rendering pipeline.
+React Bits is a source of selected reusable interaction/component ideas, not the primary animation system.
 
 Potential use cases:
 
@@ -330,140 +288,49 @@ The exact React Bits components are to be selected during implementation after c
 
 ### 5.9 Loading, fallback, and failure states
 
-The Hero must not block the entire page while WebGL or the model is loading.
+The Hero must not block the entire page while the SVG is being sampled into particles.
 
 Progressive experience:
 
 1. Render the page shell, headline, copy, and CTA immediately.
-2. Display a static preview/poster or restrained placeholder in the scene area.
-3. Initialize WebGL and the shader.
-4. Load the appropriate GLB asynchronously.
-5. Transition from preview to the live ASCII scene when ready.
-6. If WebGL, shader compilation, or asset loading fails, retain a meaningful static fallback and all page content.
-
-A loading indicator must reflect real loading state where a percentage is shown. Do not display fabricated progress percentages.
+2. Display a restrained token-based placeholder (or the static SVG once supplied).
+3. Sample the SVG into particle cloud data asynchronously.
+4. Transition smoothly into the live particle field when ready.
+5. If canvas rendering or SVG loading fails, retain a meaningful static fallback and all page content.
 
 Fallbacks must use existing design tokens and remain visually integrated with the Hero.
 
 ### 5.10 Performance and responsive quality
 
-The scene must use adaptive quality rather than assuming every device can sustain the desktop experience.
-
-Possible controls:
-
-- Device pixel ratio cap.
-- Render-target resolution.
-- ASCII cell density.
-- Frame-rate/update throttling where appropriate.
-- Reduced lighting and post-processing on lower-power devices.
-- Simplified mobile asset or scene.
-- Pause or reduce rendering when the scene is not visible.
-- Respect reduced-motion preferences and data-conscious loading where practical.
-
-Initial asset-size targets are provisional, not acceptance guarantees:
-
-| Asset | Initial target |
-|---|---:|
-| Desktop GLB | 5–15 MB |
-| Mobile GLB | 1–5 MB |
-| Preview image | Optimized for prompt display |
-
-Actual acceptance should be based on transfer size, decode time, memory use, draw calls, FPS, and visual fidelity on representative devices. A small compressed file is not automatically a performant scene.
+- Cap device pixel ratio (DPR) on high-density displays.
+- Adjust sampling stride / particle count for desktop, tablet, and mobile.
+- Pause animation loop when the Hero is offscreen (`IntersectionObserver`) or the tab is hidden.
+- Render a static frame when `prefers-reduced-motion: reduce` is active.
+- Keep the source SVG clean and compact (minimal unnecessary filters, embedded bitmaps, or redundant paths).
 
 ---
 
-## 6. Megastructure asset audit and optimization plan
+## 6. Hero SVG asset guidelines
 
-**Status:** `[AUDIT PARTIALLY STARTED — OPTIMIZATION NOT YET COMPLETED]`
+**Status:** `[AWAITING SOURCE SVG ASSET]`
 
-### 6.1 Current source asset
+The previous Blender megastructure / GLB / Draco 3D pipeline has been **removed** from the codebase (`Aether/components/three/`, `Aether/public/draco/`, `Aether/public/models/`, and Three.js/R3F dependencies).
 
-The original megastructure is a Blender project of approximately 200 MB. The original `.blend` is the master asset and must remain untouched during web optimization.
+### 6.1 Expected source asset
 
-A Blender viewport screenshot provided during planning showed the following scene statistics:
+- Format: clean vector **SVG** with a clear `viewBox`.
+- Composition: strong silhouette and contrast so sampled particle points remain recognizable at desktop and mobile densities.
+- Avoid embedded raster images (`<image>`), excessive blur filters, or overly thin hairline strokes that disappear during sampling.
+- Suggested delivery path (confirm when asset is added): `Aether/public/assets/hero/` or `Packages/assets/`.
 
-| Metric | Observed value |
-|---|---:|
-| Objects | 5,960 |
-| Vertices | 304,082 |
-| Edges | 502,310 |
-| Faces | 214,076 |
-| Triangles | 438,477 |
+### 6.2 Acceptance criteria
 
-These are observed viewport values from the supplied screenshot. They are preliminary and must be revalidated using a scene-wide audit/export evaluation before production decisions.
+The SVG particle cloud asset is acceptable when:
 
-### 6.2 Interpretation
-
-The displayed triangle count is not, by itself, a reason to aggressively decimate the model. The object count (5,960) deserves investigation because many separate objects can increase scene-graph and draw-call overhead.
-
-The `.blend` file size may also include packed images, textures, unused datablocks, and other project data. Do not assume geometry is the main cause of the 200 MB size.
-
-### 6.3 Required audit
-
-Before changing the source:
-
-- Create a separate backup of the original `.blend`.
-- Record scene-wide mesh, vertex, face, and triangle counts.
-- Audit object types and per-object triangle counts.
-- Inspect collections and object naming.
-- Inspect materials and image textures, including resolution and packed status.
-- Identify repeated geometry and repeated materials.
-- Identify hidden, unused, or non-exportable scene content.
-- Check modifiers and evaluated geometry.
-- Confirm which objects contribute to the intended camera composition.
-
-### 6.4 Optimization strategy
-
-Optimize selectively:
-
-- **Main architecture:** preserve silhouette, volume, and recognizable structural features.
-- **Repeated structural details:** evaluate instancing for repeated components such as pipes, rails, and modular elements.
-- **Static neighboring meshes:** merge selectively when material and spatial behavior make it beneficial.
-- **Vegetation:** preserve the intended organic contrast, but evaluate simpler geometry, texture-based representation, or LOD.
-- **Small decorative details:** reduce or omit only when they do not materially affect the ASCII output.
-- **Materials/textures:** remove unused data, avoid duplicated images, resize only where appropriate, and use suitable compressed texture formats.
-- **Scene organization:** keep logical groups separate so that visibility, LOD, culling, and future revisions remain manageable.
-
-Do not merge the entire scene into one mesh. Retain useful scene partitions and material boundaries.
-
-### 6.5 Export variants
-
-The proposed delivery structure is:
-
-```text
-public/
-└── models/
-    └── megastructure/
-        ├── desktop/
-        │   └── structure.glb
-        ├── mobile/
-        │   └── structure.glb
-        ├── preview/
-        │   └── structure-poster.webp
-        └── manifest.json
-```
-
-Keep Blender source files and intermediate exports outside the public production directory. Do not commit large master files to the application repository unless the repository's asset policy explicitly requires it.
-
-### 6.6 Compressed sample GLB
-
-A separate compressed GLB sample was supplied for testing. It is not the final megastructure asset and should not be mistaken for the original model.
-
-The sample was inspected as a valid GLB and showed Draco compression, multiple meshes/nodes/materials/textures, and a file size of approximately 8.9 MB. It can serve as a proof-of-concept input for validating the loader and ASCII rendering pipeline.
-
-Important compatibility requirement: if a GLB uses `KHR_draco_mesh_compression`, configure the corresponding decoder. Validate all texture and extension dependencies before treating the file as a production asset.
-
-### 6.7 Asset acceptance criteria
-
-An optimized asset is acceptable only when:
-
-- The main composition and silhouette remain recognizable.
-- Important architectural structures survive the conversion.
-- The ASCII output remains visually legible at desktop and mobile densities.
-- GLB loads successfully in the intended browser/runtime.
-- Required compression decoders and texture loaders are configured.
-- Draw calls, memory, loading time, and frame rate are measured.
-- No destructive changes are made to the master `.blend`.
+- The main silhouette remains recognizable as particles at desktop and mobile densities.
+- Particle count stays smooth on representative devices (no dropped frames during scroll or pointer interaction).
+- Colors derive strictly from existing MONOLITH tokens.
+- Reduced-motion and static fallback states render cleanly.
 
 ---
 
@@ -768,7 +635,7 @@ Do not use React Bits as:
 
 - A replacement for the existing token system.
 - A reason to add new colors or global CSS.
-- A replacement for the custom R3F/GLSL ASCII pipeline.
+- A replacement for the custom SVG particle cloud renderer.
 - A reason to import large dependencies for a minor effect.
 
 For every adopted component, inspect its source, dependencies, license/usage conditions, responsiveness, accessibility, reduced-motion behavior, and bundle impact. Adapt the implementation to Aether rather than copying demo styling unchanged.
@@ -781,10 +648,10 @@ For every adopted component, inspect its source, dependencies, license/usage con
 
 - Fluid typography and spacing using the established responsive system.
 - Desktop editorial/bento layouts collapse into a clear single-column sequence on mobile.
-- The Hero uses adaptive scene resolution and character density.
+- The Hero uses adaptive particle density and DPR capping.
 - Mobile must not depend on hover.
-- Touch devices may use a simplified camera interaction or a static camera.
-- Keep the core content and CTA available if WebGL is unavailable.
+- Touch devices may use simplified pointer/motion behavior or a static particle field.
+- Keep the core content and CTA available if canvas rendering fails.
 
 ### Accessibility
 
@@ -834,54 +701,41 @@ The work should proceed in phases. Do not start a later phase by silently assumi
 - Implement copy/content structures and CTA destinations.
 - Connect the three Oracle article previews as non-interactive content.
 - Use real project data for the four featured projects where available.
-- Ensure page remains readable before the 3D Hero is integrated.
+- Ensure page remains readable before the particle cloud Hero is integrated.
 
 **Acceptance:** all Home sections render responsively, content hierarchy is clear, Oracle previews are not clickable, and no fabricated content/data is present.
 
-## Phase 2 — ASCII Hero proof of concept
+## Phase 2 — SVG Particle Cloud proof of concept
 
-- Load the compressed sample GLB.
-- Configure the GLTF loader and required Draco decoder if needed.
-- Build a minimal R3F scene.
-- Implement the GPU ASCII conversion.
-- Apply a dynamic gradient using existing tokens only.
-- Test camera and lighting behavior.
-- Build a static fallback and progressive loading state.
+- Supply the clean source SVG asset.
+- Implement offscreen SVG sampling into normalized particle cloud data.
+- Build a lightweight 2D Canvas particle renderer.
+- Apply token-driven colors only (no hardcoded hex/RGB).
+- Add static fallback and reduced-motion state.
 
-**Acceptance:** the sample model renders as full ASCII, the gradient responds to scene lighting, fallback works, and the scene can be controlled without blocking page content.
+**Acceptance:** the SVG renders cleanly as a recognizable particle cloud, respects reduced motion, and does not block page content.
 
-## Phase 3 — Original megastructure optimization
+## Phase 3 — Particle cloud tuning & interaction polish
 
-- Audit the original Blender master.
-- Confirm scene-wide geometry and object statistics.
-- Audit textures, materials, collections, and repeated geometry.
-- Optimize selectively and export desktop/mobile variants.
-- Compare the optimized output against the original composition.
-
-**Acceptance:** original silhouette and defining structures remain recognizable; asset loads in the browser; no destructive edits to the master file.
-
-## Phase 4 — Hero integration and interaction polish
-
-- Replace sample GLB with the optimized megastructure.
-- Tune character density and render resolution.
-- Finalize camera mode and interaction set.
+- Tune sampling stride, particle size, and density across desktop/tablet/mobile.
+- Finalize subtle motion/pointer interaction set.
 - Integrate selected React Bits components where useful.
-- Tune loading, fallback, and reduced-motion behavior.
+- Tune loading and fallback transitions.
 
 **Acceptance:** the Hero is visually coherent, readable, responsive, and stable on representative devices.
 
-## Phase 5 — Home QA and performance validation
+## Phase 4 — Home QA and performance validation
 
 - Test desktop, tablet, and mobile breakpoints.
 - Test keyboard and touch interactions.
-- Test WebGL failure and reduced-motion scenarios.
-- Measure asset transfer, loading, decode, memory, draw calls, and FPS.
+- Test canvas failure and reduced-motion scenarios.
+- Measure load time, memory, and FPS.
 - Check i18n and token compliance.
 - Check that Oracle previews remain non-interactive.
 
 **Acceptance:** no critical layout/accessibility errors, no unapproved color tokens, no broken content paths, and performance trade-offs are documented.
 
-## Phase 6 — Subsequent pages
+## Phase 5 — Subsequent pages
 
 After Home is approved, proceed separately:
 
@@ -904,7 +758,7 @@ Any coding agent working on Aether must follow these rules:
 5. Do not invent project content, article data, endpoints, environment variables, route names, or analytics.
 6. Reuse existing components and dependencies where appropriate.
 7. Keep code structure clear and consistent; avoid excessive comments that merely restate obvious code.
-8. Keep components focused and reusable, especially the ASCII rendering system.
+8. Keep components focused and reusable, especially the particle cloud rendering system.
 9. Avoid unnecessary abstractions, dependencies, and premature optimization.
 10. Respect accessibility, responsive behavior, reduced motion, and graceful fallbacks.
 11. Do not claim a feature is complete without testing the actual behavior.
@@ -916,10 +770,8 @@ Any coding agent working on Aether must follow these rules:
 
 The following items remain open and must be confirmed or tested before being treated as final:
 
-- Final Hero camera mode: cinematic perspective, controlled orbit, or fixed cinematic view.
-- Final ASCII character density/ramp after testing against the actual model.
-- Whether vegetation remains fully represented, is reduced, or is simplified for the web export.
-- Final desktop/mobile GLB size and rendering-quality targets after profiling.
+- Final source SVG asset for the Hero particle cloud.
+- Final particle sampling density, size, and interaction parameters after testing against the actual SVG.
 - Exact React Bits components to adopt after checking compatibility.
 - Exact Oracle integration mechanism after inspecting the monorepo's existing data/API layer.
 - Final Hero headline and supporting copy.
@@ -934,7 +786,7 @@ Until these decisions are resolved, implement only the confirmed direction and k
 |---|---|
 | Existing route structure | Verified in previous project notes; re-check repository |
 | Navbar base component | Exists; target enhancements remain |
-| Home Hero | Existing typographic Hero; ASCII Hero is a new target |
+| Home Hero | Existing typographic Hero; SVG Particle Cloud stage placeholder ready |
 | Home Introduction | Not yet implemented |
 | Four featured projects | Not yet implemented |
 | Four disciplines | Not yet implemented |
@@ -944,5 +796,5 @@ Until these decisions are resolved, implement only the confirmed direction and k
 | Work archive | Routes/stubs documented; full experience not implemented |
 | Project detail | Route documented; full experience not implemented |
 | Contact | Not yet implemented |
-| ASCII renderer | Not yet implemented |
-| Megastructure web export | Audit/optimization pending |
+| SVG Particle Cloud renderer | Not yet implemented (awaiting source SVG) |
+| Legacy 3D ASCII pipeline | Removed (`components/three`, `public/draco`, `public/models`, Three.js/R3F deps) |

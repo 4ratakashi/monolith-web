@@ -51,20 +51,8 @@ const nextConfig: NextConfig = {
     optimizePackageImports: [
       "framer-motion",
       "lucide-react",
-      "@react-three/fiber",
-      "@react-three/drei",
     ],
   },
-
-  // Webpack override untuk Three.js agar tidak di-bundle di server
-  // raw-loader & glslify-loader akan diaktifkan kembali setelah diinstall
-  // webpack(config) {
-  //   config.module.rules.push({
-  //     test: /\.(glsl|vs|fs|vert|frag)$/,
-  //     use: ["raw-loader", "glslify-loader"],
-  //   });
-  //   return config;
-  // },
 };
 
 export default withNextIntl(nextConfig);

@@ -1,7 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-import dynamic from 'next/dynamic';
 import { ArrowDown } from 'lucide-react';
 import TechText from '@/components/typography/tech-text/TechText';
 import SplitText from '@/components/typography/split-text/SplitText';
@@ -22,14 +20,7 @@ export interface HeroCopy {
   sceneStateLoading: string;
 }
 
-const AsciiScene = dynamic(
-  () => import('@/components/three/ascii-scene').then((mod) => mod.AsciiScene),
-  { ssr: false }
-);
-
 export function HeroView({ copy }: { copy: HeroCopy }) {
-  const [sceneReady, setSceneReady] = useState(false);
-
   const handleExploreClick = () => {
     const target = document.getElementById('introduction');
     if (target) {
@@ -51,18 +42,16 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
         <span className={`${styles.lineV} ${styles.lineVRight}`} />
       </div>
 
-      {/* Desktop background stage / Mobile stacked slot */}
+      {/* Desktop background stage / Mobile stacked slot (SVG Particle Cloud placeholder) */}
       <div className={styles.stage}>
-        <div className={styles.asciiFrame}>
-          <AsciiScene
-            modelUrl="/models/desktop/megastructure.glb"
-            dracoPath="/draco/"
-            cameraMode="fixed-cinematic"
-            loadingLabel={copy.sceneLoading}
-            fallbackLabel={copy.sceneFallback}
-            ariaLabel={copy.sceneAria}
-            onReady={() => setSceneReady(true)}
-          />
+        <div
+          className={styles.visualFrame}
+          role="img"
+          aria-label={copy.sceneAria}
+        >
+          <div className={styles.visualPlaceholder} aria-hidden="true">
+            <span className={styles.visualPlaceholderLabel}>{copy.sceneFallback}</span>
+          </div>
         </div>
         <div className={styles.stageVignette} aria-hidden="true" />
       </div>
@@ -104,9 +93,7 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
 
         {/* Top-right: subordinate coordinates & scene state */}
         <div className={styles.topRight} aria-hidden="true">
-          <span className={styles.stateDot}>
-            {sceneReady ? copy.sceneStateReady : copy.sceneStateLoading}
-          </span>
+          <span className={styles.stateDot}>{copy.sceneStateLoading}</span>
           <span>{copy.coord}</span>
         </div>
 
