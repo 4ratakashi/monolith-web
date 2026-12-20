@@ -6,7 +6,7 @@ import TechText from '@/components/typography/tech-text/TechText';
 import ScanGridButton from '@/components/ui/scan-button/ScanButton';
 import SplitText from '@/components/typography/split-text/SplitText';
 import { useIntroReveal } from '@/components/ui/intro/IntroGate';
-import { HeroAsciiIcon } from './HeroAsciiIcon';
+import { HeroParticleIcon } from './HeroParticleIcon';
 import { HeroEditorSlot } from './HeroEditorSlot';
 import styles from './Hero.module.css';
 
@@ -209,7 +209,7 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
 
         <div className={styles.panelRight}>
           <div ref={sceneRef} className={styles.sceneArea} aria-hidden="true" />
-          <HeroAsciiIcon />
+          <HeroParticleIcon />
           <HeroEditorSlot />
         </div>
       </div>

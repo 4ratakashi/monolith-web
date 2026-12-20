@@ -253,18 +253,20 @@ Update layout hero (2026-12-20, disetujui user): hero menjadi **dua panel dalam 
   `prefers-reduced-motion` melompat instan.
 - **Panel kanan (kolom 6–12):** area scene untuk icon topografi. Posisi icon dihitung relatif
   panel kanan lewat prop `shapeAnchor` `BgTopography` (NDC dari rect area scene → ray kamera →
-  ground), bukan offset kamera viewport. Di bawah area scene dipasang **icon ASCII partikel**
-  (`HeroAsciiIcon.tsx`): silhouette `aether-icon.svg` (838×468) dirasterisasi supersampled 4×
-  ke grid tetap 18 baris — kolom diturunkan dari aspect SVG/aspect sel mono. Karakter partikel
-  tipis (`· : + *`) dipilih dither probabilistik dari coverage (bukan blok solid) sehingga
-  tampil seperti particle cloud; baris rata kiri di dalam blok ter-center. **Animasi masuk**:
-  tiap glyph berangkat dari offset acak ±90/60px + opacity 0 lalu transit ke posisi grid
-  (900ms ease-out-expo, stagger acak ≤550ms) membentuk siluet; setelah selesai kelas transisi
-  dilepas agar repulsion tetap responsif. Warna token `--color-text-primary`; **mouse
-  repulsion** per karakter radius ±90px (mati saat `prefers-reduced-motion`; panel kanan
-  `pointer-events: auto`). Elemen ini target kustomisasi panel editor nanti.
+  ground), bukan offset kamera viewport. Di bawah area scene dipasang **icon particle WebGL**
+  (`HeroParticleIcon.tsx`, Three.js `three@0.187`): ±9.000 `THREE.Points` (5.000 di viewport
+  kecil) disampling weighted dari coverage silhouette `aether-icon.svg` (canvas 2D supersampled,
+  bobot coverage × edge factor; tanpa URL/dataURL eksternal). **Animasi masuk**: tiap partikel
+  berangkat dari posisi acak bidang sekitar icon lalu konvergen ke target silhouette dengan
+  delay + durasi acak per partikel (ease-out cubic, stagger ≤1.2s). Idle drift sinusoidal kecil;
+  **parallax kamera** dari pointer; **repulsion 3D** partikel via unproject pointer ke plane
+  icon (radius proporsional plane, falloff kuadrat). Kamera fit otomatis ke aspect container;
+  DPR cap 2; loop berhenti saat offscreen/tab hidden; dispose penuh renderer/geometry/material
+  saat unmount. Warna partikel token runtime `--color-text-primary`; `prefers-reduced-motion`
+  render posisi target statis. Elemen ini target kustomisasi panel editor nanti. Komponen
+  ASCII grid (`HeroAsciiIcon*`) dihapus karena digantikan penuh.
 - **Gradasi panel kanan:** overlay gelap-ke-transparan dari tepi kanan hero
-  (`.heroRightFade`, z-index di atas background, di bawah konten) supaya icon ASCII dan slot
+  (`.heroRightFade`, z-index di atas background, di bawah konten) supaya icon particle dan slot
   editor lebih terbaca di atas relief topografi. Slot editor customize tetap placeholder struktur saja
   (`HeroEditorSlot.tsx`) tepat di bawah icon ASCII.
 - **Tanpa divider:** garis hairline vertikal di batas kolom 5/6 dihapus (keputusan user

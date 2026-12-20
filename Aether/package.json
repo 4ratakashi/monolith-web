@@ -39,6 +39,7 @@
     "remark-gfm": "4.0.1",
     "sonner": "2.0.5",
     "tailwind-merge": "3.3.0",
+    "three": "0.187.0",
     "zod": "3.25.64",
     "zustand": "5.0.5"
   },
@@ -49,6 +50,7 @@
     "@types/node": "22.15.21",
     "@types/react": "19.1.6",
     "@types/react-dom": "19.1.5",
+    "@types/three": "^0.187.0",
     "eslint": "9.28.0",
     "eslint-config-next": "15.3.3",
     "postcss": "8.5.4",
