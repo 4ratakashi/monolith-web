@@ -10,9 +10,10 @@ const SAMPLE_PADDING = 12;
 const LATTICE_STEP = 4;
 const ALPHA_THRESHOLD = 90;
 const WORLD_WIDTH = 9;
+const WORLD_OFFSET_Y = 0.4;
 const WORLD_DEPTH = 0.85;
 const CAMERA_FOV = 48;
-const CAMERA_MARGIN = 1.15;
+const CAMERA_MARGIN = 1.0;
 const PARTICLE_SIZE = 0.085;
 const SPRING = 0.065;
 const DAMPING = 0.84;
@@ -124,7 +125,7 @@ export function HeroParticleIcon() {
           const alpha = pixels[(y * offW + x) * 4 + 3];
           if (alpha <= ALPHA_THRESHOLD) continue;
           xs.push((x / offW - 0.5) * WORLD_WIDTH);
-          ys.push(-(y / offH - 0.5) * (WORLD_WIDTH * (offH / offW)));
+          ys.push(-(y / offH - 0.5) * (WORLD_WIDTH * (offH / offW)) + WORLD_OFFSET_Y);
         }
       }
       if (!xs.length) return;
