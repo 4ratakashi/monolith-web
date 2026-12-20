@@ -1,29 +1,25 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import Hairline from './Intro';
-import styles from './IntroGate.module.css';
 
 const INTRO_FONT = {
   fontFamily: 'InstrumentSerif, "Times New Roman", Times, serif',
 };
 
+const IntroRevealContext = createContext(true);
+
+export function useIntroReveal(): boolean {
+  return useContext(IntroRevealContext);
+}
+
 export function IntroGate({ children }: { children: ReactNode }) {
-  const [mounted, setMounted] = useState(false);
-  const [revealed, setRevealed] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const pageClass = [styles.page];
-  if (mounted && !revealed) pageClass.push(styles.pageIntro);
-  if (mounted && revealed) pageClass.push(styles.pageRise);
+  const [revealStarted, setRevealStarted] = useState(false);
 
   return (
-    <>
-      <Hairline font={INTRO_FONT} onComplete={() => setRevealed(true)} />
-      <div className={pageClass.join(' ')}>{children}</div>
-    </>
+    <IntroRevealContext.Provider value={revealStarted}>
+      <Hairline font={INTRO_FONT} onComplete={() => setRevealStarted(true)} />
+      {children}
+    </IntroRevealContext.Provider>
   );
 }

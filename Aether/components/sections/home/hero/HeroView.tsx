@@ -1,16 +1,22 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { ArrowDown } from 'lucide-react';
 import TechText from '@/components/typography/tech-text/TechText';
 import SplitText from '@/components/typography/split-text/SplitText';
+import { useIntroReveal } from '@/components/ui/intro/IntroGate';
 import type { ParticleCloudState } from './ParticleCloudScene';
 import styles from './Hero.module.css';
 
 const ParticleCloudScene = dynamic(() => import('./ParticleCloudScene'), {
   ssr: false,
 });
+
+const Topography = dynamic(
+  () => import('@/components/motion/background-topography/BgTopography'),
+  { ssr: false }
+);
 
 const HERO_SVG_SRC = '/assets/images/hero/aether-icon.svg';
 
@@ -31,6 +37,15 @@ export interface HeroCopy {
 
 export function HeroView({ copy }: { copy: HeroCopy }) {
   const [sceneState, setSceneState] = useState<ParticleCloudState>('loading');
+  const [topoColor, setTopoColor] = useState<string | null>(null);
+  const revealStarted = useIntroReveal();
+
+  useEffect(() => {
+    const value = getComputedStyle(document.documentElement)
+      .getPropertyValue('--color-accent-text')
+      .trim();
+    if (value) setTopoColor(value);
+  }, []);
 
   const handleExploreClick = () => {
     const target = document.getElementById('introduction');
@@ -51,15 +66,26 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
 
   return (
     <section className={styles.hero} aria-labelledby="hero-primary-heading">
-      {/* Swiss Modern decorative hairline grid */}
-      <div className={styles.gridOverlay} aria-hidden="true">
-        <span className={`${styles.lineH} ${styles.lineHTop}`} />
-        <span className={`${styles.lineH} ${styles.lineHMid}`} />
-        <span className={`${styles.lineH} ${styles.lineHBottom}`} />
-        <span className={`${styles.lineV} ${styles.lineVLeft}`} />
-        <span className={`${styles.lineV} ${styles.lineVCenter}`} />
-        <span className={`${styles.lineV} ${styles.lineVRight}`} />
-      </div>
+      {revealStarted && topoColor ? (
+        <div className={styles.heroBackground} aria-hidden="true">
+          <Topography
+            color={topoColor}
+            lineCount={26}
+            lineWidth={1.1}
+            elevation={0.9}
+            tilt={30}
+            speed={0.18}
+            morph={0.16}
+            glow={0.55}
+            fog={0.4}
+            brightness={0.9}
+            opacity={0.9}
+            mouseInteraction={false}
+            clickEffect="none"
+          />
+        </div>
+      ) : null}
+      <div className={styles.heroBottomFade} aria-hidden="true" />
 
       <div className={styles.inner}>
         {/* Desktop background stage / Mobile stacked slot (SVG Particle Cloud) */}
@@ -67,6 +93,7 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
           <div className={styles.visualFrame}>
             <ParticleCloudScene
               svgSrc={HERO_SVG_SRC}
+              assemble={revealStarted}
               ariaLabel={copy.sceneAria}
               fallback={sceneFallback}
               onStateChange={setSceneState}
@@ -77,7 +104,11 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
         </div>
 
         {/* Top-left: index label + TechText headline */}
-        <header className={styles.topLeft}>
+        <header
+          className={
+            revealStarted ? `${styles.topLeft} ${styles.topLeftEntered}` : styles.topLeft
+          }
+        >
           <div className={styles.metaRow}>
             <span className={styles.metaIndex}>{copy.index}</span>
             <span className={styles.metaDivider} aria-hidden="true" />
@@ -89,24 +120,26 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
           </h1>
 
           <div className={styles.techTitleWrap} aria-hidden="true">
-            <TechText
-              text={copy.titlePrimary}
-              fontFamily="var(--font-zzz), sans-serif"
-              fontWeight={700}
-              fontSize={92}
-              letterSpacing={-0.02}
-              align="left"
-              intro="metrics"
-              introDuration={1.4}
-              lineStyle="dashed"
-              reveal="letter"
-              draggable={false}
-              clickKick={false}
-              sweep
-              speed={0.55}
-              labels={false}
-              selection
-            />
+            {revealStarted ? (
+              <TechText
+                text={copy.titlePrimary}
+                fontFamily="var(--font-zzz), sans-serif"
+                fontWeight={700}
+                fontSize={92}
+                letterSpacing={-0.02}
+                align="left"
+                intro="metrics"
+                introDuration={1.4}
+                lineStyle="dashed"
+                reveal="letter"
+                draggable={false}
+                clickKick={false}
+                sweep
+                speed={0.55}
+                labels={false}
+                selection
+              />
+            ) : null}
           </div>
         </header>
 
@@ -121,6 +154,7 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
         {/* Bottom-right panel: SplitText secondary headline + description */}
         <div className={styles.bottomRight}>
           <SplitText
+            key={revealStarted ? 'hero-secondary-live' : 'hero-secondary-init'}
             text={copy.titleSecondary}
             tag="h2"
             textAlign="left"
@@ -132,6 +166,7 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
             className={styles.secondaryTitle}
           />
           <SplitText
+            key={revealStarted ? 'hero-description-live' : 'hero-description-init'}
             text={copy.description}
             tag="p"
             textAlign="left"

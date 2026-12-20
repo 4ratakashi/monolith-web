@@ -11,6 +11,7 @@ export interface ParticleCloudSceneProps {
   particleSize?: number;
   motionSensitivity?: number;
   maxParticles?: number;
+  assemble?: boolean;
   fallback?: ReactNode;
   ariaLabel?: string;
   className?: string;
@@ -39,11 +40,11 @@ interface TokenPalette {
   colors: string[];
 }
 
-const DEFAULT_PARTICLE_SIZE = 1.6;
+const DEFAULT_PARTICLE_SIZE = 2.6;
 const DEFAULT_MOTION_SENSITIVITY = 1;
 const ASSEMBLE_DURATION_S = 1.65;
-const POINTER_RADIUS = 96;
-const POINTER_MAX_PUSH = 18;
+const POINTER_RADIUS = 150;
+const POINTER_MAX_PUSH = 36;
 const PARALLAX_MAX_PX = 10;
 
 const hashUnit = (a: number, b: number, salt: number): number => {
@@ -60,12 +61,12 @@ const easeOutCubic = (t: number): number => 1 - Math.pow(1 - t, 3);
 
 function readQualityProfile(viewportWidth: number) {
   if (viewportWidth < 640) {
-    return { stride: 6, maxParticles: 1400, maxSampleDim: 170, dprCap: 1.5 };
+    return { stride: 5, maxParticles: 2600, maxSampleDim: 220, dprCap: 1.5 };
   }
   if (viewportWidth < 1024) {
-    return { stride: 5, maxParticles: 2400, maxSampleDim: 220, dprCap: 1.75 };
+    return { stride: 4, maxParticles: 4200, maxSampleDim: 280, dprCap: 1.75 };
   }
-  return { stride: 4, maxParticles: 4000, maxSampleDim: 280, dprCap: 2 };
+  return { stride: 3, maxParticles: 6500, maxSampleDim: 340, dprCap: 2 };
 }
 
 function readTokenPalette(): TokenPalette {
@@ -194,6 +195,7 @@ export default function ParticleCloudScene({
   particleSize = DEFAULT_PARTICLE_SIZE,
   motionSensitivity = DEFAULT_MOTION_SENSITIVITY,
   maxParticles,
+  assemble = true,
   fallback,
   ariaLabel,
   className = '',
@@ -202,7 +204,12 @@ export default function ParticleCloudScene({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const onStateChangeRef = useRef(onStateChange);
+  const assembleRef = useRef(assemble);
   const [sceneState, setSceneState] = useState<ParticleCloudState>(svgSrc ? 'loading' : 'fallback');
+
+  useEffect(() => {
+    assembleRef.current = assemble;
+  }, [assemble]);
 
   useEffect(() => {
     onStateChangeRef.current = onStateChange;
@@ -380,7 +387,7 @@ export default function ParticleCloudScene({
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
       elapsed += dt;
-      if (assembleClock < ASSEMBLE_DURATION_S) {
+      if (assembleClock < ASSEMBLE_DURATION_S && assembleRef.current) {
         assembleClock += dt;
       }
 

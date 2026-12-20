@@ -253,7 +253,7 @@ function useEditorialLoader(
 }
 // ── /editorial-kit ──
 
-const REVEAL_S = 1.3
+const REVEAL_S = 1
 /** Rule inset from each side, cqw. */
 const INSET = 6
 const TICKS = 11
@@ -283,6 +283,10 @@ export default function Hairline(props: Props) {
     const sceneRef = useRef<EdScene>({ revealS: REVEAL_S, frame() {} })
     sceneRef.current = {
         revealS: REVEAL_S,
+        reset() {
+            const root = rootRef.current
+            if (root) root.style.transform = ""
+        },
         frame({ t, progress, reveal }) {
             const scale = scaleRef.current
             if (scale) scale.style.opacity = String(edOutCubic(edSeg(t, 0.05, 0.7)) * (1 - edSeg(reveal, 0, 0.18)))
@@ -297,11 +301,9 @@ export default function Hairline(props: Props) {
                 const tick = tickRefs.current[k]
                 if (tick) tick.style.opacity = String(0.25 + 0.75 * edSeg(progress, k / (TICKS - 1) - 0.02, k / (TICKS - 1)))
             }
-            const part = edInOutQuart(edSeg(reveal, 0.1, 1))
-            const top = topRef.current
-            if (top) top.style.transform = `translateY(${-100 * part}%)`
-            const bottom = bottomRef.current
-            if (bottom) bottom.style.transform = `translateY(${100 * part}%)`
+            const part = edInOutQuart(edSeg(reveal, 0.05, 1))
+            const root = rootRef.current
+            if (root) root.style.transform = `translateY(${-100 * part}%)`
         },
     }
     useEditorialLoader(rootRef, sceneRef, optsRef)
