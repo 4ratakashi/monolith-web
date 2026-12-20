@@ -23,6 +23,73 @@
       "scene_state_ready": "RENDER / PARTICLE",
       "scene_state_loading": "AWAIT / SVG"
     },
+    "intro": {
+      "index": "02",
+      "label": "PENGANTAR",
+      "statement": "Aether mempertemukan rekayasa perangkat lunak, ketelitian visual, dan bentuk digital dalam karya yang dirancang untuk bertahan.",
+      "supporting": "Setiap proyek berangkat dari titik temu teknologi, desain, dan ekspresi visual — dibentuk dengan kejelasan, keseimbangan, dan tujuan.",
+      "cta": "Jelajahi Karya"
+    },
+    "selected_work": {
+      "index": "03",
+      "label": "KARYA PILIHAN",
+      "title": "Proyek Unggulan",
+      "view_all": "Lihat semua karya",
+      "empty_title": "Belum ada proyek unggulan.",
+      "empty_hint": "Karya kurasi akan tampil di sini setelah proyek dipublikasikan dan ditandai unggulan.",
+      "error_title": "Proyek belum dapat dimuat saat ini.",
+      "error_hint": "Silakan periksa koneksi lalu coba lagi.",
+      "retry": "Coba lagi",
+      "default_category": "Proyek",
+      "loading_label": "Memuat proyek unggulan"
+    },
+    "disciplines": {
+      "index": "04",
+      "label": "DISIPLIN",
+      "title": "Empat Bidang Kreatif",
+      "items": {
+        "developer": {
+          "index": "01",
+          "title": "Developer",
+          "description": "Aplikasi web, antarmuka interaktif, dan sistem frontend terstruktur yang dirancang untuk kecepatan dan kejelasan."
+        },
+        "three_d": {
+          "index": "02",
+          "title": "3D",
+          "description": "Adegan spasial, objek digital, dan studi atmosfer yang dibentuk melalui cahaya, volume, dan siluet."
+        },
+        "illustration": {
+          "index": "03",
+          "title": "Ilustrasi",
+          "description": "Penceritaan visual ekspresif dengan komposisi terarah, kontras, dan karakter grafis yang kuat."
+        },
+        "graphic_design": {
+          "index": "04",
+          "title": "Desain Grafis",
+          "description": "Tata letak editorial, hierarki tipografi, dan sistem identitas visual yang berlandaskan disiplin grid."
+        }
+      }
+    },
+    "oracle_preview": {
+      "index": "05",
+      "label": "PRATINJAU ORACLE",
+      "title": "Tulisan Terbaru",
+      "subtitle": "Catatan teknis dan artikel publik dari Oracle, ditampilkan di sini sebagai pratinjau baca saja.",
+      "empty_title": "Belum ada artikel yang tersedia.",
+      "empty_hint": "Publikasi terbaru dari Oracle akan tampil di sini saat tersedia.",
+      "error_title": "Artikel Oracle belum dapat dimuat.",
+      "error_hint": "Sumber publikasi sementara tidak dapat dijangkau.",
+      "category_development": "Development",
+      "category_creativity": "Creativity",
+      "category_default": "Artikel"
+    },
+    "contact_cta": {
+      "index": "06",
+      "label": "KONTAK",
+      "title": "Mari wujudkan karya yang bermakna bersama.",
+      "description": "Mulai percakapan untuk kolaborasi, komisi kreatif, atau proyek teknis.",
+      "button": "Hubungi"
+    },
     "tagline": "Developer & Designer yang membangun sistem presisi dengan estetika taktis.",
     "cta_projects": "LIHAT PROYEK",
     "cta_contact": "HUBUNGI SAYA",
@@ -101,7 +168,13 @@
   },
   "footer": {
     "status": "ONLINE",
-    "location": "Jakarta, GMT+7"
+    "location": "Jakarta, GMT+7",
+    "tagline": "Portofolio Cosmic Editorial & Swiss Modern lintas development, 3D, ilustrasi, dan desain grafis.",
+    "nav_heading": "Navigasi",
+    "social_heading": "Eksternal",
+    "external_note": "Tautan eksternal",
+    "back_to_top": "Kembali ke atas",
+    "rights": "Hak cipta dilindungi."
   },
   "common": {
     "view_profile": "LIHAT PROFIL",

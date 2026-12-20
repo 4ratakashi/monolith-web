@@ -1,0 +1,111 @@
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.subtitle {
+  color: var(--color-text-secondary);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  max-width: 52ch;
+}
+
+/* Strictly read-only previews: no pointer cursor, no clickable hover affordance. */
+.list {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: clamp(1.5rem, 2.4vw, 2.25rem) clamp(1rem, 2vw, 1.75rem);
+  padding-inline-start: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text-primary) 10%, transparent);
+  cursor: default;
+}
+
+.item:not(:first-child) {
+  padding-inline-start: clamp(1rem, 2vw, 1.75rem);
+  border-left: 1px solid color-mix(in srgb, var(--color-text-primary) 10%, transparent);
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.category {
+  color: var(--color-accent-soft);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.date {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+}
+
+.itemTitle {
+  color: var(--color-text-primary);
+  font-family: var(--font-instrument);
+  font-size: clamp(1.35rem, 1.9vw, 1.7rem);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.excerpt {
+  color: var(--color-text-secondary);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  line-height: 1.62;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.skeletonMeta,
+.skeletonTitle,
+.skeletonExcerpt {
+  background-color: color-mix(in srgb, var(--color-text-primary) 8%, transparent);
+}
+
+.skeletonMeta {
+  width: 55%;
+  height: 0.7rem;
+}
+
+.skeletonTitle {
+  width: 85%;
+  height: 1.6rem;
+}
+
+.skeletonExcerpt {
+  width: 100%;
+  height: 3.4rem;
+}
+
+@media (max-width: 900px) {
+  .list {
+    grid-template-columns: 1fr;
+  }
+
+  .item,
+  .item:not(:first-child) {
+    padding-inline-start: 0;
+    padding-inline-end: 0;
+    border-left: none;
+  }
+}

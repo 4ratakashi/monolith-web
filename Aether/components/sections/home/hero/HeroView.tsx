@@ -1,9 +1,18 @@
 'use client';
 
+import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { ArrowDown } from 'lucide-react';
 import TechText from '@/components/typography/tech-text/TechText';
 import SplitText from '@/components/typography/split-text/SplitText';
+import type { ParticleCloudState } from './ParticleCloudScene';
 import styles from './Hero.module.css';
+
+const ParticleCloudScene = dynamic(() => import('./ParticleCloudScene'), {
+  ssr: false,
+});
+
+const HERO_SVG_SRC = '/assets/images/backgrounds/Structure.svg';
 
 export interface HeroCopy {
   index: string;
@@ -21,6 +30,8 @@ export interface HeroCopy {
 }
 
 export function HeroView({ copy }: { copy: HeroCopy }) {
+  const [sceneState, setSceneState] = useState<ParticleCloudState>('loading');
+
   const handleExploreClick = () => {
     const target = document.getElementById('introduction');
     if (target) {
@@ -29,6 +40,14 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
     }
     window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
   };
+
+  const sceneFallback = (
+    <div className={styles.visualPlaceholder} aria-hidden="true">
+      <span className={styles.visualPlaceholderLabel}>
+        {sceneState === 'loading' ? copy.sceneLoading : copy.sceneFallback}
+      </span>
+    </div>
+  );
 
   return (
     <section className={styles.hero} aria-labelledby="hero-primary-heading">
@@ -42,21 +61,21 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
         <span className={`${styles.lineV} ${styles.lineVRight}`} />
       </div>
 
-      {/* Desktop background stage / Mobile stacked slot (SVG Particle Cloud placeholder) */}
-      <div className={styles.stage}>
-        <div
-          className={styles.visualFrame}
-          role="img"
-          aria-label={copy.sceneAria}
-        >
-          <div className={styles.visualPlaceholder} aria-hidden="true">
-            <span className={styles.visualPlaceholderLabel}>{copy.sceneFallback}</span>
-          </div>
-        </div>
-        <div className={styles.stageVignette} aria-hidden="true" />
-      </div>
-
       <div className={styles.inner}>
+        {/* Desktop background stage / Mobile stacked slot (SVG Particle Cloud) */}
+        <div className={styles.stage}>
+          <div className={styles.visualFrame}>
+            <ParticleCloudScene
+              svgSrc={HERO_SVG_SRC}
+              ariaLabel={copy.sceneAria}
+              fallback={sceneFallback}
+              onStateChange={setSceneState}
+              className={styles.sceneCanvas}
+            />
+          </div>
+          <div className={styles.stageVignette} aria-hidden="true" />
+        </div>
+
         {/* Top-left: index label + TechText headline */}
         <header className={styles.topLeft}>
           <div className={styles.metaRow}>
@@ -93,7 +112,9 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
 
         {/* Top-right: subordinate coordinates & scene state */}
         <div className={styles.topRight} aria-hidden="true">
-          <span className={styles.stateDot}>{copy.sceneStateLoading}</span>
+          <span className={styles.stateDot}>
+            {sceneState === 'ready' ? copy.sceneStateReady : copy.sceneStateLoading}
+          </span>
           <span>{copy.coord}</span>
         </div>
 

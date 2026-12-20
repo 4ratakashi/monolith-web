@@ -61,4 +61,5 @@ export interface NavbarProps {
   bottomSlot?: React.ReactNode;
   openMenuLabel?: string;
   closeMenuLabel?: string;
+  variant?: "default" | "capsule";
 }

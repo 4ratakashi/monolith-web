@@ -1,7 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { fadeUpVariants, staggerContainerVariants } from "@/lib/motion";
+import { motion, useReducedMotion } from "framer-motion";
+import { fadeUpVariants } from "@/lib/motion";
 import { cn } from "@/utils";
 
 // ── FadeUp ────────────────────────────────────────────────────────────────────
@@ -28,7 +28,8 @@ export function FadeUp({
   distance = 16,
   disabled = false,
 }: FadeUpProps) {
-  if (disabled) return <div className={className}>{children}</div>;
+  const prefersReduced = useReducedMotion();
+  if (disabled || prefersReduced) return <div className={className}>{children}</div>;
 
   return (
     <motion.div
@@ -68,6 +69,9 @@ export function Stagger({
   staggerDelay = 0.08,
   delayChildren = 0.1,
 }: StaggerProps) {
+  const prefersReduced = useReducedMotion();
+  if (prefersReduced) return <div className={cn(className)}>{children}</div>;
+
   return (
     <motion.div
       className={cn(className)}

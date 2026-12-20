@@ -88,10 +88,11 @@
 .stage {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  pointer-events: auto;
 }
 
 .visualFrame {
@@ -99,6 +100,11 @@
   width: min(90vw, 1180px);
   height: 100%;
   min-height: 460px;
+}
+
+.sceneCanvas {
+  width: 100%;
+  height: 100%;
 }
 
 .visualPlaceholder {
@@ -150,7 +156,6 @@
 /* ── Foreground Editorial Grid ──────────────────────────────────────────────── */
 .inner {
   position: relative;
-  z-index: 3;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-template-rows: auto 1fr auto;
@@ -162,6 +167,8 @@
 
 /* ── Top-Left: Index Metadata + TechText Headline ───────────────────────────── */
 .topLeft {
+  position: relative;
+  z-index: 3;
   grid-column: 1 / 8;
   grid-row: 1;
   display: flex;
@@ -213,6 +220,8 @@
 
 /* ── Top-Right: Subtle Scene Status Coordinates ─────────────────────────────── */
 .topRight {
+  position: relative;
+  z-index: 3;
   grid-column: 9 / 13;
   grid-row: 1;
   display: flex;
@@ -245,6 +254,8 @@
 
 /* ── Bottom-Right Panel: SplitText Title + Description ──────────────────────── */
 .bottomRight {
+  position: relative;
+  z-index: 3;
   grid-column: 8 / 13;
   grid-row: 3;
   display: flex;
@@ -279,6 +290,8 @@
 
 /* ── Bottom-Center: Technical Explore Work Pill ─────────────────────────────── */
 .pillAnchor {
+  position: relative;
+  z-index: 3;
   grid-column: 5 / 9;
   grid-row: 3;
   align-self: end;

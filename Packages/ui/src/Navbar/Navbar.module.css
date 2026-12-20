@@ -64,6 +64,7 @@
 }
 
 .navLink {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
@@ -77,6 +78,117 @@
   border: 1px solid transparent;
   cursor: pointer;
   transition: color 150ms ease-out, border-color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.navLabel {
+  position: relative;
+  z-index: 1;
+}
+
+.navPill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 9999px;
+  background-color: color-mix(in srgb, var(--color-accent) 18%, var(--color-bg-elevated));
+  border: 1px solid color-mix(in srgb, var(--color-accent-soft) 32%, transparent);
+}
+
+.navLinkActiveCapsule {
+  color: var(--color-text-primary);
+}
+
+.headerCapsule {
+  position: fixed;
+  top: 0.875rem;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-inline: 1rem;
+  pointer-events: none;
+  transform: translateY(0);
+  transition: transform var(--motion-base, 200ms) var(--motion-ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.headerHidden {
+  transform: translateY(calc(-100% - 1.5rem));
+}
+
+.capsuleRail {
+  pointer-events: auto;
+  display: inline-grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 52px;
+  max-width: min(100%, 920px);
+  padding: 0.25rem 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--color-text-primary) 14%, transparent);
+  background-color: color-mix(in srgb, var(--color-bg-canvas) 68%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-panel);
+}
+
+.brandCellCapsule {
+  justify-content: flex-start;
+  padding-inline: 0.875rem;
+  border-right: 1px solid color-mix(in srgb, var(--color-text-primary) 10%, transparent);
+}
+
+.actionsCellCapsule {
+  justify-content: flex-end;
+  gap: 0.375rem;
+  padding-inline: 0.5rem 0.375rem;
+  border-left: 1px solid color-mix(in srgb, var(--color-text-primary) 10%, transparent);
+}
+
+.headerCapsule .mobileDrawer {
+  pointer-events: auto;
+  width: min(100%, 920px);
+  margin-top: 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--color-text-primary) 14%, transparent);
+  background-color: color-mix(in srgb, var(--color-bg-canvas) 92%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-panel);
+}
+
+.headerCapsule .navLink {
+  border-radius: 9999px;
+  padding: 0.425rem 0.825rem;
+}
+
+.headerCapsule .langButton,
+.headerCapsule .socialLink,
+.headerCapsule .mobileToggle {
+  border-radius: 9999px;
+}
+
+@media (max-width: 960px) {
+  .capsuleRail {
+    width: 100%;
+    grid-template-columns: 1fr auto;
+    padding-inline: 0.5rem;
+  }
+
+  .brandCellCapsule {
+    border-right: none;
+  }
+
+  .actionsCellCapsule {
+    border-left: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .headerCapsule {
+    transition: none;
+  }
 }
 
 .navLink:hover,

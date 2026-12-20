@@ -23,6 +23,73 @@
       "scene_state_ready": "RENDER / PARTICLE",
       "scene_state_loading": "AWAIT / SVG"
     },
+    "intro": {
+      "index": "02",
+      "label": "INTRODUCTION",
+      "statement": "Aether brings together software engineering, visual craft, and digital form into work built to endure.",
+      "supporting": "Every project begins at the intersection of technology, design, and visual expression — shaped with clarity, restraint, and intent.",
+      "cta": "Explore Work"
+    },
+    "selected_work": {
+      "index": "03",
+      "label": "SELECTED WORK",
+      "title": "Featured Projects",
+      "view_all": "View all work",
+      "empty_title": "No featured projects yet.",
+      "empty_hint": "Curated work will appear here once projects are published and marked as featured.",
+      "error_title": "Unable to load projects right now.",
+      "error_hint": "Please check your connection and try again.",
+      "retry": "Try again",
+      "default_category": "Project",
+      "loading_label": "Loading featured projects"
+    },
+    "disciplines": {
+      "index": "04",
+      "label": "DISCIPLINES",
+      "title": "Four Creative Fields",
+      "items": {
+        "developer": {
+          "index": "01",
+          "title": "Developer",
+          "description": "Web applications, interactive interfaces, and structured frontend systems designed for speed and clarity."
+        },
+        "three_d": {
+          "index": "02",
+          "title": "3D",
+          "description": "Spatial scenes, digital objects, and atmospheric studies shaped through light, form, and silhouette."
+        },
+        "illustration": {
+          "index": "03",
+          "title": "Illustration",
+          "description": "Expressive visual storytelling built with deliberate composition, contrast, and graphic character."
+        },
+        "graphic_design": {
+          "index": "04",
+          "title": "Graphic Design",
+          "description": "Editorial layouts, typographic hierarchy, and cohesive identity systems grounded in grid discipline."
+        }
+      }
+    },
+    "oracle_preview": {
+      "index": "05",
+      "label": "ORACLE PREVIEW",
+      "title": "Latest Writing",
+      "subtitle": "Technical notes and published articles from Oracle, displayed here as read-only previews.",
+      "empty_title": "No articles available right now.",
+      "empty_hint": "Recent publications from Oracle will appear here once available.",
+      "error_title": "Oracle articles could not be loaded.",
+      "error_hint": "The publication feed is temporarily unreachable.",
+      "category_development": "Development",
+      "category_creativity": "Creativity",
+      "category_default": "Article"
+    },
+    "contact_cta": {
+      "index": "06",
+      "label": "CONTACT",
+      "title": "Let's build something thoughtful together.",
+      "description": "Open a conversation about collaborations, creative commissions, or technical projects.",
+      "button": "Get in Touch"
+    },
     "tagline": "Developer & Designer building precision systems with tactical aesthetics.",
     "cta_projects": "VIEW PROJECTS",
     "cta_contact": "GET IN TOUCH",
@@ -101,7 +168,13 @@
   },
   "footer": {
     "status": "ONLINE",
-    "location": "Jakarta, GMT+7"
+    "location": "Jakarta, GMT+7",
+    "tagline": "Cosmic Editorial & Swiss Modern portfolio across development, 3D, illustration, and graphic design.",
+    "nav_heading": "Navigation",
+    "social_heading": "External",
+    "external_note": "External link",
+    "back_to_top": "Back to top",
+    "rights": "All rights reserved."
   },
   "common": {
     "view_profile": "VIEW PROFILE",

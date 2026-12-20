@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, ChevronDown, Languages, Menu, X } from "lucide-react";
 import type { NavDropdownItemData, NavItem, NavbarProps } from "./Navbar.types";
 import styles from "./Navbar.module.css";
@@ -11,16 +11,24 @@ import styles from "./Navbar.module.css";
 function NavDropdown({
   item,
   isActive,
+  isCapsule,
+  isHighlighted,
+  onHighlight,
 }: {
   item: NavDropdownItemData;
   isActive: boolean;
+  isCapsule?: boolean;
+  isHighlighted?: boolean;
+  onHighlight?: () => void;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prefersReduced = useReducedMotion();
 
   const open = () => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     setIsOpen(true);
+    onHighlight?.();
   };
 
   const scheduleClose = () => {
@@ -44,9 +52,24 @@ function NavDropdown({
         aria-expanded={isOpen}
         aria-haspopup="true"
         onClick={() => setIsOpen((v) => !v)}
-        className={`${styles.navLink} ${isActive ? styles.navLinkActive : ""}`}
+        onFocus={onHighlight}
+        className={`${styles.navLink} ${isActive && !isCapsule ? styles.navLinkActive : ""} ${
+          isActive && isCapsule ? styles.navLinkActiveCapsule : ""
+        }`}
       >
-        <span>{item.label}</span>
+        {isCapsule && isHighlighted && (
+          <motion.span
+            layoutId="nav-pill"
+            className={styles.navPill}
+            aria-hidden="true"
+            transition={
+              prefersReduced
+                ? { duration: 0 }
+                : { duration: 0.22, ease: [0.16, 1, 0.3, 1] }
+            }
+          />
+        )}
+        <span className={styles.navLabel}>{item.label}</span>
         <ChevronDown
           size={14}
           className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ""}`}
@@ -113,18 +136,46 @@ export function Navbar({
   bottomSlot,
   openMenuLabel = "Open menu",
   closeMenuLabel = "Close menu",
+  variant = "default",
 }: NavbarProps) {
   const pathname = usePathname();
+  const prefersReduced = useReducedMotion();
+  const isCapsule = variant === "capsule";
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isLangOpen, setIsLangOpen] = useState(false);
+  const [isHidden, setIsHidden] = useState(false);
+  const [hoveredLabel, setHoveredLabel] = useState<string | null>(null);
   const [selectedLanguage, setSelectedLanguage] = useState(
     defaultLanguage ?? languageOptions?.[0]?.code ?? ""
   );
   const langTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastScrollYRef = useRef(0);
 
   useEffect(() => {
     setIsMobileOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!isCapsule) return undefined;
+    const onScroll = () => {
+      if (isMobileOpen || isLangOpen) {
+        setIsHidden(false);
+        return;
+      }
+      const currentY = window.scrollY || 0;
+      const delta = currentY - lastScrollYRef.current;
+      if (currentY <= 80) {
+        setIsHidden(false);
+      } else if (delta > 6) {
+        setIsHidden(true);
+      } else if (delta < -6) {
+        setIsHidden(false);
+      }
+      lastScrollYRef.current = currentY;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [isCapsule, isMobileOpen, isLangOpen]);
 
   useEffect(() => {
     return () => {
@@ -159,36 +210,72 @@ export function Navbar({
 
   const hasLang = Boolean(languageOptions && languageOptions.length > 0);
   const hasSocials = Boolean(socialItems && socialItems.length > 0);
+  const activeItemLabel = navItems.find((item) => isNavItemActive(item))?.label ?? null;
+  const pillTargetLabel = hoveredLabel ?? activeItemLabel;
 
   return (
-    <header className={`${styles.header} ${bottomSlot ? "" : styles.headerBorder}`}>
-      <div className={styles.rail}>
-        <div className={`${styles.cell} ${styles.brandCell}`}>
+    <header
+      className={`${isCapsule ? styles.headerCapsule : styles.header} ${
+        !isCapsule && !bottomSlot ? styles.headerBorder : ""
+      } ${isCapsule && isHidden ? styles.headerHidden : ""}`}
+    >
+      <div className={isCapsule ? styles.capsuleRail : styles.rail}>
+        <div className={`${styles.cell} ${isCapsule ? styles.brandCellCapsule : styles.brandCell}`}>
           <Link href={logoHref} className={styles.brandLink} aria-label={logoAriaLabel}>
             {logoSlot}
           </Link>
         </div>
 
-        <nav aria-label="Main navigation" className={`${styles.cell} ${styles.navCell}`}>
+        <nav
+          aria-label="Main navigation"
+          className={`${styles.cell} ${styles.navCell}`}
+          onMouseLeave={() => setHoveredLabel(null)}
+        >
           <ul className={styles.navList}>
-            {navItems.map((item) => (
-              <li key={item.label}>
-                {item.type === "dropdown" ? (
-                  <NavDropdown item={item} isActive={isNavItemActive(item)} />
-                ) : (
-                  <Link
-                    href={item.href}
-                    className={`${styles.navLink} ${isNavItemActive(item) ? styles.navLinkActive : ""}`}
-                  >
-                    {item.label}
-                  </Link>
-                )}
-              </li>
-            ))}
+            {navItems.map((item) => {
+              const active = isNavItemActive(item);
+              const highlighted = pillTargetLabel === item.label;
+              return (
+                <li key={item.label}>
+                  {item.type === "dropdown" ? (
+                    <NavDropdown
+                      item={item}
+                      isActive={active}
+                      isCapsule={isCapsule}
+                      isHighlighted={highlighted}
+                      onHighlight={() => setHoveredLabel(item.label)}
+                    />
+                  ) : (
+                    <Link
+                      href={item.href}
+                      onMouseEnter={() => isCapsule && setHoveredLabel(item.label)}
+                      onFocus={() => isCapsule && setHoveredLabel(item.label)}
+                      className={`${styles.navLink} ${active && !isCapsule ? styles.navLinkActive : ""} ${
+                        active && isCapsule ? styles.navLinkActiveCapsule : ""
+                      }`}
+                    >
+                      {isCapsule && highlighted && (
+                        <motion.span
+                          layoutId="nav-pill"
+                          className={styles.navPill}
+                          aria-hidden="true"
+                          transition={
+                            prefersReduced
+                              ? { duration: 0 }
+                              : { duration: 0.22, ease: [0.16, 1, 0.3, 1] }
+                          }
+                        />
+                      )}
+                      <span className={styles.navLabel}>{item.label}</span>
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </nav>
 
-        <div className={`${styles.cell} ${styles.actionsCell}`}>
+        <div className={`${styles.cell} ${isCapsule ? styles.actionsCellCapsule : styles.actionsCell}`}>
           <div className={styles.desktopActions}>
             {hasLang && languageOptions && (
               <div

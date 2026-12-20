@@ -1,4 +1,6 @@
 import { Navbar } from "@/components/layout";
+import { CustomCursor } from "@/components/motion/cursor/CustomCursor";
+import { ScrollProgress } from "@/components/motion/scroll-progress/ScrollProgress";
 
 export default function MainLayout({
   children,
@@ -7,8 +9,10 @@ export default function MainLayout({
 }) {
   return (
     <>
+      <ScrollProgress />
+      <CustomCursor />
       <Navbar />
-      <main className="min-h-dvh">{children}</main>
+      <div className="min-h-dvh">{children}</div>
     </>
   );
 }

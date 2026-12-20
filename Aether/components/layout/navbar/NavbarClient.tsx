@@ -1,13 +1,12 @@
 "use client";
 
-import { Code2, Github, Linkedin, Palette } from "lucide-react";
+import { Code2, Github, Palette } from "lucide-react";
 import { AetherLogoFull, AetherLogoIcon, Navbar } from "@kairoshi/ui";
 import type { LanguageOption, NavItem, SocialItem } from "@kairoshi/ui";
 import styles from "./Navbar.module.css";
 
 const AETHER_SOCIAL_ITEMS: SocialItem[] = [
-  { label: "GitHub", icon: Github, href: "https://github.com/yourhandle" },
-  { label: "LinkedIn", icon: Linkedin, href: "https://linkedin.com/in/yourhandle" },
+  { label: "GitHub", icon: Github, href: "https://github.com/kairoshiki" },
 ];
 
 const AETHER_LANGUAGE_OPTIONS: LanguageOption[] = [
@@ -80,6 +79,7 @@ export function AetherNavbarClient({
       }
       openMenuLabel={copy.openMenu}
       closeMenuLabel={copy.closeMenu}
+      variant="capsule"
     />
   );
 }
