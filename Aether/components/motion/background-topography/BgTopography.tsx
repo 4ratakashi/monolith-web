@@ -16,10 +16,13 @@ const SCULPT_SIZE = 256;
 const SCULPT_SPAN = 48;
 const MAX_CELLS = 200000;
 const SUN = [-0.81, 0.58, -0.02];
-const SHAPE_BUMP = 0.34;
+const SHAPE_BUMP = 0.5;
+const SHAPE_SPAN = 12;
 const SHAPE_PIN_DEPTH = 0.95;
-const SHAPE_PIN_LATERAL = 4.0;
+const SHAPE_PIN_LATERAL = 5.0;
 const SHAPE_TEXTURE_SIZE = 256;
+const SHAPE_CYCLE = 42;
+const SHAPE_FLAT_LEVEL = 0.25;
 export type TopographyShape = { src: string; strength?: number; revealSeconds?: number };
 export type TopographyDirection = 'forward' | 'backward' | 'left' | 'right';
 export type TopographyHoverEffect = 'lift' | 'trace' | 'light';
@@ -203,7 +206,8 @@ float swell(vec2 t) {
 
 vec4 sculpted(vec2 t) {
   if (uSculptOn < 0.5) return vec4(0.0);
-  vec2 local = (t - uShapeOrigin) / ${SCULPT_SPAN}.0 + 0.5;
+  vec2 local = (t - uShapeOrigin) / ${SHAPE_SPAN}.0 + 0.5;
+  if (local.x < 0.0 || local.x > 1.0 || local.y < 0.0 || local.y > 1.0) return vec4(0.0);
   vec4 carved = textureLod(uSculpt, local, 0.0);
   carved.r *= uShapeStrength;
   return carved;
@@ -228,7 +232,7 @@ void main() {
   vec2 t = vec2(uBase + ivec2(gl_FragCoord.xy)) * uCell;
   vec4 carved = sculpted(t);
   float ring = swell(t);
-  float ground = relief(t) + carved.r + ring * 0.14;
+  float ground = mix(relief(t), ${SHAPE_FLAT_LEVEL}, min(1.0, carved.g * 1.6)) + carved.r + ring * 0.14;
   vec2 dp = t * uFrequency * 5.0 + vec2(13.1, 4.7);
   float fine = noise(dp) * 0.6 + noise(octave(dp, vec2(2.3, 6.1))) * 0.3;
   outField = vec4(carved.g, ring, ground, carved.r);
@@ -253,7 +257,8 @@ out float vLift;
 out vec3 vNormal;
 
 float ground(vec2 t) {
-  return relief(t) + sculpted(t).r + swell(t) * 0.14;
+  vec4 carved = sculpted(t);
+  return mix(relief(t), ${SHAPE_FLAT_LEVEL}, min(1.0, carved.g * 1.6)) + carved.r + swell(t) * 0.14;
 }
 
 void main() {
@@ -376,7 +381,8 @@ void main() {
 #else
   vec2 dp = spot * uFrequency * 5.0 + vec2(13.1, 4.7);
   float ring = swell(spot);
-  float h = relief(spot) + sculpted(spot).r + ring * 0.14 + uDetail * 0.1 * (noise(dp) * 0.6 + noise(octave(dp, vec2(2.3, 6.1))) * 0.3);
+  vec4 carvedFrag = sculpted(spot);
+  float h = mix(relief(spot), ${SHAPE_FLAT_LEVEL}, min(1.0, carvedFrag.g * 1.6)) + carvedFrag.r + ring * 0.14 + uDetail * 0.1 * (noise(dp) * 0.6 + noise(octave(dp, vec2(2.3, 6.1))) * 0.3);
   float trail = 0.0;
   float gx = dFdx(h) * uLines;
   float gy = dFdy(h) * uLines;
@@ -467,7 +473,8 @@ void main() {
   vec2 terrain = vec2(id) * uSpacing;
   vec2 world = vec2(local) * uSpacing - uCamFrac;
   float ring = swell(terrain);
-  float h = (relief(terrain) + ring * 0.14) * settle(world) + sculpted(terrain).r;
+  vec4 carvedMark = sculpted(terrain);
+  float h = (mix(relief(terrain), ${SHAPE_FLAT_LEVEL}, min(1.0, carvedMark.g * 1.6)) + ring * 0.14) * settle(world) + carvedMark.r;
   vec4 clip = uViewProj * vec4(world.x, h * uHeight + 0.05, world.y, 1.0);
   uint seed = lattice(id + ivec2(911, 377));
   float a = float(seed & 1023u) / 1023.0;
@@ -1005,7 +1012,7 @@ const Topography = ({
       }
       const alpha = new Float32Array(size * size);
       for (let i = 0; i < alpha.length; i++) alpha[i] = raw[i * 4 + 3] / 255;
-      const blurred = new Float32Array(size * size);
+      const soft = new Float32Array(size * size);
       for (let y = 0; y < size; y++) {
         for (let x = 0; x < size; x++) {
           let sum = 0;
@@ -1014,21 +1021,46 @@ const Topography = ({
               sum += alpha[((y + dy + size) % size) * size + ((x + dx + size) % size)];
             }
           }
-          blurred[y * size + x] = sum / 9;
+          soft[y * size + x] = sum / 9;
         }
       }
-      const pixels = new Uint8Array(size * size * 4);
-      for (let i = 0; i < blurred.length; i++) {
-        pixels[i * 4] = Math.round(blurred[i] * 255);
-        pixels[i * 4 + 3] = 255;
+      const bump = new Uint8Array(size * size * 4);
+      let maskSource = soft;
+      for (let pass = 0; pass < 2; pass++) {
+        const blurredMask = new Float32Array(size * size);
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            let sum = 0;
+            for (let dy = -2; dy <= 2; dy += 2) {
+              for (let dx = -2; dx <= 2; dx += 2) {
+                sum += maskSource[((y + dy + size) % size) * size + ((x + dx + size) % size)];
+              }
+            }
+            blurredMask[y * size + x] = sum / 9;
+          }
+        }
+        maskSource = blurredMask;
+      }
+      const mask = maskSource;
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const i = y * size + x;
+          const gx = soft[y * size + Math.min(size - 1, x + 1)] - soft[y * size + Math.max(0, x - 1)];
+          const gy = soft[Math.min(size - 1, y + 1) * size + x] - soft[Math.max(0, y - 1) * size + x];
+          const edge = Math.min(1, Math.hypot(gx, gy) * 2.2);
+          const plateau = soft[i] * 0.16;
+          bump[i * 4] = Math.round(Math.min(1, edge + plateau) * 255);
+          bump[i * 4 + 1] = Math.round(Math.min(1, mask[i] * 1.6) * 255);
+          bump[i * 4 + 3] = 255;
+        }
       }
       const texture = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, size, 1, gl.RGBA, gl.UNSIGNED_BYTE, bump);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       shapeTexture = texture;
       shapeLoaded = true;
       render();
@@ -1221,9 +1253,12 @@ const Topography = ({
       const s = settingsRef.current;
       const cam = camera();
       const lateral = view.width / view.height > 1.1 ? SHAPE_PIN_LATERAL : 0;
+      const travelled = state.travelX * s.direction[0] + state.travelZ * s.direction[1];
+      const phase = ((travelled % SHAPE_CYCLE) + SHAPE_CYCLE) % SHAPE_CYCLE;
+      const forward = cam.distance * SHAPE_PIN_DEPTH + (SHAPE_CYCLE - phase);
       const shapeOrigin: [number, number] = [
-        cam.eye[0] + cam.f[0] * cam.distance * SHAPE_PIN_DEPTH + cam.r[0] * lateral,
-        cam.eye[2] + cam.f[2] * cam.distance * SHAPE_PIN_DEPTH + cam.r[2] * lateral
+        cam.eye[0] + cam.f[0] * forward + cam.r[0] * lateral + state.travelX,
+        cam.eye[2] + cam.f[2] * forward + cam.r[2] * lateral + state.travelZ
       ];
       const shapeStrength =
         shapeLoaded && s.shape
