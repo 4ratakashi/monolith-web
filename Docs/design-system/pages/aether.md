@@ -150,10 +150,45 @@ The following are intended global features, subject to implementation and access
 
 - Motion should explain hierarchy, state, depth, or continuity.
 - Avoid continuous decorative animation that competes with content.
+- Angka pasti (durasi, easing, stagger, trigger viewport, budget library): lihat §3.4
+  dan `Docs/design-system/motion/motion.md` — sumber kebenaran angka motion Aether.
 - Use transform and opacity for common transitions where possible.
 - Avoid animating layout-heavy properties unnecessarily.
 - Provide reduced-motion alternatives.
 - Interactions must have keyboard and touch equivalents where applicable.
+
+### 3.4 Motion numeric spec (canonical)
+
+Semua angka di bawah diverifikasi dari `Aether/components/motion/` dan
+`Aether/lib/motion.ts`. Drift kode vs spec dicatat di `Docs/agents/state/CURRENT.md`.
+
+| Interaksi | Durasi | Easing | Trigger / viewport |
+|---|---|---|---|
+| Entrance konten (`FadeUp`) | 0.2s | `cubic-bezier(0.16, 1, 0.3, 1)` | `whileInView` + `viewport={{ once: true, margin: "-50px" }}` |
+| Clip-path sweep besar (`Reveal`) | 0.6s | token `bootReveal` `cubic-bezier(0.76, 0, 0.24, 1)` | sama |
+| Text reveal per karakter (`TextReveal`) | 0.2s per karakter, stagger 0.03s antar karakter | `cubic-bezier(0.16, 1, 0.3, 1)` | `once: true` |
+| Stagger list/grid (`Stagger`) | stagger child 0.08s, delay awal 0.1s | — | `once: true`, margin `-50px` |
+| Micro hover/fokus | 0.15s | `cubic-bezier(0.25, 1, 0.5, 1)` atau CSS `150ms ease-out` | hover / focus |
+| Exit panel / list | 0.18s | `cubic-bezier(0.4, 0, 1, 1)` | `AnimatePresence` exit |
+| Ambient loop (aurora, glow) | ≥20s, linear | — | — |
+| Custom cursor state change | `var(--motion-fast)` 120ms | CSS `ease-out` | hover / state |
+
+Library budget (terkunci — jangan tambah library animasi lain):
+
+- `framer-motion` ^12: seluruh animasi berbasis state React (entrance, exit, hover,
+  popover, komponen `motion/`).
+- `gsap` ^3.15 + `@gsap/react`: hanya timeline / animasi scroll-linked kompleks
+  (hero intro, parallax scroll). `lenis` untuk smooth scroll.
+- CSS transition: micro-interaction ringan dengan token
+  `--motion-fast` 120ms / `--motion-base` 200ms / `--motion-slow` 400ms.
+- Properti yang boleh dianimasikan: `transform`, `opacity`, `clip-path`.
+  Dilarang menganimasikan `width`/`height`/`top`/`left`/`filter: blur()` secara
+  berkelanjutan (layout/paint berat).
+- `prefers-reduced-motion: reduce` → render statis: tanpa parallax, tanpa aurora
+  bergerak, tanpa reveal berbasis transform.
+- Loop render (canvas/particles) wajib berhenti saat elemen offscreen
+  (`IntersectionObserver`) atau tab tersembunyi; DPR di-cap maksimum 2.
+
 
 ---
 

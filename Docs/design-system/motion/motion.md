@@ -12,18 +12,26 @@
 |---|---|---|---|
 | `FadeUp` entrance | `200ms` (0.2s) | `[0.16, 1, 0.3, 1]` Ease Out Quart | `FadeUp.tsx` |
 | `Reveal` clip-path sweep | `600ms` (0.6s) | `[0.77, 0, 0.18, 1]` custom | `Reveal.tsx` |
-| `TextReveal` per karakter | `200ms` per char | `[0.16, 1, 0.3, 1]` | `FadeUp.tsx` (TextReveal) |
-| Stagger delay antar child | `80ms` default | — | `FadeUp.tsx` (Stagger) |
-| Stagger delay awal | `100ms` default | — | `FadeUp.tsx` (Stagger) |
+| `TextReveal` per karakter | `200ms` per char, stagger `0.03s` | `[0.16, 1, 0.3, 1]` | `Reveal.tsx` (TextReveal) |
+| Stagger delay antar child | `80ms` (0.08s) default | — | `FadeUp.tsx` (Stagger) + `lib/motion.ts` |
+| Stagger delay awal | `100ms` (0.1s) default | — | `FadeUp.tsx` (Stagger) + `lib/motion.ts` |
+| Micro hover / fokus | `150ms` (0.15s) | `[0.25, 1, 0.5, 1]` | `Aether/lib/motion.ts` (`microHover`) |
+| Boot reveal / intro besar | `400ms` (0.4s) | `[0.76, 0, 0.24, 1]` (`bootReveal`) | `Aether/lib/motion.ts` |
 | Hover delay dropdown close | `~150ms` | — | Konvensi AGENTS.md |
-| Exit / slide-out panel | `180ms` | `[0.4, 0, 1, 1]` Ease In | spec — belum diverifikasi di komponen |
+| Exit / slide-out panel | `180ms` (0.18s) | `[0.4, 0, 1, 1]` Ease In | `Aether/lib/motion.ts` (`exit`) |
+| Custom cursor state change | `120ms` (`--motion-fast`) | CSS `ease-out` | `CustomCursor.module.css` |
 
-> Nilai "spec" di baris terakhir belum dicocokkan ke file komponen. Verifikasi
-> saat mengimplementasikan detail panel.
+> Drift dicatat: `Reveal.tsx` meng-hardcode ease `[0.77, 0, 0.18, 1]`, sedangkan
+> token `bootReveal` di `Aether/lib/motion.ts` adalah `[0.76, 0, 0.24, 1]`
+> (dipakai `revealLeftVariants`). Selaraskan saat menyentuh file itu; jangan
+> menambah varian easing ketiga.
+
 
 ## Komponen motion yang tersedia
 
-Lokasi: `Aether/components/motion/`
+Lokasi: `Aether/components/motion/` (dicek ulang 2026-12-20).
+
+Diekspor via `Aether/components/motion/index.ts`:
 
 | Export | File | Fungsi |
 |---|---|---|
@@ -34,17 +42,39 @@ Lokasi: `Aether/components/motion/`
 | `Reveal` | `reveal/Reveal.tsx` | Clip-path sweep (left/right/up/down) |
 | `TextReveal` | `reveal/Reveal.tsx` | Karakter per karakter reveal |
 
-Semua komponen memakai `whileInView` + `viewport={{ once: true, margin: "-50px" }}` —
+Komponen lain di folder yang sama (tidak lewat `index.ts`, import langsung per path):
+
+| Komponen | File | Fungsi |
+|---|---|---|
+| `CustomCursor` | `cursor/CustomCursor.tsx` | Kursor custom (transisi state `--motion-fast` 120ms) |
+| `ScrollProgress` | `scroll-progress/ScrollProgress.tsx` | Indikator progres scroll |
+| `BgTopography` | `background-topography/BgTopography.tsx` | Background WebGL topografi (loop, lihat aturan pause offscreen) |
+
+Semua komponen reveal memakai `whileInView` + `viewport={{ once: true, margin: "-50px" }}` —
 animasi hanya berjalan sekali saat elemen masuk viewport.
 
-> Subfolder `transition/`, `magnetic/`, `cursor/` **tidak ada** di Aether saat ini
-> (verified 2026-12-11). Komponen-komponen tersebut belum diimplementasikan.
+> Subfolder `magnetic/` dan `transition/` masih kosong (tidak ada file komponen).
+> `Aether/lib/motion.ts` memuat token ease/duration/variants kanonik
+> (`bootReveal`, `snappyEntrance`, `microHover`, `exit`) — gunakan token ini,
+> jangan menulis angka easing baru di komponen.
 
 ## Library mapping
 
 - **Framer Motion** — animasi berbasis state React (entrance/exit, panel open/close, hover micro-interaction, popover, semua komponen `motion/`).
 - **GSAP** — timeline/scroll-linked kompleks yang tidak terikat lifecycle React (hero intro, scroll-linked parallax).
 - **CSS native transition** — micro-interaction ringan (border hover, underline, `transition: all 150ms ease-out`).
+
+## Budget library & properti animasi (terkunci)
+
+- Library animasi hanya: `framer-motion` ^12, `gsap` ^3.15 (+ `@gsap/react`), `lenis`
+  (smooth scroll), CSS transition/transform. Jangan menambah library animasi lain.
+- Properti yang boleh dianimasikan: `transform`, `opacity`, `clip-path`.
+- Dilarang menganimasikan `width`, `height`, `top`, `left`, atau `filter: blur()`
+  secara berkelanjutan (layout/paint berat).
+- Loop render (canvas/WebGL seperti `BgTopography`) wajib pause saat offscreen
+  (`IntersectionObserver`) atau tab tersembunyi; DPR di-cap maksimum 2.
+- `prefers-reduced-motion: reduce` mematikan parallax, aurora bergerak, dan reveal
+  berbasis transform.
 
 ## Dropdown/popover — konvensi resmi
 

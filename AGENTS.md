@@ -87,6 +87,21 @@ bukan dari dokumen ini.
 | Sebelum menyatakan selesai | `Docs/agents/done-checklist.md` |
 | Perlu tahu posisi pekerjaan terkini | `Docs/agents/state/CURRENT.md` |
 
+## Context Hygiene (ignore list agent)
+
+1. Jangan membaca atau mengindeks: `node_modules/`, `.next/`, `dist/`, `build/`,
+   `out/`, `coverage/`, lockfile (`package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`,
+   `bun.lockb`), `Server/dist/`, `Database/backups/`.
+2. Aset biner/berkas besar tidak dibaca kecuali tugas menyebut file itu secara eksplisit:
+   `*.png`, `*.webp`, `*.jpg`, `*.gif`, `*.svg`, `*.woff2`, `*.ttf`, `*.mp4`, `*.glb`.
+3. `Docs/design-system/archive/` tidak pernah dibaca; spec aktif hanya di
+   `Docs/design-system/` di luar `archive/`.
+4. Di awal sesi, baca hanya file yang dirouting `AGENTS.md` ini dan
+   `Docs/agents/skills-routing.md`. Jangan memindai seluruh `.agents/skills/`
+   atau seluruh `Docs/design-system/` sekaligus.
+5. Ignore file mekanis dengan daftar yang sama: `.kiroignore`, `.cursorignore`,
+   `.aiderignore` (ada di root repo).
+
 ## 5. Sumber Kebenaran
 
 Bila terjadi konflik: (1) kode yang berjalan dan file token, (2) file ini,

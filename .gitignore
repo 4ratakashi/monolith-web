@@ -98,3 +98,6 @@ Thumbs.db
 # ── Agents ─────────────────────────────────────────────────────────────────────
 .agents/
 AGENTS.md
+.kiroignore
+.cursorignore
+.aiderignore
