@@ -1,7 +1,7 @@
 "use client";
 
 import { Code2, Github, Palette } from "lucide-react";
-import { AetherLogoFull, AetherLogoIcon, Navbar } from "@kairoshi/ui";
+import { AetherLogoFull, AetherLogoIcon, GridLine, Navbar } from "@kairoshi/ui";
 import type { LanguageOption, NavItem, SocialItem } from "@kairoshi/ui";
 import styles from "./Navbar.module.css";
 
@@ -79,7 +79,7 @@ export function AetherNavbarClient({
       }
       openMenuLabel={copy.openMenu}
       closeMenuLabel={copy.closeMenu}
-      variant="capsule"
+      bottomSlot={<GridLine orientation="horizontal" origin="left" duration={0.6} />}
     />
   );
 }

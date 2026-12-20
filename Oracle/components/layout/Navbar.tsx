@@ -2,15 +2,25 @@
 
 import Image from "next/image";
 import { Code2, Palette } from "lucide-react";
-import { Navbar } from "@kairoshi/ui";
-import type { NavItem } from "@kairoshi/ui";
-import { BLOG_SOCIAL_ITEMS } from "@/app/config/navbar-config";
+import { GridLine, Navbar } from "@kairoshi/ui";
+import type { LanguageOption, NavItem } from "@kairoshi/ui";
+import {
+  BLOG_LANGUAGE_OPTIONS,
+  BLOG_SOCIAL_ITEMS,
+} from "@/app/config/navbar-config";
 import { useOracleTranslation } from "@/components/providers/LanguageProvider";
-import { GridLine } from "./grid/GridLine";
+import type { OracleLocale } from "@/lib/i18n/dictionary";
 import styles from "./Navbar.module.css";
 
+const isOracleLocale = (code: string): code is OracleLocale =>
+  code === "en" || code === "id";
+
 export function BlogNavbar() {
-  const { t } = useOracleTranslation();
+  const { t, locale, setLocale } = useOracleTranslation();
+
+  const languageOptions: LanguageOption[] = BLOG_LANGUAGE_OPTIONS.filter(
+    (option) => isOracleLocale(option.code.toLowerCase())
+  );
 
   const navItems: NavItem[] = [
     { type: "link", label: t.nav.home, href: "/" },
@@ -61,6 +71,12 @@ export function BlogNavbar() {
     <Navbar
       navItems={navItems}
       socialItems={BLOG_SOCIAL_ITEMS}
+      languageOptions={languageOptions}
+      defaultLanguage={locale.toUpperCase()}
+      onLanguageChange={(code) => {
+        const next = code.toLowerCase();
+        if (isOracleLocale(next)) setLocale(next);
+      }}
       logoHref="/"
       logoAriaLabel="ORACLE Home"
       logoSlot={
