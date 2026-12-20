@@ -1,0 +1,15 @@
+.slot {
+  display: flex;
+  gap: 1px;
+  min-height: clamp(96px, 14vh, 140px);
+  margin-top: 1rem;
+  margin-bottom: clamp(1rem, 3vh, 2rem);
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-border-subtle);
+  pointer-events: auto;
+}
+
+.slotRegion {
+  flex: 1;
+  background-color: color-mix(in srgb, var(--color-bg-deep) 60%, transparent);
+}

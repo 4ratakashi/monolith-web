@@ -1,8 +1,6 @@
 /* ── Hero Section — Cosmic Editorial x Swiss Modern ────────────────────────── */
 .hero {
   position: relative;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
   min-height: 100dvh;
   width: 100%;
   overflow: hidden;
@@ -39,35 +37,35 @@
   background: linear-gradient(to bottom, transparent, var(--color-bg-deep));
 }
 
-/* ── Foreground Editorial Grid ──────────────────────────────────────────────── */
+/* ── Foreground: two editorial panels over one full-bleed background ────────── */
 .inner {
   position: relative;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-template-rows: auto 1fr auto;
+  align-items: stretch;
   min-height: 100dvh;
   width: 100%;
   padding: clamp(1.25rem, 2.5vw, 2.5rem) 6%;
   pointer-events: none;
 }
 
-/* ── Top-Left: Index Metadata + TechText Headline ───────────────────────────── */
-.topLeft {
-  position: relative;
-  z-index: 3;
-  grid-column: 1 / 8;
-  grid-row: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding-top: clamp(2.5rem, 6vh, 4.5rem);
-  pointer-events: auto;
-}
-
-.topLeftEntered {
+.panelEntered {
   opacity: 0;
   transform: translateY(14px);
   animation: fadeSlideIn var(--motion-intro, 600ms) var(--motion-ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) 80ms forwards;
+}
+
+/* ── Left Panel: meta + TechText headline + serif statement + copy + CTA ───── */
+.panelLeft {
+  position: relative;
+  z-index: 3;
+  grid-column: 1 / span 5;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.9rem;
+  pointer-events: auto;
 }
 
 .metaRow {
@@ -93,7 +91,6 @@
 
 .techTitleWrap {
   width: 100%;
-  max-width: 720px;
   height: clamp(82px, 11vw, 132px);
   color: var(--color-text-primary);
 }
@@ -105,44 +102,6 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-/* ── Top-Right: Subtle Scene Status Coordinates ─────────────────────────────── */.topRight {
-  position: relative;
-  z-index: 3;
-  grid-column: 9 / 13;
-  grid-row: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.35rem;
-  padding-top: clamp(2.5rem, 6vh, 4.5rem);
-  color: var(--color-text-muted);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-align: right;
-}
-
-/* ── Bottom-Right Panel: SplitText Title + Description ──────────────────────── */
-.bottomRight {
-  position: relative;
-  z-index: 3;
-  grid-column: 8 / 13;
-  grid-row: 3;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.9rem;
-  max-width: 28rem;
-  justify-self: end;
-  padding: 1.25rem 1.35rem;
-  margin-bottom: clamp(1rem, 3vh, 2rem);
-  border: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
-  background-color: color-mix(in srgb, var(--color-bg-deep) 74%, transparent);
-  backdrop-filter: blur(8px);
-  pointer-events: auto;
 }
 
 .secondaryTitle {
@@ -159,24 +118,16 @@
   font-family: var(--font-display);
   font-size: clamp(0.875rem, 1.05vw, 0.975rem);
   line-height: 1.6;
+  max-width: 26rem;
 }
 
-/* ── Bottom-Center: Technical Explore Work Pill ─────────────────────────────── */
-.pillAnchor {
-  position: relative;
-  z-index: 3;
-  grid-column: 5 / 9;
-  grid-row: 3;
-  align-self: end;
-  justify-self: center;
-  margin-bottom: clamp(1rem, 3vh, 2rem);
-  pointer-events: auto;
-}
-
+/* ── Explore Work pill closes the left column ──────────────────────────────── */
 .explorePill {
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
+  align-self: flex-start;
+  margin-top: 1.5rem;
   padding: 0.7rem 1.25rem;
   border: 1px solid var(--color-border-strong);
   border-radius: 9999px;
@@ -228,59 +179,68 @@
   }
 }
 
-/* ── Mobile Stack (title -> description -> scene -> pill) ───────────────────── */
-@media (max-width: 900px) {
+/* ── Right Panel: topography icon scene + editor slot anchor ───────────────── */
+.panelRight {
+  position: relative;
+  z-index: 3;
+  grid-column: 6 / span 7;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--color-border-subtle);
+  padding-left: clamp(1rem, 2vw, 2rem);
+}
+
+.sceneCoord {
+  align-self: flex-end;
+  padding-top: clamp(2.5rem, 6vh, 4.5rem);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sceneArea {
+  flex: 1;
+  min-height: clamp(220px, 45vh, 480px);
+}
+
+/* ── Mobile / Tablet Stack: text panel, scene panel, editor slot ────────────── */
+@media (max-width: 1023px) {
   .inner {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     gap: 1.5rem;
     padding: 5.25rem 1.25rem 1.75rem;
     pointer-events: auto;
   }
 
-  .topLeft {
-    order: 1;
-    padding-top: 0;
+  .panelLeft {
+    justify-content: flex-start;
   }
 
   .techTitleWrap {
     height: 76px;
   }
 
-  .topRight {
-    display: none;
-  }
-
-  .bottomRight {
-    order: 2;
+  .description {
     max-width: none;
-    width: 100%;
-    justify-self: stretch;
-    margin-bottom: 0;
-    padding: 1rem;
   }
 
-  .pillAnchor {
-    order: 4;
-    align-self: center;
-    margin-bottom: 0;
+  .panelRight {
+    border-left: none;
+    padding-left: 0;
+  }
+
+  .sceneArea {
+    min-height: 42vh;
   }
 }
 
 /* ── Reduced Motion ─────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .lineH {
-    transform: scaleX(1);
-    animation: none;
-  }
-
-  .lineV {
-    transform: scaleY(1);
-    animation: none;
-  }
-
-  .topLeftEntered {
+  .panelEntered {
     opacity: 1;
     transform: none;
     animation: none;

@@ -24,6 +24,7 @@ const SHAPE_TEXTURE_SIZE = 256;
 const SHAPE_CYCLE = 42;
 const SHAPE_FLAT_LEVEL = 0.25;
 export type TopographyShape = { src: string; strength?: number; revealSeconds?: number };
+export type TopographyShapeAnchor = { x: number; y: number };
 export type TopographyDirection = 'forward' | 'backward' | 'left' | 'right';
 export type TopographyHoverEffect = 'lift' | 'trace' | 'light';
 export type TopographyClickEffect = 'pulse' | 'peak' | 'none';
@@ -60,6 +61,7 @@ export interface TopographyProps {
   lightMode?: boolean;
   dpr?: number;
   shape?: TopographyShape;
+  shapeAnchor?: TopographyShapeAnchor | null;
   className?: string;
   style?: CSSProperties;
 }
@@ -821,6 +823,7 @@ const Topography = ({
   lightMode = false,
   dpr,
   shape,
+  shapeAnchor,
   className = '',
   style
 }: TopographyProps) => {
@@ -864,6 +867,12 @@ const Topography = ({
           src: shape.src,
           strength: Math.max(0.1, shape.strength ?? 1),
           revealSeconds: Math.max(0.6, shape.revealSeconds ?? 2.8)
+        }
+      : null,
+    shapeAnchor: shapeAnchor
+      ? {
+          x: clamp(shapeAnchor.x, -1, 1),
+          y: clamp(shapeAnchor.y, -1, 1)
         }
       : null
   };
@@ -1252,10 +1261,22 @@ const Topography = ({
       if (!ready) return;
       const s = settingsRef.current;
       const cam = camera();
-      const lateral = view.width / view.height > 1.1 ? SHAPE_PIN_LATERAL : 0;
       const travelled = state.travelX * s.direction[0] + state.travelZ * s.direction[1];
       const phase = ((travelled % SHAPE_CYCLE) + SHAPE_CYCLE) % SHAPE_CYCLE;
-      const forward = cam.distance * SHAPE_PIN_DEPTH + (SHAPE_CYCLE - phase);
+      const cycle = SHAPE_CYCLE - phase;
+      let depth = cam.distance * SHAPE_PIN_DEPTH;
+      let lateral = view.width / view.height > 1.1 ? SHAPE_PIN_LATERAL : 0;
+      if (s.shapeAnchor) {
+        // Anchor NDC dipetakan ke titik ground lewat ray kamera, sehingga icon
+        // terpinned ke area layout (mis. panel kanan hero), bukan ke viewport.
+        const ray = rayDirection(cam, s.shapeAnchor.x, s.shapeAnchor.y);
+        if (ray[1] < -1e-3) {
+          const hit = -cam.eye[1] / ray[1];
+          depth = Math.max(cam.distance * 0.2, hit * along(cam, ray));
+          lateral = hit * (ray[0] * cam.r[0] + ray[1] * cam.r[1] + ray[2] * cam.r[2]);
+        }
+      }
+      const forward = depth + cycle;
       const shapeOrigin: [number, number] = [
         cam.eye[0] + cam.f[0] * forward + cam.r[0] * lateral + state.travelX,
         cam.eye[2] + cam.f[2] * forward + cam.r[2] * lateral + state.travelZ

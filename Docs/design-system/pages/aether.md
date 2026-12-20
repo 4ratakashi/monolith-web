@@ -203,7 +203,7 @@ The page should feel like a curated digital exhibition rather than a conventiona
 ### 4.2 Final section order
 
 ```text
-01. Hero — SVG Particle Cloud
+01. Hero — Topography Icon Scene (two-panel layout)
 02. Introduction — Short Positioning Statement
 03. Selected Work — Four Featured Projects
 04. Disciplines — Four Equal Creative Fields
@@ -225,11 +225,30 @@ Keputusan user (2026-12-20): particle cloud dihapus. Renderer Canvas partikel
 dan kunci copy `home.hero.scene_*` di `Aether/messages/{en,id}.json` ikut dibersihkan.
 Visual hero kini = `Aether/components/motion/background-topography/BgTopography.tsx` dengan
 silhouette icon Aether (`Aether/public/assets/images/hero/aether-icon.svg`) di-emboss ke relief
-terrain lewat prop `shape` (raster alpha → texture bump pada jalur sculpt shader), pinned di area
-visual kanan hero. Kekuatan bump mudah dituning lewat konstanta `HERO_SHAPE_STRENGTH` di
-`HeroView.tsx`; pembentukan icon mengikuti intro rise topografi (±2.8s). Warna tetap satu sumber:
-token `--color-accent-text` dikirim runtime ke komponen. Sub-bagian §5.1–§5.10 dan §6 di bawah
-dipertahankan sebagai referensi historis arah sebelumnya, bukan mandat implementasi.
+terrain lewat prop `shape` (raster alpha → texture bump pada jalur sculpt shader). Kekuatan bump
+mudah dituning lewat konstanta `HERO_SHAPE_STRENGTH` di `HeroView.tsx`; pembentukan icon
+mengikuti intro rise topografi (±2.8s). Warna tetap satu sumber: token `--color-accent-text`
+dikirim runtime ke komponen.
+
+Update layout hero (2026-12-20, disetujui user): hero menjadi **dua panel dalam satu grid
+12 kolom**, dengan background topografi tetap full-bleed di belakang keduanya.
+
+- **Panel kiri (kolom 1–5):** meta `01 / AETHER / REALM`, judul TechText "Beyond the Ordinary",
+  serif italic "Where Ideas Take Form", deskripsi split-text, dan CTA "Explore Work" sebagai
+  penutup kolom. Konten rata tengah secara vertikal terhadap hero. Kotak bergaris pada tagline
+  dan CTA melayang tengah-bawah dihapus.
+- **Panel kanan (kolom 6–12):** area scene untuk icon topografi. Posisi icon dihitung relatif
+  panel kanan lewat prop `shapeAnchor` `BgTopography` (NDC dari rect area scene → ray kamera →
+  ground), bukan offset kamera viewport. Slot editor customize disiapkan sebagai placeholder
+  struktur saja (`HeroEditorSlot.tsx`) di tepi bawah panel — tanpa logika editor pada tahap ini.
+- **Pemisah Swiss:** satu garis hairline vertikal di batas kolom 5/6 (token `--color-border-subtle`);
+  grid hairline lengkap tidak dipasang kembali.
+- **Responsif:** < 1024px panel ditumpuk — teks di atas, scene + slot editor di bawah.
+- Label meta `RENDER / PARTICLE` tetap tidak dipakai (tidak akurat setelah particle dihapus);
+  koordinat dipertahankan sebagai meta kecil di panel kanan.
+
+Sub-bagian §5.1–§5.10 dan §6 di bawah dipertahankan sebagai referensi historis arah sebelumnya,
+bukan mandat implementasi.
 
 ### 5.1 Concept
 
@@ -759,6 +778,17 @@ The work should proceed in phases. Do not start a later phase by silently assumi
   topografi (±2.8s) dan sinkron dengan sweep intro halaman.
 - Warna hanya dari token (`--color-accent-text` dikirim runtime ke komponen topografi).
 
+### Phase 2.1 — Hero two-panel layout (selesai 2026-12-20)
+
+- Hero direstrukturisasi menjadi panel kiri (kolom 1–5: meta, judul TechText, serif italic,
+  deskripsi, CTA pill) dan panel kanan (kolom 6–12: scene icon + slot editor placeholder
+  `HeroEditorSlot`), di atas background topografi full-bleed yang sama.
+- Icon dipusatkan pada area scene panel kanan lewat prop `shapeAnchor` `BgTopography`
+  (NDC rect panel kanan relatif hero → ray kamera → titik ground), menggantikan pin
+  lateral/depth berbasis viewport untuk pemanggil hero.
+- Divider hairline vertikal di batas kedua panel (token border-subtle); stack vertikal
+  di bawah 1024px. Slot editor hanya struktur — implementasi kontrol editor belum termasuk.
+
 **Acceptance:** silhouette icon terbaca jelas dari garis kontur pada desktop dan mobile;
 tidak ada warna di luar token; halaman tetap utuh (headline, copy, CTA) bila WebGL gagal.
 
@@ -833,7 +863,7 @@ Until these decisions are resolved, implement only the confirmed direction and k
 |---|---|
 | Existing route structure | Verified in previous project notes; re-check repository |
 | Navbar base component | Exists; target enhancements remain |
-| Home Hero | Topography background + icon Aether di-emboss ke relief terrain (prop `shape` `BgTopography`, strength tuning di `HeroView`) |
+| Home Hero | Two-panel layout: panel kiri (kolom 1–5) meta + TechText + serif italic + deskripsi + CTA; panel kanan (kolom 6–12) scene icon topografi (prop `shape` + `shapeAnchor` `BgTopography`, strength tuning di `HeroView`) + slot editor placeholder `HeroEditorSlot`; background topografi full-bleed |
 | Home Introduction | Not yet implemented |
 | Four featured projects | Not yet implemented |
 | Four disciplines | Not yet implemented |

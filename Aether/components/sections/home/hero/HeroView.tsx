@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { ArrowDown } from 'lucide-react';
 import TechText from '@/components/typography/tech-text/TechText';
 import SplitText from '@/components/typography/split-text/SplitText';
 import { useIntroReveal } from '@/components/ui/intro/IntroGate';
+import { HeroEditorSlot } from './HeroEditorSlot';
 import styles from './Hero.module.css';
 
 const Topography = dynamic(
@@ -29,6 +30,9 @@ export interface HeroCopy {
 
 export function HeroView({ copy }: { copy: HeroCopy }) {
   const [topoColor, setTopoColor] = useState<string | null>(null);
+  const [shapeAnchor, setShapeAnchor] = useState<{ x: number; y: number } | null>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
   const revealStarted = useIntroReveal();
 
   useEffect(() => {
@@ -37,6 +41,26 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
       .trim();
     if (value) setTopoColor(value);
   }, []);
+
+  useEffect(() => {
+    const measure = () => {
+      const hero = heroRef.current;
+      const scene = sceneRef.current;
+      if (!hero || !scene) return;
+      const heroRect = hero.getBoundingClientRect();
+      const sceneRect = scene.getBoundingClientRect();
+      if (heroRect.width <= 0 || heroRect.height <= 0) return;
+      const centerX = sceneRect.left + sceneRect.width / 2;
+      const centerY = sceneRect.top + sceneRect.height / 2;
+      setShapeAnchor({
+        x: Math.min(1, Math.max(-1, ((centerX - heroRect.left) / heroRect.width) * 2 - 1)),
+        y: Math.min(1, Math.max(-1, 1 - ((centerY - heroRect.top) / heroRect.height) * 2))
+      });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [revealStarted]);
 
   const handleExploreClick = () => {
     const target = document.getElementById('introduction');
@@ -48,7 +72,11 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
   };
 
   return (
-    <section className={styles.hero} aria-labelledby="hero-primary-heading">
+    <section
+      ref={heroRef}
+      className={styles.hero}
+      aria-labelledby="hero-primary-heading"
+    >
       {revealStarted && topoColor ? (
         <div className={styles.heroBackground} aria-hidden="true">
           <Topography
@@ -70,15 +98,16 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
               strength: HERO_SHAPE_STRENGTH,
               revealSeconds: HERO_SHAPE_REVEAL_SECONDS,
             }}
+            shapeAnchor={shapeAnchor}
           />
         </div>
       ) : null}
       <div className={styles.heroBottomFade} aria-hidden="true" />
 
       <div className={styles.inner}>
-        <header
+        <div
           className={
-            revealStarted ? `${styles.topLeft} ${styles.topLeftEntered}` : styles.topLeft
+            revealStarted ? `${styles.panelLeft} ${styles.panelEntered}` : styles.panelLeft
           }
         >
           <div className={styles.metaRow}>
@@ -113,13 +142,7 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
               />
             ) : null}
           </div>
-        </header>
 
-        <div className={styles.topRight} aria-hidden="true">
-          <span>{copy.coord}</span>
-        </div>
-
-        <div className={styles.bottomRight}>
           <SplitText
             key={revealStarted ? 'hero-secondary-live' : 'hero-secondary-init'}
             text={copy.titleSecondary}
@@ -144,9 +167,7 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
             delay={18}
             className={styles.description}
           />
-        </div>
 
-        <div className={styles.pillAnchor}>
           <button
             type="button"
             className={styles.explorePill}
@@ -155,6 +176,12 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
             <span>{copy.exploreCta}</span>
             <ArrowDown className={styles.pillArrow} strokeWidth={1.75} aria-hidden="true" />
           </button>
+        </div>
+
+        <div className={styles.panelRight}>
+          <div className={styles.sceneCoord}>{copy.coord}</div>
+          <div ref={sceneRef} className={styles.sceneArea} aria-hidden="true" />
+          <HeroEditorSlot />
         </div>
       </div>
     </section>
