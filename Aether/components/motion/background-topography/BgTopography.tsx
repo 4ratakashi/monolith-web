@@ -16,6 +16,11 @@ const SCULPT_SIZE = 256;
 const SCULPT_SPAN = 48;
 const MAX_CELLS = 200000;
 const SUN = [-0.81, 0.58, -0.02];
+const SHAPE_BUMP = 0.34;
+const SHAPE_PIN_DEPTH = 0.95;
+const SHAPE_PIN_LATERAL = 4.0;
+const SHAPE_TEXTURE_SIZE = 256;
+export type TopographyShape = { src: string; strength?: number; revealSeconds?: number };
 export type TopographyDirection = 'forward' | 'backward' | 'left' | 'right';
 export type TopographyHoverEffect = 'lift' | 'trace' | 'light';
 export type TopographyClickEffect = 'pulse' | 'peak' | 'none';
@@ -51,6 +56,7 @@ export interface TopographyProps {
   intro?: boolean;
   lightMode?: boolean;
   dpr?: number;
+  shape?: TopographyShape;
   className?: string;
   style?: CSSProperties;
 }
@@ -134,6 +140,8 @@ uniform float uFrequency;
 uniform vec2 uMorph;
 uniform sampler2D uSculpt;
 uniform float uSculptOn;
+uniform vec2 uShapeOrigin;
+uniform float uShapeStrength;
 uniform vec4 uPulses[${MAX_PULSES}];
 uniform vec3 uEye;
 uniform vec3 uForward;
@@ -194,7 +202,11 @@ float swell(vec2 t) {
 }
 
 vec4 sculpted(vec2 t) {
-  return uSculptOn > 0.5 ? textureLod(uSculpt, t / ${SCULPT_SPAN}.0, 0.0) : vec4(0.0);
+  if (uSculptOn < 0.5) return vec4(0.0);
+  vec2 local = (t - uShapeOrigin) / ${SCULPT_SPAN}.0 + 0.5;
+  vec4 carved = textureLod(uSculpt, local, 0.0);
+  carved.r *= uShapeStrength;
+  return carved;
 }
 
 float settle(vec2 world) {
@@ -241,7 +253,7 @@ out float vLift;
 out vec3 vNormal;
 
 float ground(vec2 t) {
-  return relief(t) + swell(t) * 0.14;
+  return relief(t) + sculpted(t).r + swell(t) * 0.14;
 }
 
 void main() {
@@ -364,7 +376,7 @@ void main() {
 #else
   vec2 dp = spot * uFrequency * 5.0 + vec2(13.1, 4.7);
   float ring = swell(spot);
-  float h = relief(spot) + ring * 0.14 + uDetail * 0.1 * (noise(dp) * 0.6 + noise(octave(dp, vec2(2.3, 6.1))) * 0.3);
+  float h = relief(spot) + sculpted(spot).r + ring * 0.14 + uDetail * 0.1 * (noise(dp) * 0.6 + noise(octave(dp, vec2(2.3, 6.1))) * 0.3);
   float trail = 0.0;
   float gx = dFdx(h) * uLines;
   float gy = dFdy(h) * uLines;
@@ -801,6 +813,7 @@ const Topography = ({
   intro = true,
   lightMode = false,
   dpr,
+  shape,
   className = '',
   style
 }: TopographyProps) => {
@@ -838,7 +851,14 @@ const Topography = ({
     glitch: clamp(glitch, 0, 1),
     intro,
     lightMode,
-    dpr
+    dpr,
+    shape: shape
+      ? {
+          src: shape.src,
+          strength: Math.max(0.1, shape.strength ?? 1),
+          revealSeconds: Math.max(0.6, shape.revealSeconds ?? 2.8)
+        }
+      : null
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -955,6 +975,65 @@ const Topography = ({
       height: number;
     } = { texture: null, heights: null, framebuffer: gl.createFramebuffer(), width: 0, height: 0 };
     let sculptIndex = 0;
+    let shapeTexture: WebGLTexture | null = null;
+    let shapeLoaded = false;
+    const sculptTexture = () => shapeTexture ?? sculpt?.[sculptIndex].texture ?? blank;
+
+    const uploadShape = (img: HTMLImageElement) => {
+      const size = SHAPE_TEXTURE_SIZE;
+      const surface = document.createElement('canvas');
+      surface.width = size;
+      surface.height = size;
+      const ctx2d = surface.getContext('2d', { willReadFrequently: true });
+      if (!ctx2d) return;
+      const natW = img.naturalWidth || size;
+      const natH = img.naturalHeight || size;
+      const scale = Math.min(size / natW, size / natH);
+      const drawW = natW * scale;
+      const drawH = natH * scale;
+      ctx2d.clearRect(0, 0, size, size);
+      try {
+        ctx2d.drawImage(img, (size - drawW) / 2, (size - drawH) / 2, drawW, drawH);
+      } catch {
+        return;
+      }
+      let raw: Uint8ClampedArray;
+      try {
+        raw = ctx2d.getImageData(0, 0, size, size).data;
+      } catch {
+        return;
+      }
+      const alpha = new Float32Array(size * size);
+      for (let i = 0; i < alpha.length; i++) alpha[i] = raw[i * 4 + 3] / 255;
+      const blurred = new Float32Array(size * size);
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          let sum = 0;
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              sum += alpha[((y + dy + size) % size) * size + ((x + dx + size) % size)];
+            }
+          }
+          blurred[y * size + x] = sum / 9;
+        }
+      }
+      const pixels = new Uint8Array(size * size * 4);
+      for (let i = 0; i < blurred.length; i++) {
+        pixels[i * 4] = Math.round(blurred[i] * 255);
+        pixels[i * 4 + 3] = 255;
+      }
+      const texture = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+      shapeTexture = texture;
+      shapeLoaded = true;
+      render();
+      wake();
+    };
 
     const reserveField = (width: number, height: number) => {
       if (field.texture && width <= field.width && height <= field.height) return;
@@ -1141,6 +1220,17 @@ const Topography = ({
       if (!ready) return;
       const s = settingsRef.current;
       const cam = camera();
+      const lateral = view.width / view.height > 1.1 ? SHAPE_PIN_LATERAL : 0;
+      const shapeOrigin: [number, number] = [
+        cam.eye[0] + cam.f[0] * cam.distance * SHAPE_PIN_DEPTH + cam.r[0] * lateral,
+        cam.eye[2] + cam.f[2] * cam.distance * SHAPE_PIN_DEPTH + cam.r[2] * lateral
+      ];
+      const shapeStrength =
+        shapeLoaded && s.shape
+          ? SHAPE_BUMP *
+            s.shape.strength *
+            (reduce ? 1 : smoother(Math.min(1, state.clock / s.shape.revealSeconds)))
+          : 0;
       viewProjection(cam, view.width / view.height, matrix);
 
       const bottom = groundDepth(cam, -1);
@@ -1186,9 +1276,11 @@ const Topography = ({
         gl.viewport(0, 0, width, height2);
         gl.useProgram(fieldProgram.program);
         const f = fieldProgram.uniforms;
-        bind(0, sculpt ? sculpt[sculptIndex].texture : blank);
+        bind(0, sculptTexture());
         gl.uniform1i(f.uSculpt, 0);
-        gl.uniform1f(f.uSculptOn, sculpt ? 1 : 0);
+        gl.uniform1f(f.uSculptOn, (shapeLoaded || sculpt) ? 1 : 0);
+        gl.uniform2f(f.uShapeOrigin, shapeOrigin[0], shapeOrigin[1]);
+        gl.uniform1f(f.uShapeStrength, shapeStrength);
         gl.uniform1f(f.uFrequency, FREQUENCY / state.scale);
         gl.uniform2f(f.uMorph, state.morph * 0.37, state.morph * 0.23);
         gl.uniform4fv(f.uPulses, pulseData);
@@ -1210,6 +1302,8 @@ const Topography = ({
         gl.uniform1i(u.uHeightField, 1);
         gl.uniform1f(u.uFrequency, FREQUENCY / state.scale);
         gl.uniform2f(u.uMorph, state.morph * 0.37, state.morph * 0.23);
+        gl.uniform2f(u.uShapeOrigin, shapeOrigin[0], shapeOrigin[1]);
+        gl.uniform1f(u.uShapeStrength, shapeStrength);
         gl.uniform4fv(u.uPulses, pulseData);
         gl.uniform2i(u.uOrigin, layout.k0, layout.m0);
         gl.uniform2i(u.uCamCell, layout.camX, layout.camZ);
@@ -1255,9 +1349,11 @@ const Topography = ({
         if (dots) {
           gl.useProgram(markerProgram.program);
           const m = markerProgram.uniforms;
-          bind(2, sculpt ? sculpt[sculptIndex].texture : blank);
+          bind(2, sculptTexture());
           gl.uniform1i(m.uSculpt, 2);
-          gl.uniform1f(m.uSculptOn, sculpt ? 1 : 0);
+          gl.uniform1f(m.uSculptOn, (shapeLoaded || sculpt) ? 1 : 0);
+          gl.uniform2f(m.uShapeOrigin, shapeOrigin[0], shapeOrigin[1]);
+          gl.uniform1f(m.uShapeStrength, shapeStrength);
           gl.uniform1f(m.uFrequency, FREQUENCY / state.scale);
           gl.uniform2f(m.uMorph, state.morph * 0.37, state.morph * 0.23);
           gl.uniform4fv(m.uPulses, pulseData);
@@ -1661,6 +1757,18 @@ const Topography = ({
       gl.deleteFramebuffer(field.framebuffer);
       release();
     };
+
+    const shapeSetting = settingsRef.current.shape;
+    if (shapeSetting) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        if (disposed) return;
+        uploadShape(img);
+      };
+      img.onerror = () => undefined;
+      img.src = shapeSetting.src;
+    }
 
     resize();
     wakeRef.current = wake;

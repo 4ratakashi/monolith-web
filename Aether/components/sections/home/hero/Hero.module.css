@@ -39,75 +39,6 @@
   background: linear-gradient(to bottom, transparent, var(--color-bg-deep));
 }
 
-/* ── Center SVG Particle Cloud Stage ────────────────────────────────────────── */
-.stage {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: auto;
-}
-
-.visualFrame {
-  position: relative;
-  width: min(90vw, 1180px);
-  height: 100%;
-  min-height: 460px;
-}
-
-.sceneCanvas {
-  width: 100%;
-  height: 100%;
-}
-
-.visualPlaceholder {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-image:
-    radial-gradient(
-      circle at center,
-      color-mix(in srgb, var(--color-accent) 8%, transparent) 0%,
-      transparent 55%
-    ),
-    linear-gradient(
-      to right,
-      color-mix(in srgb, var(--color-text-primary) 4%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--color-text-primary) 4%, transparent) 1px,
-      transparent 1px
-    );
-  background-size: auto, 48px 48px, 48px 48px;
-}
-
-.visualPlaceholderLabel {
-  color: var(--color-text-muted);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  opacity: 0.7;
-}
-
-.stageVignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse at center,
-    transparent 38%,
-    color-mix(in srgb, var(--color-bg-deep) 78%, transparent) 82%,
-    var(--color-bg-deep) 100%
-  );
-}
-
 /* ── Foreground Editorial Grid ──────────────────────────────────────────────── */
 .inner {
   position: relative;
@@ -176,8 +107,7 @@
   white-space: nowrap;
 }
 
-/* ── Top-Right: Subtle Scene Status Coordinates ─────────────────────────────── */
-.topRight {
+/* ── Top-Right: Subtle Scene Status Coordinates ─────────────────────────────── */.topRight {
   position: relative;
   z-index: 3;
   grid-column: 9 / 13;
@@ -193,21 +123,6 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   text-align: right;
-}
-
-.stateDot {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  color: var(--color-accent-soft);
-}
-
-.stateDot::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background-color: var(--color-accent-text);
 }
 
 /* ── Bottom-Right Panel: SplitText Title + Description ──────────────────────── */
@@ -322,20 +237,6 @@
     gap: 1.5rem;
     padding: 5.25rem 1.25rem 1.75rem;
     pointer-events: auto;
-  }
-
-  .stage {
-    position: relative;
-    inset: auto;
-    order: 3;
-    width: 100%;
-    height: 320px;
-  }
-
-  .visualFrame {
-    width: 100%;
-    height: 100%;
-    min-height: 300px;
   }
 
   .topLeft {

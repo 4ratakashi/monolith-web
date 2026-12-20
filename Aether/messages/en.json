@@ -16,12 +16,7 @@
       "title_primary": "Beyond the Ordinary",
       "title_secondary": "Where Ideas Take Form",
       "description": "An exploration of technology, design, and visual expression — transformed into meaningful digital experiences.",
-      "explore_cta": "Explore Work",
-      "scene_aria": "Interactive SVG particle cloud visual",
-      "scene_loading": "Preparing particle cloud…",
-      "scene_fallback": "SVG particle cloud visual pending asset",
-      "scene_state_ready": "RENDER / PARTICLE",
-      "scene_state_loading": "AWAIT / SVG"
+      "explore_cta": "Explore Work"
     },
     "intro": {
       "index": "02",

@@ -6,12 +6,7 @@ import { ArrowDown } from 'lucide-react';
 import TechText from '@/components/typography/tech-text/TechText';
 import SplitText from '@/components/typography/split-text/SplitText';
 import { useIntroReveal } from '@/components/ui/intro/IntroGate';
-import type { ParticleCloudState } from './ParticleCloudScene';
 import styles from './Hero.module.css';
-
-const ParticleCloudScene = dynamic(() => import('./ParticleCloudScene'), {
-  ssr: false,
-});
 
 const Topography = dynamic(
   () => import('@/components/motion/background-topography/BgTopography'),
@@ -19,6 +14,8 @@ const Topography = dynamic(
 );
 
 const HERO_SVG_SRC = '/assets/images/hero/aether-icon.svg';
+const HERO_SHAPE_STRENGTH = 1.6;
+const HERO_SHAPE_REVEAL_SECONDS = 2.8;
 
 export interface HeroCopy {
   index: string;
@@ -28,15 +25,9 @@ export interface HeroCopy {
   titleSecondary: string;
   description: string;
   exploreCta: string;
-  sceneAria: string;
-  sceneLoading: string;
-  sceneFallback: string;
-  sceneStateReady: string;
-  sceneStateLoading: string;
 }
 
 export function HeroView({ copy }: { copy: HeroCopy }) {
-  const [sceneState, setSceneState] = useState<ParticleCloudState>('loading');
   const [topoColor, setTopoColor] = useState<string | null>(null);
   const revealStarted = useIntroReveal();
 
@@ -56,14 +47,6 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
     window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
   };
 
-  const sceneFallback = (
-    <div className={styles.visualPlaceholder} aria-hidden="true">
-      <span className={styles.visualPlaceholderLabel}>
-        {sceneState === 'loading' ? copy.sceneLoading : copy.sceneFallback}
-      </span>
-    </div>
-  );
-
   return (
     <section className={styles.hero} aria-labelledby="hero-primary-heading">
       {revealStarted && topoColor ? (
@@ -82,28 +65,17 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
             opacity={0.9}
             mouseInteraction={false}
             clickEffect="none"
+            shape={{
+              src: HERO_SVG_SRC,
+              strength: HERO_SHAPE_STRENGTH,
+              revealSeconds: HERO_SHAPE_REVEAL_SECONDS,
+            }}
           />
         </div>
       ) : null}
       <div className={styles.heroBottomFade} aria-hidden="true" />
 
       <div className={styles.inner}>
-        {/* Desktop background stage / Mobile stacked slot (SVG Particle Cloud) */}
-        <div className={styles.stage}>
-          <div className={styles.visualFrame}>
-            <ParticleCloudScene
-              svgSrc={HERO_SVG_SRC}
-              assemble={revealStarted}
-              ariaLabel={copy.sceneAria}
-              fallback={sceneFallback}
-              onStateChange={setSceneState}
-              className={styles.sceneCanvas}
-            />
-          </div>
-          <div className={styles.stageVignette} aria-hidden="true" />
-        </div>
-
-        {/* Top-left: index label + TechText headline */}
         <header
           className={
             revealStarted ? `${styles.topLeft} ${styles.topLeftEntered}` : styles.topLeft
@@ -143,15 +115,10 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
           </div>
         </header>
 
-        {/* Top-right: subordinate coordinates & scene state */}
         <div className={styles.topRight} aria-hidden="true">
-          <span className={styles.stateDot}>
-            {sceneState === 'ready' ? copy.sceneStateReady : copy.sceneStateLoading}
-          </span>
           <span>{copy.coord}</span>
         </div>
 
-        {/* Bottom-right panel: SplitText secondary headline + description */}
         <div className={styles.bottomRight}>
           <SplitText
             key={revealStarted ? 'hero-secondary-live' : 'hero-secondary-init'}
@@ -179,7 +146,6 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
           />
         </div>
 
-        {/* Bottom-center: technical pill CTA */}
         <div className={styles.pillAnchor}>
           <button
             type="button"

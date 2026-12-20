@@ -14,11 +14,6 @@ export async function Hero() {
         titleSecondary: t('title_secondary'),
         description: t('description'),
         exploreCta: t('explore_cta'),
-        sceneAria: t('scene_aria'),
-        sceneLoading: t('scene_loading'),
-        sceneFallback: t('scene_fallback'),
-        sceneStateReady: t('scene_state_ready'),
-        sceneStateLoading: t('scene_state_loading'),
       }}
     />
   );

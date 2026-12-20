@@ -218,7 +218,18 @@ The order is intentional: identity → context → proof of work → breadth →
 
 ## 5. Home / Section 01 — Hero: SVG Particle Cloud
 
-**Status:** `[DESIGN DIRECTION UPDATED — AWAITING SVG ASSET]`
+**Status:** `[SUPERSEDED 2026-12-20 — HERO VISUAL = TOPOGRAPHY ICON EMBOSS]`
+
+Keputusan user (2026-12-20): particle cloud dihapus. Renderer Canvas partikel
+(`Aether/components/sections/home/hero/ParticleCloudScene.tsx` + CSS module) dihapus dari kode,
+dan kunci copy `home.hero.scene_*` di `Aether/messages/{en,id}.json` ikut dibersihkan.
+Visual hero kini = `Aether/components/motion/background-topography/BgTopography.tsx` dengan
+silhouette icon Aether (`Aether/public/assets/images/hero/aether-icon.svg`) di-emboss ke relief
+terrain lewat prop `shape` (raster alpha → texture bump pada jalur sculpt shader), pinned di area
+visual kanan hero. Kekuatan bump mudah dituning lewat konstanta `HERO_SHAPE_STRENGTH` di
+`HeroView.tsx`; pembentukan icon mengikuti intro rise topografi (±2.8s). Warna tetap satu sumber:
+token `--color-accent-text` dikirim runtime ke komponen. Sub-bagian §5.1–§5.10 dan §6 di bawah
+dipertahankan sebagai referensi historis arah sebelumnya, bukan mandat implementasi.
 
 ### 5.1 Concept
 
@@ -740,15 +751,16 @@ The work should proceed in phases. Do not start a later phase by silently assumi
 
 **Acceptance:** all Home sections render responsively, content hierarchy is clear, Oracle previews are not clickable, and no fabricated content/data is present.
 
-## Phase 2 — SVG Particle Cloud proof of concept
+## Phase 2 — Topography icon emboss (selesai 2026-12-20)
 
-- Supply the clean source SVG asset.
-- Implement offscreen SVG sampling into normalized particle cloud data.
-- Build a lightweight 2D Canvas particle renderer.
-- Apply token-driven colors only (no hardcoded hex/RGB).
-- Add static fallback and reduced-motion state.
+- Icon Aether dirasterisasi offscreen menjadi texture bump dan di-emboss ke relief terrain
+  `BgTopography` melalui prop `shape` (src, strength, revealSeconds).
+- Icon pinned pada area visual kanan hero; pembentukan dianimasikan mengikuti intro rise
+  topografi (±2.8s) dan sinkron dengan sweep intro halaman.
+- Warna hanya dari token (`--color-accent-text` dikirim runtime ke komponen topografi).
 
-**Acceptance:** the SVG renders cleanly as a recognizable particle cloud, respects reduced motion, and does not block page content.
+**Acceptance:** silhouette icon terbaca jelas dari garis kontur pada desktop dan mobile;
+tidak ada warna di luar token; halaman tetap utuh (headline, copy, CTA) bila WebGL gagal.
 
 ## Phase 3 — Particle cloud tuning & interaction polish
 
@@ -821,7 +833,7 @@ Until these decisions are resolved, implement only the confirmed direction and k
 |---|---|
 | Existing route structure | Verified in previous project notes; re-check repository |
 | Navbar base component | Exists; target enhancements remain |
-| Home Hero | Existing typographic Hero; SVG Particle Cloud stage placeholder ready |
+| Home Hero | Topography background + icon Aether di-emboss ke relief terrain (prop `shape` `BgTopography`, strength tuning di `HeroView`) |
 | Home Introduction | Not yet implemented |
 | Four featured projects | Not yet implemented |
 | Four disciplines | Not yet implemented |
@@ -831,5 +843,5 @@ Until these decisions are resolved, implement only the confirmed direction and k
 | Work archive | Routes/stubs documented; full experience not implemented |
 | Project detail | Route documented; full experience not implemented |
 | Contact | Not yet implemented |
-| SVG Particle Cloud renderer | Not yet implemented (awaiting source SVG) |
+| Particle cloud renderer | Removed (2026-12-20) — icon direpresentasikan lewat topography emboss |
 | Legacy 3D ASCII pipeline | Removed (`components/three`, `public/draco`, `public/models`, Three.js/R3F deps) |

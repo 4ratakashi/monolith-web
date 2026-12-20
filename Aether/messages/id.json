@@ -16,12 +16,7 @@
       "title_primary": "Beyond the Ordinary",
       "title_secondary": "Where Ideas Take Form",
       "description": "Eksplorasi teknologi, desain, dan ekspresi visual — diwujudkan menjadi pengalaman digital yang bermakna.",
-      "explore_cta": "Jelajahi Karya",
-      "scene_aria": "Visual particle cloud SVG interaktif",
-      "scene_loading": "Menyiapkan particle cloud…",
-      "scene_fallback": "Visual particle cloud SVG menunggu aset",
-      "scene_state_ready": "RENDER / PARTICLE",
-      "scene_state_loading": "AWAIT / SVG"
+      "explore_cta": "Jelajahi Karya"
     },
     "intro": {
       "index": "02",
