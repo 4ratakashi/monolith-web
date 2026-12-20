@@ -5,14 +5,18 @@ import styles from './HeroAsciiIcon.module.css';
 
 const HERO_SVG_SRC = '/assets/images/hero/aether-icon.svg';
 const GRID_ROWS = 18;
-const SOLID_CHAR = '\u2588';
-const EDGE_CHAR = '+';
-const SOLID_COVERAGE = 0.6;
-const EDGE_COVERAGE = 0.28;
+const PARTICLE_CHARS = ['\u00b7', ':', '+', '*'];
+const EDGE_CHAR = '\u00b7';
+const SOLID_COVERAGE = 0.55;
+const EDGE_COVERAGE = 0.2;
 const SUPER_SAMPLING = 4;
 const CHAR_ASPECT = 0.6;
 const REPULSION_RADIUS = 90;
 const REPULSION_STRENGTH = 18;
+const ASSEMBLE_DURATION_MS = 900;
+const ASSEMBLE_STAGGER_MS = 550;
+
+type Cell = { char: string; dx: number; dy: number; delay: number };
 
 type GlyphNode = {
   el: HTMLElement;
@@ -23,7 +27,8 @@ type GlyphNode = {
 };
 
 export function HeroAsciiIcon() {
-  const [lines, setLines] = useState<string[]>([]);
+  const [rows, setRows] = useState<Cell[][]>([]);
+  const [phase, setPhase] = useState<'seed' | 'live' | 'settled'>('seed');
   const containerRef = useRef<HTMLPreElement>(null);
 
   useEffect(() => {
@@ -57,18 +62,40 @@ export function HeroAsciiIcon() {
         }
         return sum / (SUPER_SAMPLING * SUPER_SAMPLING * 255);
       };
-      const grid: string[][] = [];
+      const grid: (Cell | null)[][] = [];
       let minRow = rowCount;
       let maxRow = -1;
       let minCol = cols;
       let maxCol = -1;
       for (let row = 0; row < rowCount; row++) {
-        const line: string[] = [];
+        const line: (Cell | null)[] = [];
         for (let col = 0; col < cols; col++) {
           const cov = coverage(row, col);
-          const char = cov >= SOLID_COVERAGE ? SOLID_CHAR : cov >= EDGE_COVERAGE ? EDGE_CHAR : ' ';
-          line.push(char);
-          if (char !== ' ') {
+          let cell: Cell | null = null;
+          if (cov >= SOLID_COVERAGE) {
+            const presence = 0.28 + cov * 0.62;
+            if (Math.random() < presence) {
+              const weight = Math.min(
+                PARTICLE_CHARS.length - 1,
+                Math.max(0, Math.round(cov * 3 + (Math.random() - 0.5) * 2))
+              );
+              cell = {
+                char: PARTICLE_CHARS[weight],
+                dx: (Math.random() - 0.5) * 90,
+                dy: (Math.random() - 0.5) * 60,
+                delay: Math.random() * ASSEMBLE_STAGGER_MS,
+              };
+            }
+          } else if (cov >= EDGE_COVERAGE) {
+            cell = {
+              char: EDGE_CHAR,
+              dx: (Math.random() - 0.5) * 90,
+              dy: (Math.random() - 0.5) * 60,
+              delay: Math.random() * ASSEMBLE_STAGGER_MS,
+            };
+          }
+          line.push(cell);
+          if (cell) {
             if (row < minRow) minRow = row;
             if (row > maxRow) maxRow = row;
             if (col < minCol) minCol = col;
@@ -83,11 +110,13 @@ export function HeroAsciiIcon() {
       const bottom = Math.min(rowCount - 1, maxRow + pad);
       const left = Math.max(0, minCol - pad);
       const right = Math.min(cols - 1, maxCol + pad);
-      const cropped: string[] = [];
+      const cropped: Cell[][] = [];
       for (let row = top; row <= bottom; row++) {
-        cropped.push(grid[row].slice(left, right + 1).join('').replace(/\s+$/, ''));
+        const line = grid[row].slice(left, right + 1);
+        while (line.length && line[line.length - 1] === null) line.pop();
+        cropped.push(line as Cell[]);
       }
-      setLines(cropped);
+      setRows(cropped);
     };
     return () => {
       cancelled = true;
@@ -95,7 +124,27 @@ export function HeroAsciiIcon() {
   }, []);
 
   useEffect(() => {
-    if (!lines.length) return;
+    if (!rows.length) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setPhase('settled');
+      return;
+    }
+    let settleTimer = 0;
+    const frame = requestAnimationFrame(() => {
+      setPhase('live');
+      settleTimer = window.setTimeout(
+        () => setPhase('settled'),
+        ASSEMBLE_DURATION_MS + ASSEMBLE_STAGGER_MS + 120
+      );
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      if (settleTimer) clearTimeout(settleTimer);
+    };
+  }, [rows]);
+
+  useEffect(() => {
+    if (!rows.length) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const container = containerRef.current;
     if (!container) return;
@@ -187,20 +236,32 @@ export function HeroAsciiIcon() {
         node.el.style.transform = '';
       });
     };
-  }, [lines]);
+  }, [rows]);
 
-  if (!lines.length) return null;
+  if (!rows.length) return null;
 
   return (
     <pre ref={containerRef} className={styles.ascii} aria-hidden="true">
-      {lines.map((line, rowIndex) => (
+      {rows.map((line, rowIndex) => (
         <span key={rowIndex} className={styles.row}>
-          {Array.from(line).map((char, colIndex) =>
-            char === ' ' ? (
+          {line.map((cell, colIndex) =>
+            cell === null ? (
               ' '
             ) : (
-              <span key={colIndex} className={styles.glyph}>
-                {char}
+              <span
+                key={colIndex}
+                className={`${styles.glyph} ${phase === 'live' ? styles.glyphAssembling : ''}`}
+                style={{
+                  transitionDelay: `${cell.delay}ms`,
+                  ...(phase === 'seed'
+                    ? {
+                        opacity: 0,
+                        transform: `translate(${cell.dx.toFixed(1)}px, ${cell.dy.toFixed(1)}px)`,
+                      }
+                    : null),
+                }}
+              >
+                {cell.char}
               </span>
             )
           )}

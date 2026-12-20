@@ -246,21 +246,26 @@ Update layout hero (2026-12-20, disetujui user): hero menjadi **dua panel dalam 
   `Aether/components/ui/scan-button` (`ScanGridButton`: bracket sudut + scanline hover,
   warna token internal komponen) — bukan pill custom. Skala tipografi panel kiri dinaikkan
   agar kolom terasa penuh: meta ±0.75–0.875rem, TechText 108px, serif clamp ±1.9–2.9rem,
-  deskripsi clamp ±1–1.125rem. SplitText hanya dirender sekali setelah intro selesai
+  deskripsi clamp ±1–1.125rem. Koordinat meta dipindah ke baris meta panel kiri
+  (`margin-left: auto`, ujung kanan selebar judul). SplitText hanya dirender sekali setelah intro selesai
   (`revealStarted`) — tanpa remount lewat pergantian `key`, sehingga animasi masuk teks tidak
   jalan dua kali. Klik CTA memicu scroll lambat ease-in (rAF ±1.6s) ke section berikutnya;
   `prefers-reduced-motion` melompat instan.
 - **Panel kanan (kolom 6–12):** area scene untuk icon topografi. Posisi icon dihitung relatif
   panel kanan lewat prop `shapeAnchor` `BgTopography` (NDC dari rect area scene → ray kamera →
-  ground), bukan offset kamera viewport. Di bawah area scene dipasang **icon ASCII ringan**
+  ground), bukan offset kamera viewport. Di bawah area scene dipasang **icon ASCII partikel**
   (`HeroAsciiIcon.tsx`): silhouette `aether-icon.svg` (838×468) dirasterisasi supersampled 4×
-  ke grid tetap 18 baris — jumlah kolom diturunkan dari aspect SVG/aspect sel mono sehingga
-  proporsi terjaga; karakter solid `\u2588` (coverage ≥0.6) dengan tepi `+` (≥0.28), crop
-  bounding-box, baris rata kiri di dalam blok yang dicenter (kolom glyph selaras antar baris).
-  Warna token `--color-text-primary`, plus **mouse repulsion** per karakter (radius ±90px,
-  translasi ter-smoothing, mati saat `prefers-reduced-motion`; panel kanan mewarisi
-  `pointer-events: auto` agar hover/repulsion aktif) — inilah elemen yang nantinya
-  dikustomisasi panel editor. Slot editor customize tetap placeholder struktur saja
+  ke grid tetap 18 baris — kolom diturunkan dari aspect SVG/aspect sel mono. Karakter partikel
+  tipis (`· : + *`) dipilih dither probabilistik dari coverage (bukan blok solid) sehingga
+  tampil seperti particle cloud; baris rata kiri di dalam blok ter-center. **Animasi masuk**:
+  tiap glyph berangkat dari offset acak ±90/60px + opacity 0 lalu transit ke posisi grid
+  (900ms ease-out-expo, stagger acak ≤550ms) membentuk siluet; setelah selesai kelas transisi
+  dilepas agar repulsion tetap responsif. Warna token `--color-text-primary`; **mouse
+  repulsion** per karakter radius ±90px (mati saat `prefers-reduced-motion`; panel kanan
+  `pointer-events: auto`). Elemen ini target kustomisasi panel editor nanti.
+- **Gradasi panel kanan:** overlay gelap-ke-transparan dari tepi kanan hero
+  (`.heroRightFade`, z-index di atas background, di bawah konten) supaya icon ASCII dan slot
+  editor lebih terbaca di atas relief topografi. Slot editor customize tetap placeholder struktur saja
   (`HeroEditorSlot.tsx`) tepat di bawah icon ASCII.
 - **Tanpa divider:** garis hairline vertikal di batas kolom 5/6 dihapus (keputusan user
   2026-12-20); grid hairline lengkap juga tidak dipasang.

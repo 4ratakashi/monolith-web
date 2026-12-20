@@ -117,6 +117,7 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
         </div>
       ) : null}
       <div className={styles.heroBottomFade} aria-hidden="true" />
+      <div className={styles.heroRightFade} aria-hidden="true" />
 
       <div className={styles.inner}>
         <div
@@ -128,6 +129,7 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
             <span className={styles.metaIndex}>{copy.index}</span>
             <span className={styles.metaDivider} aria-hidden="true" />
             <span>{copy.label}</span>
+            <span className={styles.metaCoord}>{copy.coord}</span>
           </div>
 
           <h1 id="hero-primary-heading" className={styles.srHeading}>
@@ -206,7 +208,6 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
         </div>
 
         <div className={styles.panelRight}>
-          <div className={styles.sceneCoord}>{copy.coord}</div>
           <div ref={sceneRef} className={styles.sceneArea} aria-hidden="true" />
           <HeroAsciiIcon />
           <HeroEditorSlot />
