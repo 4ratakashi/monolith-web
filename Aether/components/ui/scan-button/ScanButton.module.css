@@ -1,0 +1,88 @@
+.button {
+  --btn-scan: var(--color-accent-text);
+  --btn-scan-soft: color-mix(in srgb, var(--color-accent-text) 45%, transparent);
+  --btn-scan-glow: color-mix(in srgb, var(--color-accent-text) 60%, transparent);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1px;
+  min-height: 1px;
+  cursor: pointer;
+  overflow: hidden;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bracketSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 2;
+}
+
+.bracket {
+  stroke: var(--btn-scan);
+}
+
+.scanline {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 65%;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.scanGradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--btn-scan-soft) 100%
+  );
+}
+
+.scanEdge {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--btn-scan);
+  box-shadow: 0 0 6px 0 var(--btn-scan-glow);
+}
+
+.icon {
+  position: relative;
+  z-index: 3;
+  line-height: 1;
+  flex: none;
+  pointer-events: none;
+}
+
+.iconImage {
+  position: relative;
+  z-index: 3;
+  display: block;
+  flex: none;
+  pointer-events: none;
+}
+
+.label {
+  position: relative;
+  z-index: 3;
+  display: inline-block;
+  white-space: pre-wrap;
+}
+
+.charSpan {
+  display: inline-block;
+}
