@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { getTranslations } from "next-intl/server";
 import { Providers } from "@/components/providers";
 import "../styles/globals.css";
 
@@ -31,50 +32,50 @@ const fontBody = localFont({
 
 // ── Metadata ──────────────────────────────────────────────────────────────────
 
-export const metadata: Metadata = {
-  title: {
-    default: "KAIROSHI",
-    template: "%s | KAIROSHI",
-  },
-  description:
-    "Terminal akses ke portofolio Kairoshi — developer & designer yang membangun sistem presisi dengan estetika taktis.",
-  keywords: [
-    "portfolio",
-    "developer",
-    "fullstack",
-    "react",
-    "nextjs",
-    "design",
-    "kairoshi",
-  ],
-  authors: [{ name: "Kairoshi" }],
-  creator: "Kairoshi",
-  openGraph: {
-    type: "website",
-    locale: "id_ID",
-    siteName: "KAIROSHI",
-    title: "KAIROSHI — High-Performance Proxy Terminal",
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("home.intro");
+  const statement = t("statement");
+
+  return {
+    title: "Aether",
     description:
       "Terminal akses ke portofolio Kairoshi — developer & designer yang membangun sistem presisi dengan estetika taktis.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "KAIROSHI — High-Performance Proxy Terminal",
-    description:
-      "Terminal akses ke portofolio Kairoshi — developer & designer yang membangun sistem presisi dengan estetika taktis.",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+    keywords: [
+      "portfolio",
+      "developer",
+      "fullstack",
+      "react",
+      "nextjs",
+      "design",
+      "kairoshi",
+    ],
+    authors: [{ name: "Kairoshi" }],
+    creator: "Kairoshi",
+    openGraph: {
+      type: "website",
+      locale: "id_ID",
+      siteName: "AETHER",
+      title: "Aether",
+      description: statement,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Aether",
+      description: statement,
+    },
+    robots: {
       index: true,
       follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
     },
-  },
-};
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#111216",

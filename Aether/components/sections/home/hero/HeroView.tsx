@@ -12,7 +12,7 @@ const ParticleCloudScene = dynamic(() => import('./ParticleCloudScene'), {
   ssr: false,
 });
 
-const HERO_SVG_SRC = '/assets/images/backgrounds/Structure.svg';
+const HERO_SVG_SRC = '/assets/images/hero/aether-icon.svg';
 
 export interface HeroCopy {
   index: string;

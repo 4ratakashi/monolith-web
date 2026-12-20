@@ -23,10 +23,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, '');
 
   return {
-    title: 'AETHER',
+    title: 'Aether',
     description: tIntro('statement'),
     openGraph: {
-      title: 'AETHER',
+      title: 'Aether',
       description: tIntro('statement'),
       type: 'website',
       locale: locale === 'id' ? 'id_ID' : 'en_US',
