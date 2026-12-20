@@ -107,6 +107,7 @@ type Props = {
     transition?: Transition;
     newTab?: boolean;
     style?: React.CSSProperties;
+    onClick?: React.MouseEventHandler<HTMLElement>;
 };
 
 const SCAN_BAND = 65;
@@ -195,6 +196,7 @@ export default function ScanGridButton(props: Props) {
         },
         newTab = false,
         style,
+        onClick,
     } = props;
 
     const fill = resolveColor(colors?.fill ?? TOKEN.fill);
@@ -493,6 +495,7 @@ export default function ScanGridButton(props: Props) {
             }}
             onMouseEnter={runHover}
             onMouseLeave={runLeave}
+            onClick={onClick}
         >
             <svg
                 aria-hidden="true"

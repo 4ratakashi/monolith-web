@@ -120,20 +120,26 @@ Do not introduce another font family without a separate design decision. Maintai
 
 ### 3.1 Navbar
 
-**Current state:** `Packages/ui/src/Navbar/Navbar.tsx` exists with pill navigation, dropdown menus, language switcher, social links, theme toggle, and mobile menu. It has scroll detection (`isScrolled`) but no hide-on-scroll behavior documented as implemented. The moving pill and glass capsule are target behavior, not confirmed implementation.
+**Current state (2026-12-20):** Aether memakai `Navbar` global `@kairoshi/ui`
+(variant default) — shell identik dengan ORACLE: sticky full-width rail
+(max-width 1440px, hairline border token), `bottomSlot` GridLine horizontal,
+dropdown menu, language switcher, social links, mobile menu. Variant `capsule`
+(kapsul melayang fixed + hide-on-scroll) sudah tidak dipakai Aether.
 
 **Target behavior:**
 
-- Compact capsule navigation rather than a full-width glass bar.
+- Navbar mengikuti shell ORACLE: variant default `Navbar` global — sticky rail,
+  bukan kapsul melayang.
+- `bottomSlot` wajib GridLine horizontal (`GridLine` kini global di `@kairoshi/ui`).
 - Existing navigation items and destinations remain authoritative; do not invent routes.
-- Moving active/hover indicator may use Framer Motion `layoutId="nav-pill"`.
-- Hide on scroll down after a threshold and reveal on scroll up.
-- Glass effect is limited to the capsule container.
-- Existing language, social, and theme controls remain available.
+- Language switcher tetap tersedia (Aether: next-intl; ORACLE: `LanguageProvider`
+  via `onLanguageChange`).
 - Mobile keeps the existing `NavbarMobile` pattern unless repository inspection identifies a better established implementation.
 - Respect reduced-motion preferences and keyboard navigation.
 
-**Files previously identified:** `Packages/ui/src/Navbar/Navbar.tsx` and `Navbar.module.css`. Verify current paths before editing.
+**Files:** `Aether/components/layout/navbar/NavbarClient.tsx`,
+`Oracle/components/layout/Navbar.tsx`, `Packages/ui/src/Navbar/Navbar.tsx`,
+`Packages/ui/src/GridLine/**`.
 
 ### 3.2 Global interaction layer
 
@@ -236,14 +242,31 @@ Update layout hero (2026-12-20, disetujui user): hero menjadi **dua panel dalam 
 - **Panel kiri (kolom 1–5):** meta `01 / AETHER / REALM`, judul TechText "Beyond the Ordinary",
   serif italic "Where Ideas Take Form", deskripsi split-text, dan CTA "Explore Work" sebagai
   penutup kolom. Konten rata tengah secara vertikal terhadap hero. Kotak bergaris pada tagline
-  dan CTA melayang tengah-bawah dihapus.
+  dan CTA melayang tengah-bawah dihapus. CTA memakai komponen kit
+  `Aether/components/ui/scan-button` (`ScanGridButton`: bracket sudut + scanline hover,
+  warna token internal komponen) — bukan pill custom. Skala tipografi panel kiri dinaikkan
+  agar kolom terasa penuh: meta ±0.75–0.875rem, TechText 108px, serif clamp ±1.9–2.9rem,
+  deskripsi clamp ±1–1.125rem. SplitText hanya dirender sekali setelah intro selesai
+  (`revealStarted`) — tanpa remount lewat pergantian `key`, sehingga animasi masuk teks tidak
+  jalan dua kali. Klik CTA memicu scroll lambat ease-in (rAF ±1.6s) ke section berikutnya;
+  `prefers-reduced-motion` melompat instan.
 - **Panel kanan (kolom 6–12):** area scene untuk icon topografi. Posisi icon dihitung relatif
   panel kanan lewat prop `shapeAnchor` `BgTopography` (NDC dari rect area scene → ray kamera →
-  ground), bukan offset kamera viewport. Slot editor customize disiapkan sebagai placeholder
-  struktur saja (`HeroEditorSlot.tsx`) di tepi bawah panel — tanpa logika editor pada tahap ini.
-- **Pemisah Swiss:** satu garis hairline vertikal di batas kolom 5/6 (token `--color-border-subtle`);
-  grid hairline lengkap tidak dipasang kembali.
+  ground), bukan offset kamera viewport. Di bawah area scene dipasang **icon ASCII ringan**
+  (`HeroAsciiIcon.tsx`): silhouette `aether-icon.svg` (838×468) dirasterisasi supersampled 4×
+  ke grid tetap 18 baris — jumlah kolom diturunkan dari aspect SVG/aspect sel mono sehingga
+  proporsi terjaga; karakter solid `\u2588` (coverage ≥0.6) dengan tepi `+` (≥0.28), crop
+  bounding-box, baris rata kiri di dalam blok yang dicenter (kolom glyph selaras antar baris).
+  Warna token `--color-text-primary`, plus **mouse repulsion** per karakter (radius ±90px,
+  translasi ter-smoothing, mati saat `prefers-reduced-motion`; panel kanan mewarisi
+  `pointer-events: auto` agar hover/repulsion aktif) — inilah elemen yang nantinya
+  dikustomisasi panel editor. Slot editor customize tetap placeholder struktur saja
+  (`HeroEditorSlot.tsx`) tepat di bawah icon ASCII.
+- **Tanpa divider:** garis hairline vertikal di batas kolom 5/6 dihapus (keputusan user
+  2026-12-20); grid hairline lengkap juga tidak dipasang.
 - **Responsif:** < 1024px panel ditumpuk — teks di atas, scene + slot editor di bawah.
+- **Navbar shell:** navbar Aether kini sticky (bukan fixed overlay), sehingga hero memakai
+  `min-height: calc(100dvh - 60px)` agar tetap satu viewport penuh di bawah rail navbar.
 - Label meta `RENDER / PARTICLE` tetap tidak dipakai (tidak akurat setelah particle dihapus);
   koordinat dipertahankan sebagai meta kecil di panel kanan.
 

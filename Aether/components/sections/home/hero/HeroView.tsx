@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { ArrowDown } from 'lucide-react';
 import TechText from '@/components/typography/tech-text/TechText';
+import ScanGridButton from '@/components/ui/scan-button/ScanButton';
 import SplitText from '@/components/typography/split-text/SplitText';
 import { useIntroReveal } from '@/components/ui/intro/IntroGate';
+import { HeroAsciiIcon } from './HeroAsciiIcon';
 import { HeroEditorSlot } from './HeroEditorSlot';
 import styles from './Hero.module.css';
 
@@ -17,6 +18,7 @@ const Topography = dynamic(
 const HERO_SVG_SRC = '/assets/images/hero/aether-icon.svg';
 const HERO_SHAPE_STRENGTH = 1.6;
 const HERO_SHAPE_REVEAL_SECONDS = 2.8;
+const EXPLORE_SCROLL_MS = 1600;
 
 export interface HeroCopy {
   index: string;
@@ -64,11 +66,23 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
 
   const handleExploreClick = () => {
     const target = document.getElementById('introduction');
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const startY = window.scrollY;
+    const endY = target
+      ? target.getBoundingClientRect().top + startY
+      : Math.min(startY + window.innerHeight, document.documentElement.scrollHeight - window.innerHeight);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      window.scrollTo(0, endY);
       return;
     }
-    window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
+    const distance = endY - startY;
+    if (Math.abs(distance) < 1) return;
+    const startedAt = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - startedAt) / EXPLORE_SCROLL_MS);
+      window.scrollTo(0, startY + distance * t * t * t);
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   };
 
   return (
@@ -126,7 +140,7 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
                 text={copy.titlePrimary}
                 fontFamily="var(--font-zzz), sans-serif"
                 fontWeight={700}
-                fontSize={92}
+                fontSize={108}
                 letterSpacing={-0.02}
                 align="left"
                 intro="metrics"
@@ -143,44 +157,58 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
             ) : null}
           </div>
 
-          <SplitText
-            key={revealStarted ? 'hero-secondary-live' : 'hero-secondary-init'}
-            text={copy.titleSecondary}
-            tag="h2"
-            textAlign="left"
-            splitType="words"
-            effect="rise"
-            trigger="load"
-            duration={0.75}
-            delay={45}
-            className={styles.secondaryTitle}
-          />
-          <SplitText
-            key={revealStarted ? 'hero-description-live' : 'hero-description-init'}
-            text={copy.description}
-            tag="p"
-            textAlign="left"
-            splitType="words"
-            effect="fade"
-            trigger="load"
-            duration={0.7}
-            delay={18}
-            className={styles.description}
-          />
+          {revealStarted ? (
+            <SplitText
+              text={copy.titleSecondary}
+              tag="h2"
+              textAlign="left"
+              splitType="words"
+              effect="rise"
+              trigger="load"
+              duration={0.75}
+              delay={45}
+              className={styles.secondaryTitle}
+            />
+          ) : null}
+          {revealStarted ? (
+            <SplitText
+              text={copy.description}
+              tag="p"
+              textAlign="left"
+              splitType="words"
+              effect="fade"
+              trigger="load"
+              duration={0.7}
+              delay={18}
+              className={styles.description}
+            />
+          ) : null}
 
-          <button
-            type="button"
-            className={styles.explorePill}
-            onClick={handleExploreClick}
-          >
-            <span>{copy.exploreCta}</span>
-            <ArrowDown className={styles.pillArrow} strokeWidth={1.75} aria-hidden="true" />
-          </button>
+          <div className={styles.exploreCtaWrap}>
+            <ScanGridButton
+              label={copy.exploreCta}
+              font={{
+                fontFamily: 'var(--font-mono)',
+                fontWeight: 500,
+                fontSize: 13,
+                letterSpacing: '0.12em',
+                textTransform: 'uppercase',
+              }}
+              padding="0.85rem 1.75rem"
+              rounded={0}
+              addIcon
+              icon={{ side: 'left', size: 14, symbol: '\u2193' }}
+              gap={10}
+              scan={{ speed: 45 }}
+              onClick={handleExploreClick}
+            />
+          </div>
         </div>
 
         <div className={styles.panelRight}>
           <div className={styles.sceneCoord}>{copy.coord}</div>
           <div ref={sceneRef} className={styles.sceneArea} aria-hidden="true" />
+          <HeroAsciiIcon />
           <HeroEditorSlot />
         </div>
       </div>
