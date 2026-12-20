@@ -1,7 +1,7 @@
 .icon {
   position: relative;
   flex: none;
-  height: clamp(150px, 20vh, 220px);
+  height: clamp(280px, 36vh, 440px);
   margin: 0 clamp(0.75rem, 2vw, 1.5rem) 0.75rem;
   overflow: hidden;
   pointer-events: auto;

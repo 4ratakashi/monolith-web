@@ -165,14 +165,15 @@
   grid-row: 1;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   padding-left: clamp(1rem, 2vw, 2rem);
+  padding-top: clamp(2rem, 6vh, 5rem);
   pointer-events: auto;
 }
 
 .sceneArea {
   flex: 1;
-  min-height: clamp(160px, 30vh, 340px);
-  padding-top: clamp(1.5rem, 4vh, 3rem);
+  min-height: clamp(40px, 6vh, 80px);
 }
 
 /* ── Mobile / Tablet Stack: text panel, scene panel, editor slot ────────────── */
@@ -199,10 +200,11 @@
 
   .panelRight {
     padding-left: 0;
+    padding-top: clamp(1rem, 3vh, 2.5rem);
   }
 
   .sceneArea {
-    min-height: 28vh;
+    min-height: 0;
   }
 }
 

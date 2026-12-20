@@ -10,10 +10,11 @@ const SAMPLE_PADDING = 12;
 const LATTICE_STEP = 4;
 const ALPHA_THRESHOLD = 90;
 const WORLD_WIDTH = 9;
-const WORLD_OFFSET_Y = 0.4;
+const WORLD_OFFSET_Y = 1.4;
+const FRAME_HEADROOM = 0.55;
 const WORLD_DEPTH = 0.85;
 const CAMERA_FOV = 48;
-const CAMERA_MARGIN = 1.0;
+const CAMERA_MARGIN = 0.88;
 const PARTICLE_SIZE = 0.085;
 const SPRING = 0.065;
 const DAMPING = 0.84;
@@ -73,12 +74,11 @@ export function HeroParticleIcon() {
       const height = Math.max(1, container.clientHeight);
       camera.aspect = width / height;
       const half = Math.tan((CAMERA_FOV * Math.PI) / 360);
-      let distance = (planeHeight / 2 / half) * CAMERA_MARGIN;
-      const halfWidthAtDistance = distance * half * camera.aspect;
-      if (halfWidthAtDistance < WORLD_WIDTH / 2) {
-        distance = ((WORLD_WIDTH / 2) / (half * camera.aspect)) * CAMERA_MARGIN;
-      }
-      cameraDistance = distance;
+      const verticalExtent = planeHeight / 2 + WORLD_OFFSET_Y + FRAME_HEADROOM;
+      const distanceForHeight = (verticalExtent / half) * CAMERA_MARGIN;
+      const distanceForWidth =
+        ((WORLD_WIDTH / 2 + FRAME_HEADROOM) / (half * camera.aspect)) * CAMERA_MARGIN;
+      cameraDistance = Math.max(distanceForHeight, distanceForWidth);
       camera.updateProjectionMatrix();
     };
 
