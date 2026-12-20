@@ -254,17 +254,18 @@ Update layout hero (2026-12-20, disetujui user): hero menjadi **dua panel dalam 
 - **Panel kanan (kolom 6–12):** area scene untuk icon topografi. Posisi icon dihitung relatif
   panel kanan lewat prop `shapeAnchor` `BgTopography` (NDC dari rect area scene → ray kamera →
   ground), bukan offset kamera viewport. Di bawah area scene dipasang **icon particle WebGL**
-  (`HeroParticleIcon.tsx`, Three.js `three@0.187`): ±9.000 `THREE.Points` (5.000 di viewport
-  kecil) disampling weighted dari coverage silhouette `aether-icon.svg` (canvas 2D supersampled,
-  bobot coverage × edge factor; tanpa URL/dataURL eksternal). **Animasi masuk**: tiap partikel
-  berangkat dari posisi acak bidang sekitar icon lalu konvergen ke target silhouette dengan
-  delay + durasi acak per partikel (ease-out cubic, stagger ≤1.2s). Idle drift sinusoidal kecil;
-  **parallax kamera** dari pointer; **repulsion 3D** partikel via unproject pointer ke plane
-  icon (radius proporsional plane, falloff kuadrat). Kamera fit otomatis ke aspect container;
-  DPR cap 2; loop berhenti saat offscreen/tab hidden; dispose penuh renderer/geometry/material
-  saat unmount. Warna partikel token runtime `--color-text-primary`; `prefers-reduced-motion`
-  render posisi target statis. Elemen ini target kustomisasi panel editor nanti. Komponen
-  ASCII grid (`HeroAsciiIcon*`) dihapus karena digantikan penuh.
+  (`HeroParticleIcon.tsx`, Three.js `three@0.187`, model mengikuti generator particle-cloud
+  referensi): ikon SVG dirasterisasi ke canvas 560px lalu disampling **lattice grid seragam**
+  (step 4px, alpha > 90) sehingga partikel berpola rapat dan tajam — bukan sampling acak
+  terbobot. World plane lebar 9, kedalaman z ±0.425; `PointsMaterial` size 0.085
+  (sizeAttenuation) warna token runtime `--color-text-primary`. Dinamika **pegas-velocity**
+  (spring 0.065, damping 0.84) menuju target; idle `sin(t*1.8+tx)*0.12` pada z; **repulsion**
+  sebagai impuls velocity radius 1.6 dari pointer yang di-unproject ke plane icon; parallax
+  kamera kecil dari pointer (OrbitControls sengaja tidak dipakai agar scroll hero bebas).
+  Intro: partikel berangkat tersebar radius ±5.5–11 lalu ditarik pegas membentuk siluet.
+  Kamera fov 48 auto-fit aspect container; DPR cap 2; loop berhenti offscreen/tab hidden;
+  dispose penuh. `prefers-reduced-motion` render posisi target statis. Elemen ini target
+  kustomisasi panel editor nanti. Komponen ASCII grid (`HeroAsciiIcon*`) sudah dihapus.
 - **Gradasi panel kanan:** overlay gelap-ke-transparan dari tepi kanan hero
   (`.heroRightFade`, z-index di atas background, di bawah konten) supaya icon particle dan slot
   editor lebih terbaca di atas relief topografi. Slot editor customize tetap placeholder struktur saja
