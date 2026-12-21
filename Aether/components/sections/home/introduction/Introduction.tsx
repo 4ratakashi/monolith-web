@@ -1,44 +1,50 @@
-import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
-import { getTranslations } from 'next-intl/server';
-import { FadeUp } from '@/components/motion/fade/FadeUp';
-import shared from '../shared/HomeSection.module.css';
-import styles from './Introduction.module.css';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { IntroductionView } from './IntroductionView';
+import type { IntroCopy, IntroLocale, IntroQuestion } from './intro-types';
 
 export async function Introduction() {
-  const t = await getTranslations('home.intro');
+  const [t, locale] = await Promise.all([
+    getTranslations('home.intro'),
+    getLocale(),
+  ]);
+
+  const questions = t.raw('questions') as IntroQuestion[];
+  const thinkingSteps = t.raw('thinking_steps') as string[];
+
+  const copy: IntroCopy = {
+    index: t('index'),
+    label: t('label'),
+    header: t('header'),
+    photoAlt: t('photo_alt'),
+    photoPending: t('photo_pending'),
+    typeHint: t('type_hint'),
+    send: t('send'),
+    sendAria: t('send_aria'),
+    getInTouch: t('get_in_touch'),
+    resetAria: t('reset_aria'),
+    thinkingLabel: t('thinking_label'),
+    thinkingDone: t('thinking_done'),
+    thinkingShort: t('thinking_short'),
+    thinkingSteps,
+    greeting: t('greeting'),
+    questions,
+    audio: {
+      play: t('audio.play'),
+      pause: t('audio.pause'),
+      langEn: t('audio.lang_en'),
+      langId: t('audio.lang_id'),
+      langAria: t('audio.lang_aria'),
+      transcriptLabel: t('audio.transcript_label'),
+      transcriptEn: t('audio.transcript_en'),
+      transcriptId: t('audio.transcript_id'),
+      pending: t('audio.pending'),
+    },
+  };
 
   return (
-    <section
-      id="introduction"
-      className={shared.section}
-      aria-labelledby="introduction-heading"
-    >
-      <div className={shared.inner}>
-        <FadeUp className={styles.metaCol}>
-          <div className={shared.eyebrow}>
-            <span className={shared.eyebrowIndex}>{t('index')}</span>
-            <span className={shared.eyebrowLine} aria-hidden="true" />
-            <span>{t('label')}</span>
-          </div>
-        </FadeUp>
-
-        <div className={styles.contentCol}>
-          <FadeUp delay={0.05}>
-            <h2 id="introduction-heading" className={styles.statement}>
-              {t('statement')}
-            </h2>
-          </FadeUp>
-
-          <FadeUp delay={0.12} className={styles.supportingRow}>
-            <p className={styles.supporting}>{t('supporting')}</p>
-            <Link href="/projects" className={shared.actionLink}>
-              <span>{t('cta')}</span>
-              <ArrowUpRight size={15} aria-hidden="true" />
-            </Link>
-          </FadeUp>
-        </div>
-      </div>
-    </section>
+    <IntroductionView
+      copy={copy}
+      locale={(locale === 'id' ? 'id' : 'en') as IntroLocale}
+    />
   );
 }

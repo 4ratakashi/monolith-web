@@ -1,54 +1,434 @@
-.metaCol {
-  grid-column: 1 / 4;
-  padding-top: 0.4rem;
+.section {
+  overflow: clip;
 }
 
-.contentCol {
-  grid-column: 4 / 13;
+.headerBlock {
+  grid-column: 1 / -1;
   display: flex;
   flex-direction: column;
-  gap: clamp(1.75rem, 3.5vw, 2.75rem);
+  gap: 1rem;
 }
 
-.statement {
+.header {
   color: var(--color-text-primary);
   font-family: var(--font-instrument);
-  font-size: clamp(2rem, 4.4vw, 3.65rem);
+  font-size: clamp(1.75rem, 3.6vw, 2.85rem);
   font-weight: 400;
-  line-height: 1.08;
+  line-height: 1.12;
   letter-spacing: -0.015em;
-  max-width: 24ch;
+  max-width: 22ch;
 }
 
-.supportingRow {
+.layout {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+  align-items: start;
+}
+
+.chatColumn {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.5rem 2.5rem;
-  padding-top: 1.75rem;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.chatCard {
+  display: flex;
+  flex-direction: column;
+  height: clamp(28rem, 62vh, 36rem);
+  border: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+  background-color: var(--color-bg-surface);
+  border-radius: 0;
+}
+
+.chatScroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.1rem 1.15rem;
+  outline: none;
+}
+
+.chatScroll:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--color-focus-ring);
+}
+
+.chatList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.chatThinking {
+  align-self: flex-start;
+  max-width: 100%;
+  color: var(--color-text-secondary);
+}
+
+.chatBubbleAssistant,
+.chatBubbleUser {
+  max-width: min(100%, 42ch);
+  padding: 0.85rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+  border-radius: 0;
+}
+
+.chatBubbleAssistant {
+  align-self: flex-start;
+  background-color: color-mix(in srgb, var(--color-bg-deep) 55%, transparent);
+  color: var(--color-text-primary);
+}
+
+.chatBubbleUser {
+  align-self: flex-end;
+  background-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--color-accent-soft) 50%, transparent);
+  color: var(--color-text-primary);
+}
+
+.chatBubbleAssistant p,
+.chatBubbleUser p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.chatComposer {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.85rem 1.15rem 1.05rem;
   border-top: 1px solid color-mix(in srgb, var(--color-text-primary) 10%, transparent);
 }
 
-.supporting {
-  color: var(--color-text-secondary);
-  font-family: var(--font-display);
-  font-size: clamp(0.95rem, 1.15vw, 1.0625rem);
-  line-height: 1.65;
-  max-width: 52ch;
+.typeHint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-@media (max-width: 768px) {
-  .metaCol,
-  .contentCol {
-    grid-column: 1 / -1;
+.composerRow {
+  display: flex;
+  align-items: stretch;
+  gap: 0.65rem;
+}
+
+.ghostField {
+  flex: 1 1 auto;
+  min-height: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--color-text-primary) 14%, transparent);
+  background: transparent;
+  color: var(--color-text-primary);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 0;
+}
+
+.ghostField:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.ghostFilled {
+  color: var(--color-text-primary);
+}
+
+.ghostRemaining {
+  color: color-mix(in srgb, var(--color-text-muted) 85%, transparent);
+}
+
+.sendButton {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--color-border-strong);
+  background: transparent;
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 0;
+  transition:
+    border-color var(--motion-base, 200ms) ease-out,
+    background-color var(--motion-base, 200ms) ease-out,
+    color var(--motion-base, 200ms) ease-out,
+    opacity var(--motion-base, 200ms) ease-out;
+}
+
+.sendButton:hover:not(:disabled) {
+  border-color: var(--color-accent-soft);
+  background-color: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-atmosphere);
+}
+
+.sendButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.sendButton:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.afterActions {
+  display: flex;
+  align-items: stretch;
+  gap: 0.65rem;
+}
+
+.contactCta,
+.resetButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid var(--color-border-strong);
+  background: transparent;
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-radius: 0;
+  transition:
+    border-color var(--motion-base, 200ms) ease-out,
+    background-color var(--motion-base, 200ms) ease-out,
+    color var(--motion-base, 200ms) ease-out;
+}
+
+.contactCta {
+  flex: 1 1 auto;
+  padding: 0 1.25rem;
+}
+
+.resetButton {
+  flex: 0 0 auto;
+  width: 44px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.contactCta:hover,
+.resetButton:hover {
+  border-color: var(--color-accent-soft);
+  background-color: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-atmosphere);
+}
+
+.contactCta:focus-visible,
+.resetButton:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.mediaColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.photoFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+  background-color: var(--color-bg-surface);
+  overflow: hidden;
+  border-radius: 0;
+}
+
+.halftone {
+  width: 100%;
+  height: 100%;
+}
+
+.photoPending {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-text-primary) 8%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-text-primary) 8%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 24px 24px;
+}
+
+.audioCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+  background-color: var(--color-bg-surface);
+  border-radius: 0;
+  --wave-ink: color-mix(in srgb, var(--color-accent-text) 80%, transparent);
+}
+
+.audioTop {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.playButton {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border-strong);
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  border-radius: 0;
+}
+
+.playButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.playButton:hover:not(:disabled) {
+  border-color: var(--color-accent-soft);
+  background-color: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-atmosphere);
+}
+
+.playButton:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.waveCanvas {
+  width: 100%;
+  height: 36px;
+  display: block;
+  color: var(--color-accent-text);
+  cursor: pointer;
+}
+
+.audioTime {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.langToggle {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+.langButton {
+  min-height: 36px;
+  min-width: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-text-primary) 14%, transparent);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  border-radius: 0;
+}
+
+.langButton[aria-pressed='true'] {
+  border-color: var(--color-accent-soft);
+  color: var(--color-atmosphere);
+  background-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+
+.langButton:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-text-primary) 10%, transparent);
+}
+
+.transcriptLabel {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.transcriptBody {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 1023px) {
+  .layout {
+    grid-template-columns: 1fr;
   }
 
-  .metaCol {
-    padding-top: 0;
+  .chatCard {
+    height: clamp(24rem, 58vh, 32rem);
   }
+}
 
-  .supportingRow {
-    align-items: flex-start;
+@media (prefers-reduced-motion: reduce) {
+  .sendButton,
+  .contactCta,
+  .resetButton,
+  .playButton {
+    transition: none;
   }
 }

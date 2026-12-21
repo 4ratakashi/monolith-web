@@ -462,30 +462,44 @@ The SVG particle cloud asset is acceptable when:
 
 ## 7. Home / Section 02 — Introduction
 
-**Status:** `[NOT YET IMPLEMENTED]`
+**Status:** `[IMPLEMENTED — interactive layout 2026-12-21; media assets pending]`
 
 ### Purpose
 
-Explain what Aether represents in one concise statement. Keep the voice general and editorial rather than making the section a long first-person biography.
-
-### Content direction
-
-- A short positioning statement.
-- A supporting sentence connecting technology, design, and visual expression.
-- A clear CTA leading to the Work page.
+Introduce Aether through a guided chat, portrait, and short audio note. Keep the voice general and editorial rather than a long first-person biography. Do not invent personal facts in copy.
 
 ### Layout
 
-- Editorial text block with strong typographic hierarchy.
-- Optional section index/eyebrow label.
-- Controlled whitespace and alignment with the global grid.
-- Avoid a second oversized Hero competing with the actual Hero.
+- Label `02 — INTRODUCTION` plus a short header.
+- Desktop two columns: left chat panel; right portrait (`HalftoneReveal` hover) with an audio card below.
+- Thin hairline borders, sharp corners, aligned with the hero grid language.
+- Mobile: single column — header → chat → photo → audio.
 
-### Interaction
+### Chat flow
 
-- Subtle reveal on entering the viewport.
-- CTA hover/focus treatment consistent with shared components.
-- No interaction should be required to read the statement.
+1. On first viewport enter: long `ThoughtLine` (process steps) runs once.
+2. Introduction bubble appears.
+3. Input is not free-typed. Ghost text fills in 2–3 clicks, then Send enables.
+4. Question enters chat → short thinking → templated reply.
+5. Exactly three sequential questions.
+6. After the third reply: composer is replaced by **Get in touch** (`/contact`) outside the chat card, with an outline reset icon button beside it (same height).
+7. Reset restarts the three questions **without** the long thinking sequence.
+8. Chat panel height is fixed; messages scroll inside; page scroll must not trap (`overscroll-behavior: contain`).
+9. Small hint: “Click to type” / “Klik untuk mengetik”.
+
+Reuse existing `ThoughtLine` — do not rebuild.
+
+### Media
+
+- Portrait: `HalftoneReveal` when `INTRO_ASSETS.portraitReady`; otherwise a grid placeholder.
+- Audio card: play/pause, duration, ID/EN (default follows site locale), transcript, no autoplay. Changing language stops playback.
+- Asset paths (stub until files exist): `Aether/public/assets/images/intro/portrait.webp`, `Aether/public/assets/audio/intro-{en,id}.mp3`. Flip flags in `intro-assets.ts` when ready.
+
+### Interaction / a11y
+
+- Keyboard: ghost fill via Enter/Space; Send; language toggle; play/pause; reset; contact link.
+- Respect `prefers-reduced-motion` (instant settle on thinking; static waveform).
+- i18n via `home.intro.*` in `en.json` / `id.json`.
 
 ---
 
@@ -925,7 +939,7 @@ Until these decisions are resolved, implement only the confirmed direction and k
 | Existing route structure | Verified in previous project notes; re-check repository |
 | Navbar base component | Exists; target enhancements remain |
 | Home Hero | Two-panel layout: panel kiri (kolom 1–5) meta + TechText + serif italic + deskripsi + CTA; panel kanan (kolom 6–12) scene icon topografi (prop `shape` + `shapeAnchor` `BgTopography`, strength tuning di `HeroView`) + slot editor placeholder `HeroEditorSlot`; background topografi full-bleed |
-| Home Introduction | Not yet implemented |
+| Home Introduction | Interactive chat + portrait/audio stubs (assets pending); see §7 |
 | Four featured projects | Not yet implemented |
 | Four disciplines | Not yet implemented |
 | Oracle preview integration | Not yet implemented |

@@ -44,9 +44,50 @@
     "intro": {
       "index": "02",
       "label": "PENGANTAR",
-      "statement": "Aether mempertemukan rekayasa perangkat lunak, ketelitian visual, dan bentuk digital dalam karya yang dirancang untuk bertahan.",
-      "supporting": "Setiap proyek berangkat dari titik temu teknologi, desain, dan ekspresi visual — dibentuk dengan kejelasan, keseimbangan, dan tujuan.",
-      "cta": "Jelajahi Karya"
+      "header": "Karya yang dibentuk di pertemuan kode dan bentuk.",
+      "statement": "Aether adalah ruang portfolio untuk karya yang menyatukan ketelitian perangkat lunak, sistem visual, dan bentuk digital.",
+      "photo_alt": "Potret pengantar",
+      "photo_pending": "Aset potret belum tersedia",
+      "type_hint": "Klik untuk mengetik",
+      "send": "Kirim",
+      "send_aria": "Kirim pesan",
+      "get_in_touch": "Hubungi saya",
+      "reset_aria": "Ulangi pertanyaan",
+      "thinking_label": "Berpikir…",
+      "thinking_done": "Dipikirkan selama",
+      "thinking_short": "Merangkai jawaban yang jelas…",
+      "thinking_steps": [
+        "Baca brief dan batasan yang nyata.",
+        "Petakan titik temu teknologi dan desain.",
+        "Bentuk komposisi sebelum menghaluskan permukaan.",
+        "Rilis dengan kejelasan, keseimbangan, dan tujuan."
+      ],
+      "greeting": "Aether adalah ruang portfolio untuk karya yang menyatukan ketelitian perangkat lunak, sistem visual, dan bentuk digital. Proyek berangkat dari titik temu teknologi, desain, dan ekspresi — lalu diasah hingga antarmuka terasa disengaja, bukan dekoratif.",
+      "questions": [
+        {
+          "chunks": ["Karya seperti", " apa yang", " ada di Aether?"],
+          "answer": "Karya lintas development, ketelitian visual, dan bentuk spasial/digital — dipilih untuk menunjukkan bagaimana sistem dan estetika saling menopang."
+        },
+        {
+          "chunks": ["Bagaimana", " proyek", " biasanya dimulai?"],
+          "answer": "Dari masalah dan batasan yang jelas dulu; lalu struktur, antarmuka, dan bahasa visual dibentuk bersama agar tidak terasa tempelan."
+        },
+        {
+          "chunks": ["Apa yang", " perlu kita", " bahas selanjutnya?"],
+          "answer": "Kolaborasi, komisi, atau build teknis di mana ketelitian dan kejelasan penting. Pakai Hubungi saya bila sudah siap."
+        }
+      ],
+      "audio": {
+        "play": "Putar",
+        "pause": "Jeda",
+        "lang_en": "EN",
+        "lang_id": "ID",
+        "lang_aria": "Bahasa audio",
+        "transcript_label": "Transkrip",
+        "transcript_en": "",
+        "transcript_id": "",
+        "pending": "Aset audio belum tersedia"
+      }
     },
     "selected_work": {
       "index": "03",
