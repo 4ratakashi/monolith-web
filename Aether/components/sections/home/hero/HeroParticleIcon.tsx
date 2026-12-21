@@ -20,9 +20,8 @@ const INTRO_DURATION = 2.8;
 const INTRO_SCATTER_MIN = 2.4;
 const INTRO_SCATTER_RADIUS = 6.8;
 
-const BURST_OUT_DURATION = 0.48;
-const BURST_RETURN_DURATION = 2.6;
-const BURST_TOTAL_DURATION = BURST_OUT_DURATION + BURST_RETURN_DURATION;
+const BURST_DECAY_PER_SEC = 1.6;
+const BURST_MAX_OFFSET = 4.2;
 const BURST_DISTANCE_MIN = 0.8;
 const BURST_DISTANCE_RANGE = 1.5;
 const CLICK_HIT_RADIUS = 0.85;
@@ -37,7 +36,7 @@ const PARALLAX_RANGE = 0.3;
 const PARALLAX_LERP = 0.06;
 const DPR_CAP = 2;
 const GLOW_SPRITE_SIZE = 64;
-const BASE_POINT_SCALE = 18;
+const BASE_POINT_SCALE = 24;
 const CONFIG_LERP = 0.14;
 const COLOR_LERP = 0.12;
 const FADE_LERP = 0.14;
@@ -269,7 +268,7 @@ export function HeroParticleIcon({
     let planeHeight = 2;
     let cameraDistance = 7.2;
     let introStartedAt = 0;
-    let burstStartedAt = -1;
+    let lastFrameAt = 0;
     let ready = false;
 
     const currentColorA = new THREE.Vector3(1, 1, 1);
@@ -636,24 +635,9 @@ export function HeroParticleIcon({
       const introAlpha = inIntro ? 0.15 + 0.85 * Math.pow(introProgress, 1.35) : 1;
       const repulsionStrength = configRef.current.repulsion;
 
-      let burstAmount = 0;
-      let burstAlpha = 1;
-      if (burstStartedAt >= 0) {
-        const burstElapsed = (now - burstStartedAt) / 1000;
-        if (burstElapsed >= BURST_TOTAL_DURATION) {
-          burstStartedAt = -1;
-        } else if (burstElapsed < BURST_OUT_DURATION) {
-          const p = burstElapsed / BURST_OUT_DURATION;
-          const outEase = 1 - Math.pow(1 - p, 3);
-          burstAmount = outEase;
-          burstAlpha = 1 - outEase * 0.92;
-        } else {
-          const p = (burstElapsed - BURST_OUT_DURATION) / BURST_RETURN_DURATION;
-          const returnEase = 1 - Math.pow(1 - p, 3);
-          burstAmount = 1 - returnEase;
-          burstAlpha = 0.08 + returnEase * 0.92;
-        }
-      }
+      const dt = lastFrameAt > 0 ? Math.min(0.05, Math.max(0.001, (now - lastFrameAt) / 1000)) : 1 / 60;
+      lastFrameAt = now;
+      const burstDecay = Math.exp(-BURST_DECAY_PER_SEC * dt);
 
       for (let i = 0; i < pointCount; i++) {
         const ix = i * 3;
@@ -665,7 +649,7 @@ export function HeroParticleIcon({
         const twinkleWave = 0.5 + 0.5 * Math.sin(t * speeds[i] + phase);
         const twinkleOpacity =
           minOpacities[i] + (maxOpacities[i] - minOpacities[i]) * twinkleWave;
-        alphas[i] = fades[i] * twinkleOpacity * introAlpha * burstAlpha;
+        alphas[i] = fades[i] * twinkleOpacity * introAlpha;
 
         if (inIntro) {
           positions[ix] = origins[ix] + (targets[ix] - origins[ix]) * introEased;
@@ -673,23 +657,29 @@ export function HeroParticleIcon({
             origins[ix + 1] + (targets[ix + 1] - origins[ix + 1]) * introEased;
           positions[ix + 2] =
             origins[ix + 2] + (targets[ix + 2] - origins[ix + 2]) * introEased;
-        } else if (burstAmount > 0.001) {
-          const bx = targets[ix] + burstOffsets[ix] * burstAmount;
-          const by = targets[ix + 1] + burstOffsets[ix + 1] * burstAmount;
-          const bz = targets[ix + 2] + burstOffsets[ix + 2] * burstAmount;
-          positions[ix] = bx;
-          positions[ix + 1] = by;
-          positions[ix + 2] = bz;
-          velocities[ix] = 0;
-          velocities[ix + 1] = 0;
-          velocities[ix + 2] = 0;
         } else {
+          burstOffsets[ix] *= burstDecay;
+          burstOffsets[ix + 1] *= burstDecay;
+          burstOffsets[ix + 2] *= burstDecay;
+          if (Math.abs(burstOffsets[ix]) < 0.001) burstOffsets[ix] = 0;
+          if (Math.abs(burstOffsets[ix + 1]) < 0.001) burstOffsets[ix + 1] = 0;
+          if (Math.abs(burstOffsets[ix + 2]) < 0.001) burstOffsets[ix + 2] = 0;
+
           const x = positions[ix];
           const y = positions[ix + 1];
           const z = positions[ix + 2];
-          const tx = targets[ix] + Math.sin(t * 0.7 + phase) * IDLE_AMPLITUDE_XY;
-          const ty = targets[ix + 1] + Math.cos(t * 0.6 + phase * 1.3) * IDLE_AMPLITUDE_XY;
-          const tz = targets[ix + 2] + Math.sin(t * 0.9 + phase) * IDLE_AMPLITUDE_Z;
+          const tx =
+            targets[ix] +
+            burstOffsets[ix] +
+            Math.sin(t * 0.7 + phase) * IDLE_AMPLITUDE_XY;
+          const ty =
+            targets[ix + 1] +
+            burstOffsets[ix + 1] +
+            Math.cos(t * 0.6 + phase * 1.3) * IDLE_AMPLITUDE_XY;
+          const tz =
+            targets[ix + 2] +
+            burstOffsets[ix + 2] +
+            Math.sin(t * 0.9 + phase) * IDLE_AMPLITUDE_Z;
 
           if (repulsionStrength > 0 && fades[i] > 0.05) {
             const dx = x - pointerWorld.x;
@@ -768,19 +758,28 @@ export function HeroParticleIcon({
 
       for (let i = 0; i < pointCount; i++) {
         const ix = i * 3;
-        const dx = targets[ix] - originX;
-        const dy = targets[ix + 1] - originY;
+        const dx = (positions ? positions[ix] : targets[ix]) - originX;
+        const dy = (positions ? positions[ix + 1] : targets[ix + 1]) - originY;
         const len = Math.sqrt(dx * dx + dy * dy);
         const dirX = len > 0.05 ? dx / len : Math.cos(phases[i]);
         const dirY = len > 0.05 ? dy / len : Math.sin(phases[i]);
         const spread =
           BURST_DISTANCE_MIN + (0.5 + 0.5 * Math.sin(phases[i] * 3.1)) * BURST_DISTANCE_RANGE;
-        burstOffsets[ix] = dirX * spread;
-        burstOffsets[ix + 1] = dirY * spread;
-        burstOffsets[ix + 2] = zBiases[i] * spread * 0.75;
+        let nextX = burstOffsets[ix] + dirX * spread;
+        let nextY = burstOffsets[ix + 1] + dirY * spread;
+        let nextZ = burstOffsets[ix + 2] + zBiases[i] * spread * 0.75;
+        const mag = Math.sqrt(nextX * nextX + nextY * nextY + nextZ * nextZ);
+        if (mag > BURST_MAX_OFFSET) {
+          const scale = BURST_MAX_OFFSET / mag;
+          nextX *= scale;
+          nextY *= scale;
+          nextZ *= scale;
+        }
+        burstOffsets[ix] = nextX;
+        burstOffsets[ix + 1] = nextY;
+        burstOffsets[ix + 2] = nextZ;
       }
 
-      burstStartedAt = performance.now();
       wake();
     };
 

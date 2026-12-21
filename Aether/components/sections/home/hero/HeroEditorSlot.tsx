@@ -206,7 +206,7 @@ export function HeroEditorSlot({
               type="color"
               className={styles.colorNative}
               aria-label={isGradient ? copy.colorStart : copy.colorHex}
-              value={normalizeHex(config.customColor) ?? undefined}
+              value={normalizeHex(config.customColor) ?? '#000000'}
               onChange={(event) => handleHexChange('customColor', event.target.value)}
             />
             <input
@@ -235,7 +235,7 @@ export function HeroEditorSlot({
               type="color"
               className={styles.colorNative}
               aria-label={copy.colorEnd}
-              value={normalizeHex(config.gradientEnd) ?? undefined}
+              value={normalizeHex(config.gradientEnd) ?? '#000000'}
               disabled={!isGradient}
               tabIndex={isGradient ? undefined : -1}
               onChange={(event) => handleHexChange('gradientEnd', event.target.value)}
