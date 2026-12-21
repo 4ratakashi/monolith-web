@@ -20,10 +20,6 @@
       "editor": {
         "panel_label": "Editor partikel",
         "color_label": "Warna",
-        "color_group_label": "Preset warna partikel",
-        "color_primary": "Es",
-        "color_accent": "Biru Elektrik",
-        "color_atmosphere": "Kabut Sian",
         "reset": "Reset",
         "reset_aria": "Kembalikan pengaturan partikel ke awal",
         "particles_heading": "Partikel",
@@ -32,7 +28,6 @@
         "size": "Ukuran",
         "repulsion": "Tolakan",
         "glow": "Pendar",
-        "custom_color": "Kustom",
         "mode_solid": "Solid",
         "mode_gradient": "Gradasi",
         "color_hex": "Hex",
@@ -41,7 +36,9 @@
         "gradient_angle": "Sudut",
         "copy_code": "Salin Kode",
         "copied": "Tersalin",
-        "download_zip": "Unduh ZIP"
+        "copy_failed": "Gagal menyalin",
+        "download_zip": "Unduh ZIP",
+        "downloaded": "Terunduh"
       }
     },
     "intro": {

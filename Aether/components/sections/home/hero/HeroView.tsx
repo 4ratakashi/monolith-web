@@ -241,6 +241,7 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
           <div ref={sceneRef} className={styles.sceneArea} aria-hidden="true" />
           <HeroParticleIcon active={revealStarted} config={particleConfig} />
           <HeroEditorSlot
+            active={revealStarted}
             config={particleConfig}
             copy={copy.editor}
             onChange={handleParticleChange}

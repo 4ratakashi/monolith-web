@@ -107,7 +107,6 @@ export const particleConfig: ParticleConfig = {
   size: ${Number(config.size.toFixed(2))},
   repulsion: ${Number(config.repulsion.toFixed(1))},
   glow: ${Number(config.glow.toFixed(2))},
-  color: '${config.color}',
   colorMode: '${config.colorMode}',
   customColor: '${config.customColor}',
   gradientEnd: '${config.gradientEnd}',
@@ -124,9 +123,7 @@ function generateReadme(config: ParticleConfig): string {
   const colorSummary =
     config.colorMode === 'gradient'
       ? `Gradient (${config.customColor} -> ${config.gradientEnd}, ${config.gradientAngle}deg)`
-      : config.color === 'custom'
-        ? `Solid (${config.customColor})`
-        : `Preset token (${config.color})`;
+      : `Solid (${config.customColor})`;
 
   return `# AETHER Constellation Particles
 
@@ -138,11 +135,12 @@ Exported particle preset from the AETHER Hero editor.
 - Repulsion: ${config.repulsion.toFixed(1)}
 - Glow: ${Math.round(config.glow * 100)}%
 - Color: ${colorSummary}
+- Twinkle & burst: enabled by default in \`HeroParticleIcon.tsx\`
 
 ## Usage
 1. Install \`three\` (and \`@types/three\` if using TypeScript).
-2. Copy \`HeroParticleIcon.tsx\` and \`particle-preset.tsx\` into your project.
-3. Supply your SVG asset path and ensure your CSS tokens exist if using a preset token.
+2. Copy \`HeroParticleIcon.tsx\`, \`HeroParticleIcon.module.css\`, and \`particle-preset.tsx\` into your project.
+3. Supply your SVG asset path at \`/assets/images/hero/aether-icon.svg\` (or update \`HERO_SVG_SRC\`).
 `;
 }
 

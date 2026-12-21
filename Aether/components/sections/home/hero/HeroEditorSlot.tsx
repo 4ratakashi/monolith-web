@@ -1,12 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Check, Copy, Download, Plus, RotateCcw } from 'lucide-react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { AlertCircle, Check, Copy, Download, RotateCcw } from 'lucide-react';
 import {
   DEFAULT_PARTICLE_CONFIG,
   PARTICLE_LIMITS,
   normalizeHex,
-  type ParticleColorToken,
   type ParticleConfig,
 } from './HeroParticleIcon';
 import { downloadParticleZip, generateParticleSnippet } from './particle-export';
@@ -15,10 +14,6 @@ import styles from './HeroEditorSlot.module.css';
 export interface HeroEditorCopy {
   panelLabel: string;
   colorLabel: string;
-  colorGroupLabel: string;
-  colorPrimary: string;
-  colorAccent: string;
-  colorAtmosphere: string;
   reset: string;
   resetAria: string;
   particlesHeading: string;
@@ -27,7 +22,6 @@ export interface HeroEditorCopy {
   size: string;
   repulsion: string;
   glow: string;
-  customColor: string;
   modeSolid: string;
   modeGradient: string;
   colorHex: string;
@@ -36,30 +30,43 @@ export interface HeroEditorCopy {
   gradientAngle: string;
   copyCode: string;
   copied: string;
+  copyFailed: string;
   downloadZip: string;
+  downloaded: string;
 }
 
-const COLOR_SWATCHES: Array<{ token: ParticleColorToken; cssVar: string }> = [
-  { token: '--color-text-primary', cssVar: 'var(--color-text-primary)' },
-  { token: '--color-accent-text', cssVar: 'var(--color-accent-text)' },
-  { token: '--color-atmosphere', cssVar: 'var(--color-atmosphere)' },
-];
+type CopyState = 'idle' | 'copied' | 'failed';
+
+function sliderFillStyle(value: number, min: number, max: number): CSSProperties {
+  const pct = max > min ? ((value - min) / (max - min)) * 100 : 0;
+  return { '--fill': `${Math.min(100, Math.max(0, pct))}%` } as CSSProperties;
+}
 
 export function HeroEditorSlot({
+  active = true,
   config,
   copy,
   onChange,
   onReset,
 }: {
+  active?: boolean;
   config: ParticleConfig;
   copy: HeroEditorCopy;
   onChange: (patch: Partial<ParticleConfig>) => void;
   onReset: () => void;
 }) {
-  const [customOpen, setCustomOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [hasEntered, setHasEntered] = useState(active);
+  const [copyState, setCopyState] = useState<CopyState>('idle');
+  const [downloaded, setDownloaded] = useState(false);
+  const [resetTick, setResetTick] = useState(0);
   const [hexDraftA, setHexDraftA] = useState(config.customColor);
   const [hexDraftB, setHexDraftB] = useState(config.gradientEnd);
+  const copyTimerRef = useRef<number | null>(null);
+  const downloadTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (active) setHasEntered(true);
+  }, [active]);
 
   useEffect(() => {
     setHexDraftA(config.customColor);
@@ -69,33 +76,28 @@ export function HeroEditorSlot({
     setHexDraftB(config.gradientEnd);
   }, [config.gradientEnd]);
 
-  const colorLabels: Record<ParticleColorToken, string> = {
-    '--color-text-primary': copy.colorPrimary,
-    '--color-accent-text': copy.colorAccent,
-    '--color-atmosphere': copy.colorAtmosphere,
-  };
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+      if (downloadTimerRef.current) window.clearTimeout(downloadTimerRef.current);
+    };
+  }, []);
+
+  const isGradient = config.colorMode === 'gradient';
 
   const isDefault =
     config.density === DEFAULT_PARTICLE_CONFIG.density &&
     config.size === DEFAULT_PARTICLE_CONFIG.size &&
     config.repulsion === DEFAULT_PARTICLE_CONFIG.repulsion &&
     config.glow === DEFAULT_PARTICLE_CONFIG.glow &&
-    config.color === DEFAULT_PARTICLE_CONFIG.color &&
     config.colorMode === DEFAULT_PARTICLE_CONFIG.colorMode &&
     config.gradientAngle === DEFAULT_PARTICLE_CONFIG.gradientAngle;
-
-  const isCustomActive = config.color === 'custom' || config.colorMode === 'gradient';
 
   const handleHexChange = (field: 'customColor' | 'gradientEnd', raw: string) => {
     if (field === 'customColor') setHexDraftA(raw);
     else setHexDraftB(raw);
     const valid = normalizeHex(raw);
-    if (valid) {
-      onChange({
-        [field]: valid,
-        color: field === 'customColor' || config.colorMode === 'gradient' ? 'custom' : config.color,
-      });
-    }
+    if (valid) onChange({ [field]: valid });
   };
 
   const handleHexBlur = (field: 'customColor' | 'gradientEnd') => {
@@ -103,67 +105,77 @@ export function HeroEditorSlot({
     else setHexDraftB(config.gradientEnd);
   };
 
-  const handleCopyCode = async () => {
-    try {
-      await navigator.clipboard.writeText(generateParticleSnippet(config));
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
-    }
+  const handleReset = () => {
+    setResetTick((tick) => tick + 1);
+    onReset();
   };
 
-  const gradientPreview =
-    config.customColor && config.gradientEnd
-      ? `linear-gradient(${config.gradientAngle}deg, ${config.customColor}, ${config.gradientEnd})`
-      : 'var(--color-accent-text)';
+  const handleCopyCode = async () => {
+    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Clipboard API unavailable');
+      }
+      await navigator.clipboard.writeText(generateParticleSnippet(config));
+      setCopyState('copied');
+    } catch {
+      setCopyState('failed');
+    }
+    copyTimerRef.current = window.setTimeout(() => setCopyState('idle'), 2200);
+  };
+
+  const handleDownloadZip = () => {
+    if (downloadTimerRef.current) window.clearTimeout(downloadTimerRef.current);
+    downloadParticleZip(config);
+    setDownloaded(true);
+    downloadTimerRef.current = window.setTimeout(() => setDownloaded(false), 1800);
+  };
+
+  const previewBackground = isGradient && config.customColor && config.gradientEnd
+    ? `linear-gradient(${config.gradientAngle}deg, ${config.customColor}, ${config.gradientEnd})`
+    : config.customColor || 'var(--color-text-primary)';
+
+  const copyLabel =
+    copyState === 'copied'
+      ? copy.copied
+      : copyState === 'failed'
+        ? copy.copyFailed
+        : copy.copyCode;
 
   return (
-    <aside className={styles.slot} aria-label={copy.panelLabel}>
+    <aside
+      className={hasEntered ? `${styles.slot} ${styles.slotEntered}` : styles.slot}
+      aria-label={copy.panelLabel}
+    >
       <div className={styles.headerRow}>
-        <div className={styles.colorGroup}>
+        <div className={styles.headerLeft}>
           <span className={styles.groupLabel}>{copy.colorLabel}</span>
-          <div className={styles.swatchList} role="group" aria-label={copy.colorGroupLabel}>
-            {COLOR_SWATCHES.map(({ token, cssVar }) => {
-              const selected = config.colorMode === 'solid' && config.color === token;
-              return (
-                <button
-                  key={token}
-                  type="button"
-                  className={selected ? `${styles.swatch} ${styles.swatchActive}` : styles.swatch}
-                  style={{ backgroundColor: cssVar }}
-                  aria-label={colorLabels[token]}
-                  aria-pressed={selected}
-                  title={colorLabels[token]}
-                  onClick={() => onChange({ color: token, colorMode: 'solid' })}
-                />
-              );
-            })}
+          <div className={styles.modeToggle} role="group" aria-label={copy.colorLabel}>
+            <span
+              className={
+                isGradient ? `${styles.modeThumb} ${styles.modeThumbEnd}` : styles.modeThumb
+              }
+              aria-hidden="true"
+            />
             <button
               type="button"
               className={
-                isCustomActive || customOpen
-                  ? `${styles.customToggle} ${styles.customToggleActive}`
-                  : styles.customToggle
+                !isGradient ? `${styles.modeButton} ${styles.modeButtonActive}` : styles.modeButton
               }
-              style={
-                isCustomActive
-                  ? {
-                      backgroundImage:
-                        config.colorMode === 'gradient' ? gradientPreview : undefined,
-                      backgroundColor:
-                        config.colorMode === 'solid' && config.customColor
-                          ? config.customColor
-                          : undefined,
-                    }
-                  : undefined
-              }
-              aria-label={copy.customColor}
-              aria-expanded={customOpen}
-              title={copy.customColor}
-              onClick={() => setCustomOpen((open) => !open)}
+              aria-pressed={!isGradient}
+              onClick={() => onChange({ colorMode: 'solid' })}
             >
-              <Plus className={styles.plusIcon} aria-hidden="true" />
+              {copy.modeSolid}
+            </button>
+            <button
+              type="button"
+              className={
+                isGradient ? `${styles.modeButton} ${styles.modeButtonActive}` : styles.modeButton
+              }
+              aria-pressed={isGradient}
+              onClick={() => onChange({ colorMode: 'gradient' })}
+            >
+              {copy.modeGradient}
             </button>
           </div>
         </div>
@@ -171,125 +183,117 @@ export function HeroEditorSlot({
         <button
           type="button"
           className={styles.resetButton}
-          onClick={onReset}
+          onClick={handleReset}
           disabled={isDefault}
           aria-label={copy.resetAria}
         >
-          <RotateCcw className={styles.resetIcon} aria-hidden="true" />
+          <RotateCcw
+            key={resetTick}
+            className={resetTick > 0 ? `${styles.resetIcon} ${styles.resetSpin}` : styles.resetIcon}
+            aria-hidden="true"
+          />
           <span>{copy.reset}</span>
         </button>
       </div>
 
-      {customOpen ? (
-        <div className={styles.colorDrawer}>
-          <div className={styles.modeToggle} role="group" aria-label={copy.colorLabel}>
-            <button
-              type="button"
-              className={
-                config.colorMode === 'solid'
-                  ? `${styles.modeButton} ${styles.modeButtonActive}`
-                  : styles.modeButton
-              }
-              aria-pressed={config.colorMode === 'solid'}
-              onClick={() => onChange({ colorMode: 'solid', color: 'custom' })}
-            >
-              {copy.modeSolid}
-            </button>
-            <button
-              type="button"
-              className={
-                config.colorMode === 'gradient'
-                  ? `${styles.modeButton} ${styles.modeButtonActive}`
-                  : styles.modeButton
-              }
-              aria-pressed={config.colorMode === 'gradient'}
-              onClick={() => onChange({ colorMode: 'gradient', color: 'custom' })}
-            >
-              {copy.modeGradient}
-            </button>
+      <div className={styles.colorRow}>
+        <div className={styles.hexField}>
+          <label htmlFor="hero-color-hex-a" className={styles.fieldLabel}>
+            {isGradient ? copy.colorStart : copy.colorHex}
+          </label>
+          <div className={styles.hexInputRow}>
+            <input
+              type="color"
+              className={styles.colorNative}
+              aria-label={isGradient ? copy.colorStart : copy.colorHex}
+              value={normalizeHex(config.customColor) ?? undefined}
+              onChange={(event) => handleHexChange('customColor', event.target.value)}
+            />
+            <input
+              id="hero-color-hex-a"
+              type="text"
+              className={styles.hexInput}
+              value={hexDraftA}
+              maxLength={7}
+              spellCheck={false}
+              autoComplete="off"
+              onChange={(event) => handleHexChange('customColor', event.target.value)}
+              onBlur={() => handleHexBlur('customColor')}
+            />
           </div>
-
-          <div className={styles.hexGrid}>
-            <div className={styles.hexField}>
-              <label htmlFor="hero-color-hex-a" className={styles.controlLabel}>
-                {config.colorMode === 'gradient' ? copy.colorStart : copy.colorHex}
-              </label>
-              <div className={styles.hexInputRow}>
-                <input
-                  type="color"
-                  className={styles.colorNative}
-                  aria-label={config.colorMode === 'gradient' ? copy.colorStart : copy.colorHex}
-                  value={normalizeHex(config.customColor) ?? undefined}
-                  onChange={(event) => handleHexChange('customColor', event.target.value)}
-                />
-                <input
-                  id="hero-color-hex-a"
-                  type="text"
-                  className={styles.hexInput}
-                  value={hexDraftA}
-                  maxLength={7}
-                  spellCheck={false}
-                  autoComplete="off"
-                  onChange={(event) => handleHexChange('customColor', event.target.value)}
-                  onBlur={() => handleHexBlur('customColor')}
-                />
-              </div>
-            </div>
-
-            {config.colorMode === 'gradient' ? (
-              <div className={styles.hexField}>
-                <label htmlFor="hero-color-hex-b" className={styles.controlLabel}>
-                  {copy.colorEnd}
-                </label>
-                <div className={styles.hexInputRow}>
-                  <input
-                    type="color"
-                    className={styles.colorNative}
-                    aria-label={copy.colorEnd}
-                    value={normalizeHex(config.gradientEnd) ?? undefined}
-                    onChange={(event) => handleHexChange('gradientEnd', event.target.value)}
-                  />
-                  <input
-                    id="hero-color-hex-b"
-                    type="text"
-                    className={styles.hexInput}
-                    value={hexDraftB}
-                    maxLength={7}
-                    spellCheck={false}
-                    autoComplete="off"
-                    onChange={(event) => handleHexChange('gradientEnd', event.target.value)}
-                    onBlur={() => handleHexBlur('gradientEnd')}
-                  />
-                </div>
-              </div>
-            ) : null}
-          </div>
-
-          {config.colorMode === 'gradient' ? (
-            <div className={styles.control}>
-              <div className={styles.gradientPreview} style={{ backgroundImage: gradientPreview }} />
-              <div className={styles.controlHeader}>
-                <label htmlFor="hero-gradient-angle" className={styles.controlLabel}>
-                  {copy.gradientAngle}
-                </label>
-                <output htmlFor="hero-gradient-angle" className={styles.controlValue}>
-                  {`${config.gradientAngle}°`}
-                </output>
-              </div>
-              <input
-                id="hero-gradient-angle"
-                type="range"
-                className={styles.slider}
-                min={PARTICLE_LIMITS.gradientAngle.min}
-                max={PARTICLE_LIMITS.gradientAngle.max}
-                step={PARTICLE_LIMITS.gradientAngle.step}
-                value={config.gradientAngle}
-                onChange={(event) => onChange({ gradientAngle: Number(event.target.value) })}
-              />
-            </div>
-          ) : null}
         </div>
-      ) : null}
+
+        <div
+          className={!isGradient ? `${styles.hexField} ${styles.fieldDisabled}` : styles.hexField}
+          aria-disabled={!isGradient}
+        >
+          <label htmlFor="hero-color-hex-b" className={styles.fieldLabel}>
+            {copy.colorEnd}
+          </label>
+          <div className={styles.hexInputRow}>
+            <input
+              type="color"
+              className={styles.colorNative}
+              aria-label={copy.colorEnd}
+              value={normalizeHex(config.gradientEnd) ?? undefined}
+              disabled={!isGradient}
+              tabIndex={isGradient ? undefined : -1}
+              onChange={(event) => handleHexChange('gradientEnd', event.target.value)}
+            />
+            <input
+              id="hero-color-hex-b"
+              type="text"
+              className={styles.hexInput}
+              value={hexDraftB}
+              maxLength={7}
+              spellCheck={false}
+              autoComplete="off"
+              disabled={!isGradient}
+              tabIndex={isGradient ? undefined : -1}
+              onChange={(event) => handleHexChange('gradientEnd', event.target.value)}
+              onBlur={() => handleHexBlur('gradientEnd')}
+            />
+          </div>
+        </div>
+
+        <div
+          className={!isGradient ? `${styles.angleField} ${styles.fieldDisabled}` : styles.angleField}
+          aria-disabled={!isGradient}
+        >
+          <div className={styles.controlHeader}>
+            <label htmlFor="hero-gradient-angle" className={styles.fieldLabel}>
+              {copy.gradientAngle}
+            </label>
+            <output htmlFor="hero-gradient-angle" className={styles.controlValue}>
+              {`${config.gradientAngle}°`}
+            </output>
+          </div>
+          <div className={styles.angleControls}>
+            <span
+              className={styles.previewBar}
+              style={{ backgroundImage: isGradient ? previewBackground : undefined, backgroundColor: !isGradient ? previewBackground : undefined }}
+              aria-hidden="true"
+            />
+            <input
+              id="hero-gradient-angle"
+              type="range"
+              className={styles.slider}
+              style={sliderFillStyle(
+                config.gradientAngle,
+                PARTICLE_LIMITS.gradientAngle.min,
+                PARTICLE_LIMITS.gradientAngle.max
+              )}
+              min={PARTICLE_LIMITS.gradientAngle.min}
+              max={PARTICLE_LIMITS.gradientAngle.max}
+              step={PARTICLE_LIMITS.gradientAngle.step}
+              value={config.gradientAngle}
+              disabled={!isGradient}
+              tabIndex={isGradient ? undefined : -1}
+              onChange={(event) => onChange({ gradientAngle: Number(event.target.value) })}
+            />
+          </div>
+        </div>
+      </div>
 
       <div className={styles.columns}>
         <section className={styles.column} aria-labelledby="hero-editor-particles">
@@ -310,6 +314,11 @@ export function HeroEditorSlot({
               id="hero-particle-density"
               type="range"
               className={styles.slider}
+              style={sliderFillStyle(
+                config.density,
+                PARTICLE_LIMITS.density.min,
+                PARTICLE_LIMITS.density.max
+              )}
               min={PARTICLE_LIMITS.density.min}
               max={PARTICLE_LIMITS.density.max}
               step={PARTICLE_LIMITS.density.step}
@@ -331,6 +340,11 @@ export function HeroEditorSlot({
               id="hero-particle-size"
               type="range"
               className={styles.slider}
+              style={sliderFillStyle(
+                config.size,
+                PARTICLE_LIMITS.size.min,
+                PARTICLE_LIMITS.size.max
+              )}
               min={PARTICLE_LIMITS.size.min}
               max={PARTICLE_LIMITS.size.max}
               step={PARTICLE_LIMITS.size.step}
@@ -358,6 +372,11 @@ export function HeroEditorSlot({
               id="hero-particle-repulsion"
               type="range"
               className={styles.slider}
+              style={sliderFillStyle(
+                config.repulsion,
+                PARTICLE_LIMITS.repulsion.min,
+                PARTICLE_LIMITS.repulsion.max
+              )}
               min={PARTICLE_LIMITS.repulsion.min}
               max={PARTICLE_LIMITS.repulsion.max}
               step={PARTICLE_LIMITS.repulsion.step}
@@ -379,6 +398,11 @@ export function HeroEditorSlot({
               id="hero-particle-glow"
               type="range"
               className={styles.slider}
+              style={sliderFillStyle(
+                config.glow,
+                PARTICLE_LIMITS.glow.min,
+                PARTICLE_LIMITS.glow.max
+              )}
               min={PARTICLE_LIMITS.glow.min}
               max={PARTICLE_LIMITS.glow.max}
               step={PARTICLE_LIMITS.glow.step}
@@ -390,22 +414,44 @@ export function HeroEditorSlot({
       </div>
 
       <div className={styles.exportRow}>
-        <button type="button" className={styles.exportButton} onClick={handleCopyCode}>
-          {copied ? (
-            <Check className={styles.resetIcon} aria-hidden="true" />
+        <button
+          type="button"
+          className={
+            copyState === 'failed'
+              ? `${styles.exportButton} ${styles.exportButtonError}`
+              : copyState === 'copied'
+                ? `${styles.exportButton} ${styles.exportButtonSuccess}`
+                : styles.exportButton
+          }
+          onClick={handleCopyCode}
+          aria-live="polite"
+        >
+          {copyState === 'copied' ? (
+            <Check className={styles.actionIcon} aria-hidden="true" />
+          ) : copyState === 'failed' ? (
+            <AlertCircle className={styles.actionIcon} aria-hidden="true" />
           ) : (
-            <Copy className={styles.resetIcon} aria-hidden="true" />
+            <Copy className={styles.actionIcon} aria-hidden="true" />
           )}
-          <span>{copied ? copy.copied : copy.copyCode}</span>
+          <span>{copyLabel}</span>
         </button>
 
         <button
           type="button"
-          className={styles.exportButton}
-          onClick={() => downloadParticleZip(config)}
+          className={
+            downloaded
+              ? `${styles.exportButton} ${styles.exportButtonSuccess}`
+              : styles.exportButton
+          }
+          onClick={handleDownloadZip}
+          aria-live="polite"
         >
-          <Download className={styles.resetIcon} aria-hidden="true" />
-          <span>{copy.downloadZip}</span>
+          {downloaded ? (
+            <Check className={styles.actionIcon} aria-hidden="true" />
+          ) : (
+            <Download className={styles.actionIcon} aria-hidden="true" />
+          )}
+          <span>{downloaded ? copy.downloaded : copy.downloadZip}</span>
         </button>
       </div>
     </aside>

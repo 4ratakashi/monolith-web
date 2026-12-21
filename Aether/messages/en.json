@@ -20,10 +20,6 @@
       "editor": {
         "panel_label": "Particle editor",
         "color_label": "Color",
-        "color_group_label": "Particle color presets",
-        "color_primary": "Ice",
-        "color_accent": "Electric Blue",
-        "color_atmosphere": "Cyan Mist",
         "reset": "Reset",
         "reset_aria": "Reset particle settings to defaults",
         "particles_heading": "Particles",
@@ -32,7 +28,6 @@
         "size": "Size",
         "repulsion": "Repulsion",
         "glow": "Glow",
-        "custom_color": "Custom",
         "mode_solid": "Solid",
         "mode_gradient": "Gradient",
         "color_hex": "Hex",
@@ -41,7 +36,9 @@
         "gradient_angle": "Angle",
         "copy_code": "Copy Code",
         "copied": "Copied",
-        "download_zip": "Download ZIP"
+        "copy_failed": "Copy failed",
+        "download_zip": "Download ZIP",
+        "downloaded": "Downloaded"
       }
     },
     "intro": {

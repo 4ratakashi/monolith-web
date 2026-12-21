@@ -1,16 +1,23 @@
 .icon {
   position: relative;
   flex: none;
-  height: clamp(280px, 36vh, 440px);
-  margin: 0 clamp(0.75rem, 2vw, 1.5rem) 0.75rem;
-  overflow: hidden;
+  height: clamp(320px, 42vh, 480px);
+  margin: 0 clamp(0.75rem, 2vw, 1.5rem) 0.25rem;
+  overflow: visible;
   pointer-events: auto;
   touch-action: pan-y;
+}
+
+.interactive {
   cursor: pointer;
 }
 
 .canvas {
+  position: absolute;
+  top: -28%;
+  left: -16%;
   display: block;
-  width: 100%;
-  height: 100%;
+  width: 132%;
+  height: 156%;
+  pointer-events: none;
 }

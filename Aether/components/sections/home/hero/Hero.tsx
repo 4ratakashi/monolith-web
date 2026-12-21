@@ -17,10 +17,6 @@ export async function Hero() {
         editor: {
           panelLabel: t('editor.panel_label'),
           colorLabel: t('editor.color_label'),
-          colorGroupLabel: t('editor.color_group_label'),
-          colorPrimary: t('editor.color_primary'),
-          colorAccent: t('editor.color_accent'),
-          colorAtmosphere: t('editor.color_atmosphere'),
           reset: t('editor.reset'),
           resetAria: t('editor.reset_aria'),
           particlesHeading: t('editor.particles_heading'),
@@ -29,7 +25,6 @@ export async function Hero() {
           size: t('editor.size'),
           repulsion: t('editor.repulsion'),
           glow: t('editor.glow'),
-          customColor: t('editor.custom_color'),
           modeSolid: t('editor.mode_solid'),
           modeGradient: t('editor.mode_gradient'),
           colorHex: t('editor.color_hex'),
@@ -38,7 +33,9 @@ export async function Hero() {
           gradientAngle: t('editor.gradient_angle'),
           copyCode: t('editor.copy_code'),
           copied: t('editor.copied'),
+          copyFailed: t('editor.copy_failed'),
           downloadZip: t('editor.download_zip'),
+          downloaded: t('editor.downloaded'),
         },
       }}
     />

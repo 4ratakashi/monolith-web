@@ -10,11 +10,11 @@ const SAMPLE_PADDING = 12;
 const LATTICE_STEP = 4;
 const ALPHA_THRESHOLD = 90;
 const WORLD_WIDTH = 9;
-const WORLD_OFFSET_Y = 0.9;
+const WORLD_OFFSET_Y = 0.2;
 const FRAME_HEADROOM = 0.55;
 const WORLD_DEPTH = 0.85;
 const CAMERA_FOV = 48;
-const CAMERA_MARGIN = 0.9;
+const CAMERA_MARGIN = 1.04;
 
 const INTRO_DURATION = 2.8;
 const INTRO_SCATTER_MIN = 2.4;
@@ -23,8 +23,9 @@ const INTRO_SCATTER_RADIUS = 6.8;
 const BURST_OUT_DURATION = 0.48;
 const BURST_RETURN_DURATION = 2.6;
 const BURST_TOTAL_DURATION = BURST_OUT_DURATION + BURST_RETURN_DURATION;
-const BURST_DISTANCE_MIN = 2.2;
-const BURST_DISTANCE_RANGE = 4.6;
+const BURST_DISTANCE_MIN = 0.8;
+const BURST_DISTANCE_RANGE = 1.5;
+const CLICK_HIT_RADIUS = 0.85;
 
 const SPRING = 0.14;
 const DAMPING = 0.55;
@@ -41,11 +42,6 @@ const CONFIG_LERP = 0.14;
 const COLOR_LERP = 0.12;
 const FADE_LERP = 0.14;
 
-export type ParticleColorToken =
-  | '--color-text-primary'
-  | '--color-accent-text'
-  | '--color-atmosphere';
-
 export type ParticleColorMode = 'solid' | 'gradient';
 
 export interface ParticleConfig {
@@ -53,7 +49,6 @@ export interface ParticleConfig {
   size: number;
   repulsion: number;
   glow: number;
-  color: ParticleColorToken | 'custom';
   colorMode: ParticleColorMode;
   customColor: string;
   gradientEnd: string;
@@ -73,7 +68,6 @@ export const DEFAULT_PARTICLE_CONFIG: ParticleConfig = {
   size: 1,
   repulsion: 1,
   glow: 0.45,
-  color: '--color-text-primary',
   colorMode: 'solid',
   customColor: '',
   gradientEnd: '',
@@ -164,7 +158,9 @@ function hexToSrgbVec3(hex: string, target: THREE.Vector3): THREE.Vector3 {
   return target.set(r, g, b);
 }
 
-export function resolveTokenHex(token: ParticleColorToken): string {
+export function resolveTokenHex(
+  token: '--color-text-primary' | '--color-accent-text' | '--color-atmosphere'
+): string {
   if (typeof window === 'undefined') return '';
   const value = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
   const normalized = normalizeHex(value);
@@ -293,35 +289,33 @@ export function HeroParticleIcon({
 
     const syncTargetColor = () => {
       const cfg = configRef.current;
+      const startHex =
+        normalizeHex(cfg.customColor) ?? resolveTokenHex('--color-text-primary');
       if (cfg.colorMode === 'gradient') {
-        const startHex =
-          normalizeHex(cfg.customColor) ?? resolveTokenHex('--color-text-primary');
         const endHex =
           normalizeHex(cfg.gradientEnd) ?? resolveTokenHex('--color-accent-text');
         hexToSrgbVec3(startHex, targetColorA);
         hexToSrgbVec3(endHex, targetColorB);
-      } else if (cfg.color === 'custom') {
-        const hex =
-          normalizeHex(cfg.customColor) ?? resolveTokenHex('--color-text-primary');
-        hexToSrgbVec3(hex, targetColorA);
-        targetColorB.copy(targetColorA);
       } else {
-        const hex = resolveTokenHex(cfg.color);
-        hexToSrgbVec3(hex, targetColorA);
+        hexToSrgbVec3(startHex, targetColorA);
         targetColorB.copy(targetColorA);
       }
     };
 
     const fitCamera = () => {
       if (!camera) return;
-      const width = Math.max(1, container.clientWidth);
-      const height = Math.max(1, container.clientHeight);
-      camera.aspect = width / height;
+      const containerWidth = Math.max(1, container.clientWidth);
+      const containerHeight = Math.max(1, container.clientHeight);
+      const canvasWidth = Math.max(1, canvas.clientWidth);
+      const canvasHeight = Math.max(1, canvas.clientHeight);
+      camera.aspect = canvasWidth / canvasHeight;
       const half = Math.tan((CAMERA_FOV * Math.PI) / 360);
-      const verticalExtent = planeHeight / 2 + WORLD_OFFSET_Y + FRAME_HEADROOM;
-      const distanceForHeight = (verticalExtent / half) * CAMERA_MARGIN;
+      const verticalExtent = planeHeight / 2 + Math.abs(WORLD_OFFSET_Y) + FRAME_HEADROOM;
+      const horizontalExtent = WORLD_WIDTH / 2 + FRAME_HEADROOM;
+      const distanceForHeight =
+        (verticalExtent / half) * CAMERA_MARGIN * (canvasHeight / containerHeight);
       const distanceForWidth =
-        ((WORLD_WIDTH / 2 + FRAME_HEADROOM) / (half * camera.aspect)) * CAMERA_MARGIN;
+        ((horizontalExtent * canvasHeight) / (half * containerWidth)) * CAMERA_MARGIN;
       cameraDistance = Math.max(distanceForHeight, distanceForWidth);
       camera.updateProjectionMatrix();
     };
@@ -334,7 +328,7 @@ export function HeroParticleIcon({
 
     const unprojectPointer = (clientX: number, clientY: number): THREE.Vector3 | null => {
       if (!camera) return null;
-      const rect = container.getBoundingClientRect();
+      const rect = canvas.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return null;
       const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
       const ndcY = -(((clientY - rect.top) / rect.height) * 2 - 1);
@@ -343,6 +337,19 @@ export function HeroParticleIcon({
       if (Math.abs(dir.z) < 0.0001) return null;
       const distance = -camera.position.z / dir.z;
       return camera.position.clone().add(dir.multiplyScalar(distance));
+    };
+
+    const isPointNearActiveParticle = (worldX: number, worldY: number): boolean => {
+      if (!targets || !fades) return false;
+      const hitRadiusSq = CLICK_HIT_RADIUS * CLICK_HIT_RADIUS;
+      for (let i = 0; i < pointCount; i++) {
+        if (fades[i] < 0.25) continue;
+        const ix = i * 3;
+        const dx = targets[ix] - worldX;
+        const dy = targets[ix + 1] - worldY;
+        if (dx * dx + dy * dy <= hitRadiusSq) return true;
+      }
+      return false;
     };
 
     const renderStaticSnapshot = () => {
@@ -381,8 +388,8 @@ export function HeroParticleIcon({
 
     const resize = () => {
       if (!renderer || !camera || !scene) return;
-      const width = Math.max(1, container.clientWidth);
-      const height = Math.max(1, container.clientHeight);
+      const width = Math.max(1, canvas.clientWidth);
+      const height = Math.max(1, canvas.clientHeight);
       currentDpr = Math.min(window.devicePixelRatio || 1, DPR_CAP);
       renderer.setPixelRatio(currentDpr);
       renderer.setSize(width, height, false);
@@ -755,8 +762,9 @@ export function HeroParticleIcon({
         return;
       }
       const hit = unprojectPointer(event.clientX, event.clientY);
-      const originX = hit ? hit.x : 0;
-      const originY = hit ? hit.y : WORLD_OFFSET_Y;
+      if (!hit || !isPointNearActiveParticle(hit.x, hit.y)) return;
+      const originX = hit.x;
+      const originY = hit.y;
 
       for (let i = 0; i < pointCount; i++) {
         const ix = i * 3;
@@ -793,6 +801,12 @@ export function HeroParticleIcon({
       if (point) {
         pointerWorld.x = point.x;
         pointerWorld.y = point.y;
+        container.classList.toggle(
+          styles.interactive,
+          isPointNearActiveParticle(point.x, point.y)
+        );
+      } else {
+        container.classList.remove(styles.interactive);
       }
       wake();
     };
@@ -802,6 +816,7 @@ export function HeroParticleIcon({
       pointerWorld.y = 9999;
       pointerNdc.x = 0;
       pointerNdc.y = 0;
+      container.classList.remove(styles.interactive);
       wake();
     };
 
