@@ -163,17 +163,14 @@
   z-index: 3;
   grid-column: 6 / span 7;
   grid-row: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  display: grid;
+  grid-template-rows: 1fr auto auto;
   padding-left: clamp(1rem, 2vw, 2rem);
-  padding-top: clamp(2rem, 6vh, 5rem);
   pointer-events: auto;
 }
 
 .sceneArea {
-  flex: 1;
-  min-height: clamp(40px, 6vh, 80px);
+  grid-row: 1;
 }
 
 /* ── Mobile / Tablet Stack: text panel, scene panel, editor slot ────────────── */
@@ -199,12 +196,13 @@
   }
 
   .panelRight {
+    display: flex;
+    flex-direction: column;
     padding-left: 0;
-    padding-top: clamp(1rem, 3vh, 2.5rem);
   }
 
   .sceneArea {
-    min-height: 0;
+    display: none;
   }
 }
 

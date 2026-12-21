@@ -208,8 +208,8 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
         </div>
 
         <div className={styles.panelRight}>
-          <HeroParticleIcon />
           <div ref={sceneRef} className={styles.sceneArea} aria-hidden="true" />
+          <HeroParticleIcon />
           <HeroEditorSlot />
         </div>
       </div>
