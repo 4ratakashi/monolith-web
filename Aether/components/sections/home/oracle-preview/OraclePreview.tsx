@@ -24,9 +24,17 @@ function resolveCategoryLabel(
   return t('category_default');
 }
 
-export async function OraclePreviewSkeleton() {
-  const t = await getTranslations('home.oracle_preview');
+export interface OraclePreviewSkeletonProps {
+  index: string;
+  label: string;
+  title: string;
+}
 
+export function OraclePreviewSkeleton({
+  index,
+  label,
+  title,
+}: OraclePreviewSkeletonProps) {
   return (
     <section
       id="oracle-preview"
@@ -38,12 +46,12 @@ export async function OraclePreviewSkeleton() {
         <div className={shared.header}>
           <div className={styles.titleBlock}>
             <div className={shared.eyebrow}>
-              <span className={shared.eyebrowIndex}>{t('index')}</span>
+              <span className={shared.eyebrowIndex}>{index}</span>
               <span className={shared.eyebrowLine} aria-hidden="true" />
-              <span>{t('label')}</span>
+              <span>{label}</span>
             </div>
             <h2 id="oracle-preview-heading" className={shared.sectionTitle}>
-              {t('title')}
+              {title}
             </h2>
           </div>
         </div>

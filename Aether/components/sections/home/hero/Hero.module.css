@@ -109,7 +109,7 @@
 
 .techTitleWrap {
   width: 100%;
-  height: clamp(96px, 12vw, 132px);
+  height: clamp(92px, 8.5vw, 112px);
   color: var(--color-text-primary);
   position: relative;
   margin-left: -1.3em;
@@ -126,7 +126,7 @@
 
 .secondaryTitle {
   position: relative;
-  margin-top: -1.25rem;
+  margin-top: -2rem;
   color: var(--color-text-primary);
   font-family: var(--font-instrument);
   font-size: clamp(1.9rem, 3.2vw, 2.9rem);
@@ -187,7 +187,7 @@
   }
 
   .techTitleWrap {
-    height: 112px;
+    height: 104px;
     margin-left: 0;
   }
 

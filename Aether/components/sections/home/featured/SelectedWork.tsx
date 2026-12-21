@@ -7,9 +7,19 @@ import { RetryButton } from '../shared/RetryButton';
 import shared from '../shared/HomeSection.module.css';
 import styles from './SelectedWork.module.css';
 
-export async function SelectedWorkSkeleton() {
-  const t = await getTranslations('home.selected_work');
+export interface SelectedWorkSkeletonProps {
+  index: string;
+  label: string;
+  title: string;
+  loadingLabel: string;
+}
 
+export function SelectedWorkSkeleton({
+  index,
+  label,
+  title,
+  loadingLabel,
+}: SelectedWorkSkeletonProps) {
   return (
     <section
       id="selected-work"
@@ -21,17 +31,17 @@ export async function SelectedWorkSkeleton() {
         <div className={shared.header}>
           <div className={styles.titleBlock}>
             <div className={shared.eyebrow}>
-              <span className={shared.eyebrowIndex}>{t('index')}</span>
+              <span className={shared.eyebrowIndex}>{index}</span>
               <span className={shared.eyebrowLine} aria-hidden="true" />
-              <span>{t('label')}</span>
+              <span>{label}</span>
             </div>
             <h2 id="selected-work-heading" className={shared.sectionTitle}>
-              {t('title')}
+              {title}
             </h2>
           </div>
         </div>
 
-        <div className={styles.bento} role="status" aria-label={t('loading_label')}>
+        <div className={styles.bento} role="status" aria-label={loadingLabel}>
           {[0, 1, 2, 3].map((slot) => (
             <div
               key={slot}

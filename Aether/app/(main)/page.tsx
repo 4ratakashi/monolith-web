@@ -45,17 +45,39 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [tSelectedWork, tOraclePreview] = await Promise.all([
+    getTranslations('home.selected_work'),
+    getTranslations('home.oracle_preview'),
+  ]);
+
   return (
     <>
       <main className="w-full bg-[var(--color-bg-deep)]">
         <Hero />
         <Introduction />
-        <Suspense fallback={<SelectedWorkSkeleton />}>
+        <Suspense
+          fallback={
+            <SelectedWorkSkeleton
+              index={tSelectedWork('index')}
+              label={tSelectedWork('label')}
+              title={tSelectedWork('title')}
+              loadingLabel={tSelectedWork('loading_label')}
+            />
+          }
+        >
           <SelectedWork />
         </Suspense>
         <Disciplines />
-        <Suspense fallback={<OraclePreviewSkeleton />}>
+        <Suspense
+          fallback={
+            <OraclePreviewSkeleton
+              index={tOraclePreview('index')}
+              label={tOraclePreview('label')}
+              title={tOraclePreview('title')}
+            />
+          }
+        >
           <OraclePreview />
         </Suspense>
         <ContactCta />

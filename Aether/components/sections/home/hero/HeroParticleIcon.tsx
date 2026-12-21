@@ -15,14 +15,15 @@ const FRAME_HEADROOM = 0.55;
 const WORLD_DEPTH = 0.85;
 const CAMERA_FOV = 48;
 const CAMERA_MARGIN = 0.9;
-const PARTICLE_SIZE = 0.075;
-const SPRING = 0.065;
-const DAMPING = 0.84;
+const PARTICLE_SIZE = 0.1;
+const INTRO_DURATION = 0.85;
+const INTRO_SCATTER_RADIUS = 1.6;
+const SPRING = 0.14;
+const DAMPING = 0.55;
 const REPULSION_RADIUS = 1.6;
 const REPULSION_IMPULSE = 0.054;
-const IDLE_AMPLITUDE = 0.12;
-const IDLE_SPEED = 1.8;
-const INTRO_SCATTER_RADIUS = 5.5;
+const IDLE_AMPLITUDE = 0.1;
+const IDLE_SPEED = 1.6;
 const PARALLAX_RANGE = 0.3;
 const PARALLAX_LERP = 0.06;
 const DPR_CAP = 2;
@@ -56,6 +57,7 @@ export function HeroParticleIcon({ active = true }: { active?: boolean }) {
     let scene: THREE.Scene | null = null;
     let camera: THREE.PerspectiveCamera | null = null;
     let positions: Float32Array | null = null;
+    let origins: Float32Array | null = null;
     let targets: Float32Array | null = null;
     let velocities: Float32Array | null = null;
     let geoAttr: THREE.BufferAttribute | null = null;
@@ -140,18 +142,23 @@ export function HeroParticleIcon({ active = true }: { active?: boolean }) {
       planeHeight = WORLD_WIDTH * (offH / offW);
       pointCount = xs.length;
       positions = new Float32Array(pointCount * 3);
+      origins = new Float32Array(pointCount * 3);
       targets = new Float32Array(pointCount * 3);
       velocities = new Float32Array(pointCount * 3);
       for (let i = 0; i < pointCount; i++) {
         const base = i * 3;
         const angle = Math.random() * Math.PI * 2;
-        const radius = INTRO_SCATTER_RADIUS + Math.random() * INTRO_SCATTER_RADIUS;
-        positions[base] = Math.cos(angle) * radius;
-        positions[base + 1] = Math.sin(angle) * radius * 0.7;
-        positions[base + 2] = (Math.random() - 0.5) * WORLD_DEPTH * 4;
+        const radius = Math.random() * INTRO_SCATTER_RADIUS;
+        const tz = (Math.random() - 0.5) * WORLD_DEPTH;
         targets[base] = xs[i];
         targets[base + 1] = ys[i];
-        targets[base + 2] = (Math.random() - 0.5) * WORLD_DEPTH;
+        targets[base + 2] = tz;
+        origins[base] = xs[i] + Math.cos(angle) * radius;
+        origins[base + 1] = ys[i] + Math.sin(angle) * radius * 0.65;
+        origins[base + 2] = tz + (Math.random() - 0.5) * WORLD_DEPTH * 2;
+        positions[base] = origins[base];
+        positions[base + 1] = origins[base + 1];
+        positions[base + 2] = origins[base + 2];
       }
       geometry = new THREE.BufferGeometry();
       geoAttr = new THREE.BufferAttribute(positions, 3);
@@ -177,32 +184,43 @@ export function HeroParticleIcon({ active = true }: { active?: boolean }) {
     const tick = (now: number) => {
       frame = 0;
       if (!renderer || !scene || !camera) return;
-      if (!positions || !targets || !velocities || !geoAttr) return;
+      if (!positions || !origins || !targets || !velocities || !geoAttr) return;
       const t = (now - introStartedAt) / 1000;
-      for (let i = 0; i < pointCount; i++) {
-        const ix = i * 3;
-        const x = positions[ix];
-        const y = positions[ix + 1];
-        const z = positions[ix + 2];
-        const tx = targets[ix];
-        const ty = targets[ix + 1];
-        const tz = targets[ix + 2] + Math.sin(t * IDLE_SPEED + tx) * IDLE_AMPLITUDE;
-        const dx = x - pointerWorld.x;
-        const dy = y - pointerWorld.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < REPULSION_RADIUS && dist > 0.001) {
-          const force =
-            (1 - dist / REPULSION_RADIUS) * REPULSION_IMPULSE;
-          velocities[ix] += (dx / dist) * force;
-          velocities[ix + 1] += (dy / dist) * force;
-          velocities[ix + 2] += (Math.random() - 0.5) * force;
+      if (t < INTRO_DURATION) {
+        const p = Math.max(0, Math.min(1, t / INTRO_DURATION));
+        const eased = 1 - Math.pow(1 - p, 4);
+        for (let i = 0; i < pointCount; i++) {
+          const ix = i * 3;
+          positions[ix] = origins[ix] + (targets[ix] - origins[ix]) * eased;
+          positions[ix + 1] = origins[ix + 1] + (targets[ix + 1] - origins[ix + 1]) * eased;
+          positions[ix + 2] = origins[ix + 2] + (targets[ix + 2] - origins[ix + 2]) * eased;
         }
-        velocities[ix] = (velocities[ix] + (tx - x) * SPRING) * DAMPING;
-        velocities[ix + 1] = (velocities[ix + 1] + (ty - y) * SPRING) * DAMPING;
-        velocities[ix + 2] = (velocities[ix + 2] + (tz - z) * SPRING) * DAMPING;
-        positions[ix] += velocities[ix];
-        positions[ix + 1] += velocities[ix + 1];
-        positions[ix + 2] += velocities[ix + 2];
+      } else {
+        for (let i = 0; i < pointCount; i++) {
+          const ix = i * 3;
+          const x = positions[ix];
+          const y = positions[ix + 1];
+          const z = positions[ix + 2];
+          const tx = targets[ix];
+          const ty = targets[ix + 1];
+          const tz = targets[ix + 2] + Math.sin(t * IDLE_SPEED + tx) * IDLE_AMPLITUDE;
+          const dx = x - pointerWorld.x;
+          const dy = y - pointerWorld.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < REPULSION_RADIUS && dist > 0.001) {
+            const force =
+              (1 - dist / REPULSION_RADIUS) * REPULSION_IMPULSE;
+            velocities[ix] += (dx / dist) * force;
+            velocities[ix + 1] += (dy / dist) * force;
+            velocities[ix + 2] += (Math.random() - 0.5) * force;
+          }
+          velocities[ix] = (velocities[ix] + (tx - x) * SPRING) * DAMPING;
+          velocities[ix + 1] = (velocities[ix + 1] + (ty - y) * SPRING) * DAMPING;
+          velocities[ix + 2] = (velocities[ix + 2] + (tz - z) * SPRING) * DAMPING;
+          positions[ix] += velocities[ix];
+          positions[ix + 1] += velocities[ix + 1];
+          positions[ix + 2] += velocities[ix + 2];
+        }
       }
       geoAttr.needsUpdate = true;
       parallax.x += (pointerNdc.x * PARALLAX_RANGE - parallax.x) * PARALLAX_LERP;
