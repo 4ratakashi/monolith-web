@@ -43,8 +43,12 @@
   gap: 0.5rem;
 }
 
-.swatch {
+.swatch,
+.customToggle {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 16px;
   height: 16px;
   border: 1px solid var(--color-border-strong);
@@ -55,18 +59,35 @@
     border-color var(--motion-fast, 120ms) ease-out;
 }
 
-.swatch:hover {
+.customToggle {
+  background-color: var(--color-bg-surface);
+  color: var(--color-text-primary);
+}
+
+.plusIcon {
+  width: 10px;
+  height: 10px;
+}
+
+.swatch:hover,
+.customToggle:hover {
   border-color: var(--color-text-primary);
 }
 
-.swatchActive {
+.swatchActive,
+.customToggleActive {
   border-color: var(--color-text-primary);
   outline: 1px solid var(--color-text-primary);
   outline-offset: 2px;
 }
 
 .swatch:focus-visible,
+.customToggle:focus-visible,
+.modeButton:focus-visible,
+.hexInput:focus-visible,
+.colorNative:focus-visible,
 .resetButton:focus-visible,
+.exportButton:focus-visible,
 .slider:focus-visible {
   outline: 1px solid var(--color-focus-ring);
   outline-offset: 2px;
@@ -105,6 +126,104 @@
 .resetIcon {
   width: 12px;
   height: 12px;
+}
+
+.colorDrawer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  background-color: color-mix(in srgb, var(--color-bg-deep) 82%, transparent);
+}
+
+.modeToggle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-border-subtle);
+}
+
+.modeButton {
+  padding: 0.35rem 0.5rem;
+  border: none;
+  border-radius: 0;
+  background-color: var(--color-bg-deep);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color var(--motion-fast, 120ms) ease-out,
+    background-color var(--motion-fast, 120ms) ease-out;
+}
+
+.modeButton:hover {
+  color: var(--color-text-primary);
+}
+
+.modeButtonActive {
+  background-color: var(--color-bg-surface);
+  color: var(--color-text-primary);
+}
+
+.hexGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.625rem;
+}
+
+.hexField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.hexInputRow {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.2rem 0.35rem;
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-bg-deep);
+}
+
+.colorNative {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.colorNative::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.colorNative::-webkit-color-swatch {
+  border: 1px solid var(--color-border-control);
+  border-radius: 0;
+}
+
+.hexInput {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+}
+
+.gradientPreview {
+  width: 100%;
+  height: 6px;
+  border: 1px solid var(--color-border-strong);
 }
 
 .columns {
@@ -203,20 +322,55 @@
   background-color: var(--color-text-primary);
 }
 
+.exportRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background-color: var(--color-border-subtle);
+}
+
+.exportButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  padding: 0.4rem 0.75rem;
+  border: none;
+  border-radius: 0;
+  background-color: color-mix(in srgb, var(--color-bg-deep) 78%, transparent);
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color var(--motion-fast, 120ms) ease-out,
+    background-color var(--motion-fast, 120ms) ease-out;
+}
+
+.exportButton:hover {
+  color: var(--color-text-primary);
+  background-color: color-mix(in srgb, var(--color-bg-surface) 82%, transparent);
+}
+
 @media (max-width: 1023px) {
   .headerRow {
     min-height: 44px;
     padding: 0.5rem 0.75rem;
   }
 
-  .swatch {
+  .swatch,
+  .customToggle {
     width: 22px;
     height: 22px;
   }
 
-  .resetButton {
-    min-height: 36px;
-    padding: 0.375rem 0.625rem;
+  .resetButton,
+  .modeButton,
+  .exportButton {
+    min-height: 40px;
   }
 
   .columns {
@@ -235,7 +389,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .swatch,
+  .customToggle,
+  .modeButton,
   .resetButton,
+  .exportButton,
   .slider::-webkit-slider-thumb,
   .slider::-moz-range-thumb {
     transition: none;

@@ -29,6 +29,16 @@ export async function Hero() {
           size: t('editor.size'),
           repulsion: t('editor.repulsion'),
           glow: t('editor.glow'),
+          customColor: t('editor.custom_color'),
+          modeSolid: t('editor.mode_solid'),
+          modeGradient: t('editor.mode_gradient'),
+          colorHex: t('editor.color_hex'),
+          colorStart: t('editor.color_start'),
+          colorEnd: t('editor.color_end'),
+          gradientAngle: t('editor.gradient_angle'),
+          copyCode: t('editor.copy_code'),
+          copied: t('editor.copied'),
+          downloadZip: t('editor.download_zip'),
         },
       }}
     />

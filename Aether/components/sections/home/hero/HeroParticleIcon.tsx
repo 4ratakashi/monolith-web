@@ -15,8 +15,17 @@ const FRAME_HEADROOM = 0.55;
 const WORLD_DEPTH = 0.85;
 const CAMERA_FOV = 48;
 const CAMERA_MARGIN = 0.9;
-const INTRO_DURATION = 0.85;
-const INTRO_SCATTER_RADIUS = 1.6;
+
+const INTRO_DURATION = 2.8;
+const INTRO_SCATTER_MIN = 2.4;
+const INTRO_SCATTER_RADIUS = 6.8;
+
+const BURST_OUT_DURATION = 0.48;
+const BURST_RETURN_DURATION = 2.6;
+const BURST_TOTAL_DURATION = BURST_OUT_DURATION + BURST_RETURN_DURATION;
+const BURST_DISTANCE_MIN = 2.2;
+const BURST_DISTANCE_RANGE = 4.6;
+
 const SPRING = 0.14;
 const DAMPING = 0.55;
 const REPULSION_RADIUS = 1.6;
@@ -27,7 +36,7 @@ const PARALLAX_RANGE = 0.3;
 const PARALLAX_LERP = 0.06;
 const DPR_CAP = 2;
 const GLOW_SPRITE_SIZE = 64;
-const BASE_POINT_SCALE = 25;
+const BASE_POINT_SCALE = 18;
 const CONFIG_LERP = 0.14;
 const COLOR_LERP = 0.12;
 const FADE_LERP = 0.14;
@@ -37,12 +46,18 @@ export type ParticleColorToken =
   | '--color-accent-text'
   | '--color-atmosphere';
 
+export type ParticleColorMode = 'solid' | 'gradient';
+
 export interface ParticleConfig {
   density: number;
   size: number;
   repulsion: number;
   glow: number;
-  color: ParticleColorToken;
+  color: ParticleColorToken | 'custom';
+  colorMode: ParticleColorMode;
+  customColor: string;
+  gradientEnd: string;
+  gradientAngle: number;
 }
 
 export const PARTICLE_LIMITS = {
@@ -50,6 +65,7 @@ export const PARTICLE_LIMITS = {
   size: { min: 0.5, max: 2, step: 0.05 },
   repulsion: { min: 0, max: 2.5, step: 0.1 },
   glow: { min: 0, max: 1, step: 0.05 },
+  gradientAngle: { min: 0, max: 360, step: 1 },
 } as const;
 
 export const DEFAULT_PARTICLE_CONFIG: ParticleConfig = {
@@ -58,12 +74,17 @@ export const DEFAULT_PARTICLE_CONFIG: ParticleConfig = {
   repulsion: 1,
   glow: 0.45,
   color: '--color-text-primary',
+  colorMode: 'solid',
+  customColor: '',
+  gradientEnd: '',
+  gradientAngle: 135,
 };
 
 const VERTEX_SHADER = `
   attribute float aSize;
   attribute float aAlpha;
   attribute float aBright;
+  attribute vec2 aNormPos;
 
   uniform float uSizeScale;
   uniform float uGlow;
@@ -72,6 +93,7 @@ const VERTEX_SHADER = `
   varying float vAlpha;
   varying float vBright;
   varying float vCoreRadius;
+  varying vec2 vNormPos;
 
   void main() {
     vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
@@ -85,17 +107,22 @@ const VERTEX_SHADER = `
     vAlpha = aAlpha;
     vBright = aBright;
     vCoreRadius = clamp(0.5 * (corePx / finalPx), 0.04, 0.5);
+    vNormPos = aNormPos;
   }
 `;
 
 const FRAGMENT_SHADER = `
-  uniform vec3 uColor;
+  uniform vec3 uColorA;
+  uniform vec3 uColorB;
+  uniform float uUseGradient;
+  uniform float uGradientAngle;
   uniform float uGlow;
   uniform sampler2D uGlowTexture;
 
   varying float vAlpha;
   varying float vBright;
   varying float vCoreRadius;
+  varying vec2 vNormPos;
 
   void main() {
     if (vAlpha <= 0.004) discard;
@@ -103,15 +130,50 @@ const FRAGMENT_SHADER = `
     float dist = length(centered);
     if (dist > 0.5) discard;
 
+    vec2 dir = vec2(cos(uGradientAngle), sin(uGradientAngle));
+    float proj = clamp(dot(vNormPos - vec2(0.5), dir) + 0.5, 0.0, 1.0);
+    vec3 color = mix(uColorA, uColorB, proj * uUseGradient);
+
     float coreEdge = max(0.03, vCoreRadius * 0.45);
     float core = 1.0 - smoothstep(max(0.0, vCoreRadius - coreEdge), vCoreRadius + coreEdge, dist);
     float sprite = texture2D(uGlowTexture, gl_PointCoord).a;
     float haloWeight = uGlow * mix(0.28, 0.92, vBright);
     float intensity = clamp(core * mix(0.85, 1.0, vBright) + sprite * haloWeight, 0.0, 1.0);
 
-    gl_FragColor = vec4(uColor, intensity * vAlpha);
+    gl_FragColor = vec4(color, intensity * vAlpha);
   }
 `;
+
+export function normalizeHex(input: string): string | null {
+  const trimmed = input.trim();
+  const match = /^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.exec(trimmed);
+  if (!match) return null;
+  const raw = match[1].toUpperCase();
+  if (raw.length === 3) {
+    return `#${raw[0]}${raw[0]}${raw[1]}${raw[1]}${raw[2]}${raw[2]}`;
+  }
+  return `#${raw}`;
+}
+
+function hexToSrgbVec3(hex: string, target: THREE.Vector3): THREE.Vector3 {
+  const normalized = normalizeHex(hex);
+  if (!normalized) return target;
+  const r = parseInt(normalized.slice(1, 3), 16) / 255;
+  const g = parseInt(normalized.slice(3, 5), 16) / 255;
+  const b = parseInt(normalized.slice(5, 7), 16) / 255;
+  return target.set(r, g, b);
+}
+
+export function resolveTokenHex(token: ParticleColorToken): string {
+  if (typeof window === 'undefined') return '';
+  const value = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+  const normalized = normalizeHex(value);
+  if (normalized) return normalized;
+  const fallback = getComputedStyle(document.documentElement)
+    .getPropertyValue('--color-text-primary')
+    .trim();
+  return normalizeHex(fallback) ?? '';
+}
 
 function createGlowSpriteTexture(): THREE.CanvasTexture {
   const sprite = document.createElement('canvas');
@@ -133,19 +195,11 @@ function createGlowSpriteTexture(): THREE.CanvasTexture {
   return texture;
 }
 
-function resolveTokenColor(token: ParticleColorToken): string {
-  const value = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
-  if (value) return value;
-  const fallback = getComputedStyle(document.documentElement)
-    .getPropertyValue('--color-text-primary')
-    .trim();
-  return fallback || getComputedStyle(document.body).color;
-}
-
 interface SamplePoint {
   x: number;
   y: number;
-  priority: number;
+  u: number;
+  v: number;
 }
 
 function shuffleInPlace<T>(items: T[]): void {
@@ -204,6 +258,7 @@ export function HeroParticleIcon({
     let origins: Float32Array | null = null;
     let targets: Float32Array | null = null;
     let velocities: Float32Array | null = null;
+    let burstOffsets: Float32Array | null = null;
     let alphas: Float32Array | null = null;
     let fades: Float32Array | null = null;
     let phases: Float32Array | null = null;
@@ -218,11 +273,15 @@ export function HeroParticleIcon({
     let planeHeight = 2;
     let cameraDistance = 7.2;
     let introStartedAt = 0;
+    let burstStartedAt = -1;
     let ready = false;
-    let lastColorToken: ParticleColorToken | null = null;
 
-    const currentColor = new THREE.Color();
-    const targetColor = new THREE.Color();
+    const currentColorA = new THREE.Vector3(1, 1, 1);
+    const currentColorB = new THREE.Vector3(1, 1, 1);
+    const targetColorA = new THREE.Vector3(1, 1, 1);
+    const targetColorB = new THREE.Vector3(1, 1, 1);
+    let currentUseGradient = 0;
+    let currentAngleRad = (configRef.current.gradientAngle * Math.PI) / 180;
     let currentSizeScale = configRef.current.size;
     let currentGlow = configRef.current.glow;
     let currentDpr = Math.min(window.devicePixelRatio || 1, DPR_CAP);
@@ -233,10 +292,24 @@ export function HeroParticleIcon({
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const syncTargetColor = () => {
-      const token = configRef.current.color;
-      if (lastColorToken === token) return;
-      lastColorToken = token;
-      targetColor.set(resolveTokenColor(token));
+      const cfg = configRef.current;
+      if (cfg.colorMode === 'gradient') {
+        const startHex =
+          normalizeHex(cfg.customColor) ?? resolveTokenHex('--color-text-primary');
+        const endHex =
+          normalizeHex(cfg.gradientEnd) ?? resolveTokenHex('--color-accent-text');
+        hexToSrgbVec3(startHex, targetColorA);
+        hexToSrgbVec3(endHex, targetColorB);
+      } else if (cfg.color === 'custom') {
+        const hex =
+          normalizeHex(cfg.customColor) ?? resolveTokenHex('--color-text-primary');
+        hexToSrgbVec3(hex, targetColorA);
+        targetColorB.copy(targetColorA);
+      } else {
+        const hex = resolveTokenHex(cfg.color);
+        hexToSrgbVec3(hex, targetColorA);
+        targetColorB.copy(targetColorA);
+      }
     };
 
     const fitCamera = () => {
@@ -259,14 +332,34 @@ export function HeroParticleIcon({
       camera.lookAt(0, 0, 0);
     };
 
+    const unprojectPointer = (clientX: number, clientY: number): THREE.Vector3 | null => {
+      if (!camera) return null;
+      const rect = container.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return null;
+      const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
+      const ndcY = -(((clientY - rect.top) / rect.height) * 2 - 1);
+      const vector = new THREE.Vector3(ndcX, ndcY, 0.5).unproject(camera);
+      const dir = vector.sub(camera.position).normalize();
+      if (Math.abs(dir.z) < 0.0001) return null;
+      const distance = -camera.position.z / dir.z;
+      return camera.position.clone().add(dir.multiplyScalar(distance));
+    };
+
     const renderStaticSnapshot = () => {
       if (!renderer || !scene || !camera || !material) return;
       if (!positions || !targets || !alphas || !fades || !posAttr || !alphaAttr) return;
       syncTargetColor();
-      currentColor.copy(targetColor);
+      currentColorA.copy(targetColorA);
+      currentColorB.copy(targetColorB);
+      currentUseGradient = configRef.current.colorMode === 'gradient' ? 1 : 0;
+      currentAngleRad = (configRef.current.gradientAngle * Math.PI) / 180;
       currentSizeScale = configRef.current.size;
       currentGlow = configRef.current.glow;
-      material.uniforms.uColor.value.copy(currentColor);
+
+      material.uniforms.uColorA.value.copy(currentColorA);
+      material.uniforms.uColorB.value.copy(currentColorB);
+      material.uniforms.uUseGradient.value = currentUseGradient;
+      material.uniforms.uGradientAngle.value = currentAngleRad;
       material.uniforms.uSizeScale.value = currentSizeScale;
       material.uniforms.uGlow.value = currentGlow;
 
@@ -329,6 +422,24 @@ export function HeroParticleIcon({
       const edges: SamplePoint[] = [];
       const interior: SamplePoint[] = [];
 
+      let minX = offW;
+      let maxX = 0;
+      let minY = offH;
+      let maxY = 0;
+
+      for (let y = 0; y < offH; y += LATTICE_STEP) {
+        for (let x = 0; x < offW; x += LATTICE_STEP) {
+          if (!isSolid(x, y)) continue;
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+
+      const spanX = Math.max(1, maxX - minX);
+      const spanY = Math.max(1, maxY - minY);
+
       for (let y = 0; y < offH; y += LATTICE_STEP) {
         for (let x = 0; x < offW; x += LATTICE_STEP) {
           if (!isSolid(x, y)) continue;
@@ -344,7 +455,8 @@ export function HeroParticleIcon({
           const point: SamplePoint = {
             x: (x / offW - 0.5) * WORLD_WIDTH,
             y: -(y / offH - 0.5) * (WORLD_WIDTH * (offH / offW)) + WORLD_OFFSET_Y,
-            priority: emptyNeighbors,
+            u: (x - minX) / spanX,
+            v: 1 - (y - minY) / spanY,
           };
           if (emptyNeighbors >= 4) corners.push(point);
           else if (emptyNeighbors >= 1) edges.push(point);
@@ -365,6 +477,7 @@ export function HeroParticleIcon({
       origins = new Float32Array(pointCount * 3);
       targets = new Float32Array(pointCount * 3);
       velocities = new Float32Array(pointCount * 3);
+      burstOffsets = new Float32Array(pointCount * 3);
       alphas = new Float32Array(pointCount);
       fades = new Float32Array(pointCount);
       phases = new Float32Array(pointCount);
@@ -374,6 +487,7 @@ export function HeroParticleIcon({
       zBiases = new Float32Array(pointCount);
       const sizes = new Float32Array(pointCount);
       const brights = new Float32Array(pointCount);
+      const normPos = new Float32Array(pointCount * 2);
 
       const initialActiveCount = Math.max(
         1,
@@ -383,16 +497,20 @@ export function HeroParticleIcon({
       for (let i = 0; i < pointCount; i++) {
         const pt = ordered[i];
         const base = i * 3;
+        const uvBase = i * 2;
         const angle = Math.random() * Math.PI * 2;
-        const radius = Math.random() * INTRO_SCATTER_RADIUS;
+        const radius = INTRO_SCATTER_MIN + Math.random() * INTRO_SCATTER_RADIUS;
         const tz = (Math.random() - 0.5) * WORLD_DEPTH;
+
+        normPos[uvBase] = pt.u;
+        normPos[uvBase + 1] = pt.v;
 
         targets[base] = pt.x;
         targets[base + 1] = pt.y;
         targets[base + 2] = tz;
         origins[base] = pt.x + Math.cos(angle) * radius;
-        origins[base + 1] = pt.y + Math.sin(angle) * radius * 0.65;
-        origins[base + 2] = tz + (Math.random() - 0.5) * WORLD_DEPTH * 2;
+        origins[base + 1] = pt.y + Math.sin(angle) * radius * 0.78;
+        origins[base + 2] = tz + (Math.random() - 0.5) * WORLD_DEPTH * 7;
         positions[base] = origins[base];
         positions[base + 1] = origins[base + 1];
         positions[base + 2] = origins[base + 2];
@@ -430,15 +548,21 @@ export function HeroParticleIcon({
       geometry.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
       geometry.setAttribute('aAlpha', alphaAttr);
       geometry.setAttribute('aBright', new THREE.BufferAttribute(brights, 1));
+      geometry.setAttribute('aNormPos', new THREE.BufferAttribute(normPos, 2));
 
       glowTexture = createGlowSpriteTexture();
-      currentColor.set(resolveTokenColor(configRef.current.color));
-      targetColor.copy(currentColor);
-      lastColorToken = configRef.current.color;
+      syncTargetColor();
+      currentColorA.copy(targetColorA);
+      currentColorB.copy(targetColorB);
+      currentUseGradient = configRef.current.colorMode === 'gradient' ? 1 : 0;
+      currentAngleRad = (configRef.current.gradientAngle * Math.PI) / 180;
 
       material = new THREE.ShaderMaterial({
         uniforms: {
-          uColor: { value: currentColor.clone() },
+          uColorA: { value: currentColorA.clone() },
+          uColorB: { value: currentColorB.clone() },
+          uUseGradient: { value: currentUseGradient },
+          uGradientAngle: { value: currentAngleRad },
           uSizeScale: { value: currentSizeScale },
           uGlow: { value: currentGlow },
           uPixelRatio: { value: currentDpr },
@@ -462,6 +586,7 @@ export function HeroParticleIcon({
         !origins ||
         !targets ||
         !velocities ||
+        !burstOffsets ||
         !alphas ||
         !fades ||
         !phases ||
@@ -476,11 +601,19 @@ export function HeroParticleIcon({
       }
 
       syncTargetColor();
-      currentColor.lerp(targetColor, COLOR_LERP);
+      currentColorA.lerp(targetColorA, COLOR_LERP);
+      currentColorB.lerp(targetColorB, COLOR_LERP);
+      const targetUseGradient = configRef.current.colorMode === 'gradient' ? 1 : 0;
+      currentUseGradient += (targetUseGradient - currentUseGradient) * CONFIG_LERP;
+      const targetAngleRad = (configRef.current.gradientAngle * Math.PI) / 180;
+      currentAngleRad += (targetAngleRad - currentAngleRad) * CONFIG_LERP;
       currentSizeScale += (configRef.current.size - currentSizeScale) * CONFIG_LERP;
       currentGlow += (configRef.current.glow - currentGlow) * CONFIG_LERP;
 
-      material.uniforms.uColor.value.copy(currentColor);
+      material.uniforms.uColorA.value.copy(currentColorA);
+      material.uniforms.uColorB.value.copy(currentColorB);
+      material.uniforms.uUseGradient.value = currentUseGradient;
+      material.uniforms.uGradientAngle.value = currentAngleRad;
       material.uniforms.uSizeScale.value = currentSizeScale;
       material.uniforms.uGlow.value = currentGlow;
 
@@ -491,8 +624,29 @@ export function HeroParticleIcon({
       const activeCount = Math.max(1, Math.round((pointCount * clampedDensity) / 100));
       const t = (now - introStartedAt) / 1000;
       const inIntro = t < INTRO_DURATION;
-      const introEased = inIntro ? 1 - Math.pow(1 - Math.max(0, t / INTRO_DURATION), 4) : 1;
+      const introProgress = Math.max(0, Math.min(1, t / INTRO_DURATION));
+      const introEased = inIntro ? 1 - Math.pow(1 - introProgress, 3.2) : 1;
+      const introAlpha = inIntro ? 0.15 + 0.85 * Math.pow(introProgress, 1.35) : 1;
       const repulsionStrength = configRef.current.repulsion;
+
+      let burstAmount = 0;
+      let burstAlpha = 1;
+      if (burstStartedAt >= 0) {
+        const burstElapsed = (now - burstStartedAt) / 1000;
+        if (burstElapsed >= BURST_TOTAL_DURATION) {
+          burstStartedAt = -1;
+        } else if (burstElapsed < BURST_OUT_DURATION) {
+          const p = burstElapsed / BURST_OUT_DURATION;
+          const outEase = 1 - Math.pow(1 - p, 3);
+          burstAmount = outEase;
+          burstAlpha = 1 - outEase * 0.92;
+        } else {
+          const p = (burstElapsed - BURST_OUT_DURATION) / BURST_RETURN_DURATION;
+          const returnEase = 1 - Math.pow(1 - p, 3);
+          burstAmount = 1 - returnEase;
+          burstAlpha = 0.08 + returnEase * 0.92;
+        }
+      }
 
       for (let i = 0; i < pointCount; i++) {
         const ix = i * 3;
@@ -504,7 +658,7 @@ export function HeroParticleIcon({
         const twinkleWave = 0.5 + 0.5 * Math.sin(t * speeds[i] + phase);
         const twinkleOpacity =
           minOpacities[i] + (maxOpacities[i] - minOpacities[i]) * twinkleWave;
-        alphas[i] = fades[i] * twinkleOpacity;
+        alphas[i] = fades[i] * twinkleOpacity * introAlpha * burstAlpha;
 
         if (inIntro) {
           positions[ix] = origins[ix] + (targets[ix] - origins[ix]) * introEased;
@@ -512,6 +666,16 @@ export function HeroParticleIcon({
             origins[ix + 1] + (targets[ix + 1] - origins[ix + 1]) * introEased;
           positions[ix + 2] =
             origins[ix + 2] + (targets[ix + 2] - origins[ix + 2]) * introEased;
+        } else if (burstAmount > 0.001) {
+          const bx = targets[ix] + burstOffsets[ix] * burstAmount;
+          const by = targets[ix + 1] + burstOffsets[ix + 1] * burstAmount;
+          const bz = targets[ix + 2] + burstOffsets[ix + 2] * burstAmount;
+          positions[ix] = bx;
+          positions[ix + 1] = by;
+          positions[ix + 2] = bz;
+          velocities[ix] = 0;
+          velocities[ix + 1] = 0;
+          velocities[ix + 2] = 0;
         } else {
           const x = positions[ix];
           const y = positions[ix + 1];
@@ -586,6 +750,32 @@ export function HeroParticleIcon({
     };
     notifyConfigRef.current = onConfigUpdate;
 
+    const onClick = (event: MouseEvent) => {
+      if (reducedMotion || !ready || !targets || !burstOffsets || !phases || !zBiases) {
+        return;
+      }
+      const hit = unprojectPointer(event.clientX, event.clientY);
+      const originX = hit ? hit.x : 0;
+      const originY = hit ? hit.y : WORLD_OFFSET_Y;
+
+      for (let i = 0; i < pointCount; i++) {
+        const ix = i * 3;
+        const dx = targets[ix] - originX;
+        const dy = targets[ix + 1] - originY;
+        const len = Math.sqrt(dx * dx + dy * dy);
+        const dirX = len > 0.05 ? dx / len : Math.cos(phases[i]);
+        const dirY = len > 0.05 ? dy / len : Math.sin(phases[i]);
+        const spread =
+          BURST_DISTANCE_MIN + (0.5 + 0.5 * Math.sin(phases[i] * 3.1)) * BURST_DISTANCE_RANGE;
+        burstOffsets[ix] = dirX * spread;
+        burstOffsets[ix + 1] = dirY * spread;
+        burstOffsets[ix + 2] = zBiases[i] * spread * 0.75;
+      }
+
+      burstStartedAt = performance.now();
+      wake();
+    };
+
     const onPointerMove = (event: PointerEvent) => {
       if (!camera || reducedMotion) return;
       const rect = container.getBoundingClientRect();
@@ -599,12 +789,11 @@ export function HeroParticleIcon({
       }
       pointerNdc.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
       pointerNdc.y = -(((event.clientY - rect.top) / rect.height) * 2 - 1);
-      const vector = new THREE.Vector3(pointerNdc.x, pointerNdc.y, 0.5).unproject(camera);
-      const dir = vector.sub(camera.position).normalize();
-      const distance = -camera.position.z / dir.z;
-      const point = camera.position.clone().add(dir.multiplyScalar(distance));
-      pointerWorld.x = point.x;
-      pointerWorld.y = point.y;
+      const point = unprojectPointer(event.clientX, event.clientY);
+      if (point) {
+        pointerWorld.x = point.x;
+        pointerWorld.y = point.y;
+      }
       wake();
     };
 
@@ -638,6 +827,7 @@ export function HeroParticleIcon({
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
+      container.removeEventListener('click', onClick);
       container.removeEventListener('pointerdown', onPointerMove);
       container.removeEventListener('pointermove', onPointerMove);
       container.removeEventListener('pointerup', onPointerUp);
@@ -683,6 +873,7 @@ export function HeroParticleIcon({
       );
       intersectionObserver.observe(container);
       document.addEventListener('visibilitychange', onVisibility);
+      container.addEventListener('click', onClick);
       container.addEventListener('pointerdown', onPointerMove);
       container.addEventListener('pointermove', onPointerMove);
       container.addEventListener('pointerup', onPointerUp);

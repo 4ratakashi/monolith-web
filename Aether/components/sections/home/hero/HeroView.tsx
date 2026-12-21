@@ -9,6 +9,7 @@ import { useIntroReveal } from '@/components/ui/intro/IntroGate';
 import {
   DEFAULT_PARTICLE_CONFIG,
   HeroParticleIcon,
+  resolveTokenHex,
   type ParticleConfig,
 } from './HeroParticleIcon';
 import { HeroEditorSlot, type HeroEditorCopy } from './HeroEditorSlot';
@@ -49,7 +50,11 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
   };
 
   const handleParticleReset = () => {
-    setParticleConfig(DEFAULT_PARTICLE_CONFIG);
+    setParticleConfig({
+      ...DEFAULT_PARTICLE_CONFIG,
+      customColor: resolveTokenHex('--color-text-primary'),
+      gradientEnd: resolveTokenHex('--color-accent-text'),
+    });
   };
 
   useEffect(() => {
@@ -57,6 +62,16 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
       .getPropertyValue('--color-accent-text')
       .trim();
     if (value) setTopoColor(value);
+
+    const primaryHex = resolveTokenHex('--color-text-primary');
+    const accentHex = resolveTokenHex('--color-accent-text');
+    if (primaryHex || accentHex) {
+      setParticleConfig((prev) => ({
+        ...prev,
+        customColor: prev.customColor || primaryHex,
+        gradientEnd: prev.gradientEnd || accentHex,
+      }));
+    }
   }, []);
 
   useEffect(() => {

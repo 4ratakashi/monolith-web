@@ -279,8 +279,16 @@ Update layout hero (2026-12-20, disetujui user): hero menjadi **dua panel dalam 
   - Variasi ukuran: ~72% kecil, ~23% sedang, ~5% bintang terang lebih besar dengan glow lebih kuat.
   - Twinkle halus per partikel (siklus 1.5–5s, opacity min ≥0.35, fase & kecepatan di-seed sekali
     tanpa `Math.random` tiap frame), idle drift sangat kecil, tanpa garis antar titik.
-  - Baris atas: `COLOR` (3 swatch: `--color-text-primary`, `--color-accent-text`,
-    `--color-atmosphere`, transisi lerp RGB halus) | tombol `Reset` (kembali halus ke default).
+  - Baris atas: `COLOR` (3 swatch token: `--color-text-primary`, `--color-accent-text`,
+    `--color-atmosphere` + tombol `+` custom Hex & Gradasi akurat dengan mode `Solid | Gradient`,
+    2 stop hex + native picker + sudut `0°–360°`, diinterpolasi dalam ruang sRGB di shader) |
+    tombol `Reset` (kembali halus ke default).
+  - Klik pada area partikel memicu burst radial (melesat menjauh & memudar ~0.48s) lalu kembali
+    membentuk siluet secara lambat (~2.6s ease-out).
+  - Intro assembly diperpanjang (2.8s) dengan sebaran awal jauh lebih luas & renggang
+    (radius 2.4–9.2 unit, z scatter lebih dalam) dan fade-in halus.
+  - Baris bawah panel: `Copy Code` (menyalin preset React + Three.js ke clipboard) dan
+    `Download ZIP` (unduh `aether-particles.zip` lewat PKZIP writer internal tanpa dependency baru).
   - Kiri (`PARTICLES`): `Density` (25%–100%, default 55% ≈ 2.071 titik; partikel muncul/hilang
     dengan fade per-titik), `Size` (skala 0.50×–2.00×, default 1.00×; proporsi ukuran terjaga).
   - Kanan (`EFFECTS`): `Repulsion` (0.0–2.5×, default 1.0×; radius & spring/damping tetap),

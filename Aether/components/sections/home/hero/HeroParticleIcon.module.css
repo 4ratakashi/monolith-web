@@ -6,6 +6,7 @@
   overflow: hidden;
   pointer-events: auto;
   touch-action: pan-y;
+  cursor: pointer;
 }
 
 .canvas {

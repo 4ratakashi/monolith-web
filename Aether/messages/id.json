@@ -31,7 +31,17 @@
         "density": "Kepadatan",
         "size": "Ukuran",
         "repulsion": "Tolakan",
-        "glow": "Pendar"
+        "glow": "Pendar",
+        "custom_color": "Kustom",
+        "mode_solid": "Solid",
+        "mode_gradient": "Gradasi",
+        "color_hex": "Hex",
+        "color_start": "Awal",
+        "color_end": "Akhir",
+        "gradient_angle": "Sudut",
+        "copy_code": "Salin Kode",
+        "copied": "Tersalin",
+        "download_zip": "Unduh ZIP"
       }
     },
     "intro": {

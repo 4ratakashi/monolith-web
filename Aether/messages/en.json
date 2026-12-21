@@ -31,7 +31,17 @@
         "density": "Density",
         "size": "Size",
         "repulsion": "Repulsion",
-        "glow": "Glow"
+        "glow": "Glow",
+        "custom_color": "Custom",
+        "mode_solid": "Solid",
+        "mode_gradient": "Gradient",
+        "color_hex": "Hex",
+        "color_start": "Start",
+        "color_end": "End",
+        "gradient_angle": "Angle",
+        "copy_code": "Copy Code",
+        "copied": "Copied",
+        "download_zip": "Download ZIP"
       }
     },
     "intro": {
