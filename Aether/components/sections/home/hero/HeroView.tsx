@@ -71,7 +71,7 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
       ? target.getBoundingClientRect().top + startY
       : Math.min(startY + window.innerHeight, document.documentElement.scrollHeight - window.innerHeight);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      window.scrollTo(0, endY);
+      window.scrollTo({ top: endY, behavior: 'instant' });
       return;
     }
     const distance = endY - startY;
@@ -79,7 +79,7 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
     const startedAt = performance.now();
     const step = (now: number) => {
       const t = Math.min(1, (now - startedAt) / EXPLORE_SCROLL_MS);
-      window.scrollTo(0, startY + distance * t * t * t);
+      window.scrollTo({ top: startY + distance * t * t * t, behavior: 'instant' });
       if (t < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -209,7 +209,7 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
 
         <div className={styles.panelRight}>
           <div ref={sceneRef} className={styles.sceneArea} aria-hidden="true" />
-          {revealStarted ? <HeroParticleIcon /> : null}
+          <HeroParticleIcon active={revealStarted} />
           <HeroEditorSlot />
         </div>
       </div>

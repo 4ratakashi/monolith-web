@@ -27,8 +27,15 @@ const PARALLAX_RANGE = 0.3;
 const PARALLAX_LERP = 0.06;
 const DPR_CAP = 2;
 
-export function HeroParticleIcon() {
+export function HeroParticleIcon({ active = true }: { active?: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const activeRef = useRef(active);
+  const activateRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    activeRef.current = active;
+    if (active) activateRef.current?.();
+  }, [active]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -56,6 +63,7 @@ export function HeroParticleIcon() {
     let planeHeight = 2;
     let cameraDistance = 7.2;
     let introStartedAt = 0;
+    let ready = false;
     const pointerWorld = { x: 9999, y: 9999 };
     const pointerNdc = { x: 0, y: 0 };
     const parallax = { x: 0, y: 0 };
@@ -205,7 +213,7 @@ export function HeroParticleIcon() {
     };
 
     const wake = () => {
-      if (reducedMotion || !awake || !visible || running || !renderer) return;
+      if (reducedMotion || !activeRef.current || !ready || !awake || !visible || running || !renderer) return;
       running = true;
       frame = requestAnimationFrame(tick);
     };
@@ -255,6 +263,7 @@ export function HeroParticleIcon() {
     const dispose = () => {
       if (disposed) return;
       disposed = true;
+      activateRef.current = null;
       sleep();
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();
@@ -270,6 +279,17 @@ export function HeroParticleIcon() {
     let resizeObserver: ResizeObserver | null = null;
     let intersectionObserver: IntersectionObserver | null = null;
 
+    const startIfActive = () => {
+      if (disposed || !ready || !activeRef.current) return;
+      if (reducedMotion) {
+        settleStatic();
+        return;
+      }
+      if (!introStartedAt) introStartedAt = performance.now();
+      wake();
+    };
+    activateRef.current = startIfActive;
+
     const image = new Image();
     image.onload = () => {
       if (disposed) return;
@@ -278,6 +298,7 @@ export function HeroParticleIcon() {
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 100);
       buildPoints(image);
+      ready = true;
       resize();
       resizeObserver = new ResizeObserver(resize);
       resizeObserver.observe(container);
@@ -293,12 +314,7 @@ export function HeroParticleIcon() {
       document.addEventListener('visibilitychange', onVisibility);
       container.addEventListener('pointermove', onPointerMove);
       container.addEventListener('pointerleave', onPointerLeave);
-      if (reducedMotion) {
-        settleStatic();
-        return;
-      }
-      introStartedAt = performance.now();
-      wake();
+      startIfActive();
     };
     image.onerror = () => dispose();
     image.src = HERO_SVG_SRC;

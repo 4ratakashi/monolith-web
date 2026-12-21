@@ -76,6 +76,23 @@ const TOKEN = {
     glitchB: "color-mix(in srgb, var(--color-info) 75%, transparent)",
 };
 
+const DEFAULT_ICON: IconConfig = {
+    side: "left",
+    size: 42,
+    type: "symbol",
+    color: TOKEN.iconColor,
+    image: "",
+    symbol: "\u2192",
+    padding: 0,
+    rounded: 0,
+    hoverColor: TOKEN.iconHoverColor,
+};
+
+const DEFAULT_SCAN: ScanConfig = {
+    color: TOKEN.scan,
+    speed: 50,
+};
+
 const borderWidthOf = (b: any): number => {
     const num = (v: any) => {
         const n = parseFloat(String(v ?? ""));
@@ -163,17 +180,7 @@ export default function ScanGridButton(props: Props) {
             hoverTextColor: TOKEN.hoverTextColor,
         },
         addIcon = false,
-        icon = {
-            side: "left",
-            size: 42,
-            type: "symbol",
-            color: TOKEN.iconColor,
-            image: "",
-            symbol: "\u2192",
-            padding: 0,
-            rounded: 0,
-            hoverColor: TOKEN.iconHoverColor,
-        },
+        icon = DEFAULT_ICON,
         gap = 12,
         border = {
             borderWidth: 1,
@@ -181,19 +188,9 @@ export default function ScanGridButton(props: Props) {
             borderColor: TOKEN.border,
         },
         glitchIntensity = 0,
-        scan = {
-            color: TOKEN.scan,
-            speed: 50,
-        },
+        scan = DEFAULT_SCAN,
         link = "",
-        transition = {
-            type: "tween",
-            stiffness: 800,
-            damping: 60,
-            mass: 1,
-            ease: "easeInOut",
-            duration: 0.3,
-        },
+        transition = DEFAULT_TRANSITION,
         newTab = false,
         style,
         onClick,
@@ -204,6 +201,17 @@ export default function ScanGridButton(props: Props) {
     const rawHoverFill = colors?.hoverFill ?? TOKEN.hoverFill;
     const rawHoverTextColor = colors?.hoverTextColor ?? TOKEN.hoverTextColor;
     const { color: scanColor = TOKEN.scan, speed: speedPctProp } = scan;
+    const {
+        type: iconKind = "symbol",
+        symbol: iconSymbol = "\u2192",
+        image,
+        color: iconColorProp = TOKEN.iconColor,
+        hoverColor: iconHoverColorProp = TOKEN.iconHoverColor,
+        side: iconSide = "left",
+        size: iconSize = 24,
+        padding: iconPaddingProp = 0,
+        rounded: iconRounded = 0,
+    } = icon;
 
     // resolveColor reads computed styles — only safe on the client.
     // Initial state uses the raw token string (safe for SSR), then resolves
@@ -215,6 +223,8 @@ export default function ScanGridButton(props: Props) {
     const [resolvedScan, setResolvedScan] = useState(scanColor);
     const [glitchA, setGlitchA] = useState(TOKEN.glitchA);
     const [glitchB, setGlitchB] = useState(TOKEN.glitchB);
+    const [iconColor, setIconColor] = useState(iconColorProp);
+    const [iconHoverColor, setIconHoverColor] = useState(iconHoverColorProp);
 
     useEffect(() => {
         setFill(resolveColor(rawFill));
@@ -224,8 +234,17 @@ export default function ScanGridButton(props: Props) {
         setResolvedScan(resolveColor(scanColor));
         setGlitchA(resolveColor(TOKEN.glitchA));
         setGlitchB(resolveColor(TOKEN.glitchB));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+        setIconColor(resolveColor(iconColorProp));
+        setIconHoverColor(resolveColor(iconHoverColorProp));
+    }, [
+        rawFill,
+        rawTextColor,
+        rawHoverFill,
+        rawHoverTextColor,
+        scanColor,
+        iconColorProp,
+        iconHoverColorProp,
+    ]);
 
     const speedPct = speedPctProp ?? 50;
     const speed = 5 * (Math.max(0, Math.min(100, Math.round(speedPct))) / 50);
@@ -285,19 +304,6 @@ export default function ScanGridButton(props: Props) {
         [dim.w, dim.h, bracketRadius]
     );
 
-    const {
-        type: iconKind = "symbol",
-        symbol: iconSymbol = "\u2192",
-        image,
-        color: iconColorProp = TOKEN.iconColor,
-        hoverColor: iconHoverColorProp = TOKEN.iconHoverColor,
-        side: iconSide = "left",
-        size: iconSize = 24,
-        padding: iconPaddingProp = 0,
-        rounded: iconRounded = 0,
-    } = icon;
-    const iconColor = resolveColor(iconColorProp);
-    const iconHoverColor = resolveColor(iconHoverColorProp);
     const iconSrc =
         typeof image === "string" ? image : image && image.src ? image.src : "";
     const iconMode = iconKind === "image" && iconSrc ? "image" : "symbol";
@@ -412,6 +418,8 @@ export default function ScanGridButton(props: Props) {
         hoverTextColor,
         iconHoverColor,
         resolvedScan,
+        glitchA,
+        glitchB,
         glitchIntensity,
         speed,
         transition,
@@ -474,7 +482,6 @@ export default function ScanGridButton(props: Props) {
     useEffect(() => {
         if (hovered.current) runHover();
         else resetToIdle();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [resetToIdle, runHover]);
 
     useEffect(() => () => scanLoopRef.current?.stop(), []);
