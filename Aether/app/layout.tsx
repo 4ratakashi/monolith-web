@@ -30,6 +30,19 @@ const fontBody = localFont({
   fallback: ["Inter", "system-ui", "sans-serif"],
 });
 
+/**
+ * Montserrat Variable — font display/supporting (Montserrat-VariableFont_wght.ttf)
+ * Menetapkan --font-montserrat-loaded sehingga --font-display di theme.css ter-resolve
+ * ke Montserrat, bukan fallback.
+ */
+const fontMontserrat = localFont({
+  src: "../../Packages/fonts/Montserrat-VariableFont_wght.ttf",
+  variable: "--font-montserrat-loaded",
+  display: "swap",
+  preload: false,
+  fallback: ["Montserrat", "Inter", "system-ui", "sans-serif"],
+});
+
 // ── Metadata ──────────────────────────────────────────────────────────────────
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -95,7 +108,7 @@ export default function RootLayout({
     <html
       lang="id"
       suppressHydrationWarning
-      className={`${fontHeading.variable} ${fontBody.variable}`}
+      className={`${fontHeading.variable} ${fontBody.variable} ${fontMontserrat.variable}`}
     >
       <body className="bg-[#111216] text-white antialiased">
         <Providers>{children}</Providers>

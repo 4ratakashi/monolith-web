@@ -7,7 +7,7 @@ const INTRO_FONT = {
   fontFamily: 'InstrumentSerif, "Times New Roman", Times, serif',
 };
 
-const IntroRevealContext = createContext(true);
+const IntroRevealContext = createContext(false);
 
 export function useIntroReveal(): boolean {
   return useContext(IntroRevealContext);
