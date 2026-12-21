@@ -3,7 +3,7 @@
   top: 0;
   z-index: 100;
   width: 100%;
-  background-color: var(--color-bg-canvas);
+  background-color: var(--color-bg-canvas, #111111);
 }
 
 .headerBorder {

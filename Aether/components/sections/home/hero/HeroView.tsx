@@ -209,7 +209,7 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
 
         <div className={styles.panelRight}>
           <div ref={sceneRef} className={styles.sceneArea} aria-hidden="true" />
-          <HeroParticleIcon />
+          {revealStarted ? <HeroParticleIcon /> : null}
           <HeroEditorSlot />
         </div>
       </div>
