@@ -1,40 +1,144 @@
-.cursor {
+.root {
   display: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .cursor {
+  :global(html[data-custom-cursor='active']),
+  :global(html[data-custom-cursor='active'] *) {
+    cursor: none !important;
+  }
+
+  :global(html[data-custom-cursor='active'] textarea),
+  :global(html[data-custom-cursor='active'] [contenteditable='true']),
+  :global(html[data-custom-cursor='active'] [contenteditable='']),
+  :global(html[data-custom-cursor='active'] input:not([type])),
+  :global(html[data-custom-cursor='active'] input[type='text']),
+  :global(html[data-custom-cursor='active'] input[type='email']),
+  :global(html[data-custom-cursor='active'] input[type='password']),
+  :global(html[data-custom-cursor='active'] input[type='search']),
+  :global(html[data-custom-cursor='active'] input[type='url']),
+  :global(html[data-custom-cursor='active'] input[type='tel']),
+  :global(html[data-custom-cursor='active'] input[type='number']) {
+    cursor: text !important;
+  }
+
+  .root {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: block;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--motion-fast, 120ms) ease-out;
+  }
+
+  .root[data-visible='true'] {
+    opacity: 1;
+  }
+
+  .root[data-mode='native'] {
+    opacity: 0;
+  }
+
+  .star {
     position: fixed;
     top: 0;
     left: 0;
-    z-index: 9999;
-    display: block;
-    width: 24px;
-    height: 24px;
-    border-radius: 9999px;
-    border: 1px solid color-mix(in srgb, var(--color-accent-soft) 55%, transparent);
-    background-color: color-mix(in srgb, var(--color-accent) 6%, transparent);
+    width: 18px;
+    height: 18px;
+    color: var(--color-text-primary);
     pointer-events: none;
-    opacity: 0;
+    transform: translate3d(-100px, -100px, 0) translate(-50%, -50%) rotate(0deg) scale(1);
+    will-change: transform;
+    transition: color var(--motion-fast, 120ms) ease-out;
+  }
+
+  .starSvg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+  }
+
+  .ring {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--color-accent-soft) 60%, transparent);
+    background-color: color-mix(in srgb, var(--color-accent) 4%, transparent);
+    pointer-events: none;
+    opacity: 1;
     transform: translate3d(-100px, -100px, 0) translate(-50%, -50%) scale(1);
+    will-change: transform, opacity;
     transition:
       opacity var(--motion-fast, 120ms) ease-out,
       border-color var(--motion-fast, 120ms) ease-out,
       background-color var(--motion-fast, 120ms) ease-out;
   }
 
-  .cursor[data-visible='true'] {
+  .root[data-mode='interactive'] .ring,
+  .root[data-mode='slider'] .ring {
+    opacity: 0;
+  }
+
+  .root[data-mode='particle'] .ring {
+    border-color: color-mix(in srgb, var(--color-atmosphere) 55%, transparent);
+    background-color: color-mix(in srgb, var(--color-accent) 6%, transparent);
+  }
+
+  .root[data-mode='slider'] .star {
+    color: var(--color-atmosphere);
+  }
+
+  .bracket {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 8px;
+    height: 8px;
+    border-color: var(--color-atmosphere);
+    border-style: solid;
+    border-width: 0;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-100px, -100px, 0);
+    will-change: transform, opacity;
+    transition: opacity var(--motion-fast, 120ms) ease-out;
+  }
+
+  .root[data-mode='interactive'] .bracket {
     opacity: 1;
   }
 
-  .cursor[data-hover='true'] {
-    border-color: var(--color-atmosphere);
-    background-color: color-mix(in srgb, var(--color-accent-soft) 14%, transparent);
+  .bracketTl {
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+
+  .bracketTr {
+    border-top-width: 1px;
+    border-right-width: 1px;
+  }
+
+  .bracketBl {
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+  }
+
+  .bracketBr {
+    border-bottom-width: 1px;
+    border-right-width: 1px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cursor {
-    display: none;
+  .root,
+  .star,
+  .ring,
+  .bracket {
+    transition: none;
   }
 }

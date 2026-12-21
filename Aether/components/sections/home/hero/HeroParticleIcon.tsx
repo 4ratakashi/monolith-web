@@ -20,7 +20,7 @@ const INTRO_DURATION = 2.8;
 const INTRO_SCATTER_MIN = 2.4;
 const INTRO_SCATTER_RADIUS = 6.8;
 
-const BURST_DECAY_PER_SEC = 0.9;
+const BURST_DECAY_PER_SEC = 0.7;
 const BURST_MAX_OFFSET = 3.5;
 const BURST_DISTANCE_MIN = 0.2;
 const BURST_DISTANCE_RANGE = 3.5;
@@ -301,6 +301,20 @@ export function HeroParticleIcon({
       }
     };
 
+    const syncCursorMeta = () => {
+      if (!camera || reducedMotion || configRef.current.repulsion <= 0) {
+        delete container.dataset.cursor;
+        delete container.dataset.cursorRadius;
+        return;
+      }
+      const halfHeightWorld = cameraDistance * Math.tan((CAMERA_FOV * Math.PI) / 360);
+      if (halfHeightWorld <= 0 || canvas.clientHeight <= 0) return;
+      const pxPerWorld = (canvas.clientHeight / 2) / halfHeightWorld;
+      const radiusPx = Math.round(REPULSION_RADIUS * pxPerWorld);
+      container.dataset.cursor = 'particle';
+      container.dataset.cursorRadius = String(radiusPx);
+    };
+
     const fitCamera = () => {
       if (!camera) return;
       const containerWidth = Math.max(1, container.clientWidth);
@@ -394,6 +408,7 @@ export function HeroParticleIcon({
       renderer.setSize(width, height, false);
       if (material) material.uniforms.uPixelRatio.value = currentDpr;
       fitCamera();
+      syncCursorMeta();
       applyCameraPose();
       if (reducedMotion) renderStaticSnapshot();
     };
@@ -739,6 +754,7 @@ export function HeroParticleIcon({
 
     const onConfigUpdate = () => {
       if (!ready) return;
+      syncCursorMeta();
       if (reducedMotion) {
         renderStaticSnapshot();
         return;
@@ -851,6 +867,8 @@ export function HeroParticleIcon({
       material?.dispose();
       glowTexture?.dispose();
       renderer?.dispose();
+      delete container.dataset.cursor;
+      delete container.dataset.cursorRadius;
       canvas.remove();
     };
 
