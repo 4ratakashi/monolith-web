@@ -199,17 +199,33 @@ export default function ScanGridButton(props: Props) {
         onClick,
     } = props;
 
-    const fill = resolveColor(colors?.fill ?? TOKEN.fill);
-    const textColor = resolveColor(colors?.textColor ?? TOKEN.textColor);
-    const hoverFill = resolveColor(colors?.hoverFill ?? TOKEN.hoverFill);
-    const hoverTextColor = resolveColor(
-        colors?.hoverTextColor ?? TOKEN.hoverTextColor
-    );
-
+    const rawFill = colors?.fill ?? TOKEN.fill;
+    const rawTextColor = colors?.textColor ?? TOKEN.textColor;
+    const rawHoverFill = colors?.hoverFill ?? TOKEN.hoverFill;
+    const rawHoverTextColor = colors?.hoverTextColor ?? TOKEN.hoverTextColor;
     const { color: scanColor = TOKEN.scan, speed: speedPctProp } = scan;
-    const resolvedScan = resolveColor(scanColor);
-    const glitchA = resolveColor(TOKEN.glitchA);
-    const glitchB = resolveColor(TOKEN.glitchB);
+
+    // resolveColor reads computed styles — only safe on the client.
+    // Initial state uses the raw token string (safe for SSR), then resolves
+    // to concrete colors after mount to avoid hydration mismatches.
+    const [fill, setFill] = useState(rawFill);
+    const [textColor, setTextColor] = useState(rawTextColor);
+    const [hoverFill, setHoverFill] = useState(rawHoverFill);
+    const [hoverTextColor, setHoverTextColor] = useState(rawHoverTextColor);
+    const [resolvedScan, setResolvedScan] = useState(scanColor);
+    const [glitchA, setGlitchA] = useState(TOKEN.glitchA);
+    const [glitchB, setGlitchB] = useState(TOKEN.glitchB);
+
+    useEffect(() => {
+        setFill(resolveColor(rawFill));
+        setTextColor(resolveColor(rawTextColor));
+        setHoverFill(resolveColor(rawHoverFill));
+        setHoverTextColor(resolveColor(rawHoverTextColor));
+        setResolvedScan(resolveColor(scanColor));
+        setGlitchA(resolveColor(TOKEN.glitchA));
+        setGlitchB(resolveColor(TOKEN.glitchB));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const speedPct = speedPctProp ?? 50;
     const speed = 5 * (Math.max(0, Math.min(100, Math.round(speedPct))) / 50);
