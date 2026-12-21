@@ -271,20 +271,26 @@ Update layout hero (2026-12-20, disetujui user): hero menjadi **dua panel dalam 
   editor lebih terbaca di atas relief topografi.
 - **Particle Editor Panel (`HeroEditorSlot.tsx`, update 2026-12-21):** menggantikan placeholder
   di kanan bawah panel kanan. Tetap memakai renderer **Three.js** (`HeroParticleIcon.tsx`) dengan
-  gaya grid hairline tipis, label monospace kecil, sudut tegas (`border-radius: 0`), dan warna
-  murni dari token runtime:
+  single-pass `ShaderMaterial` bergaya **constellation / rasi bintang** (3.766 titik maks:
+  1.105 tepi/sudut + 2.661 interior). Gaya panel: grid hairline tipis, label monospace kecil,
+  sudut tegas (`border-radius: 0`), dan warna murni dari token runtime:
+  - Prioritas sampling sekali saat load: **sudut → tepi → interior** (diacak per kelompok) agar
+    siluet ikon tetap tajam walau renggang.
+  - Variasi ukuran: ~72% kecil, ~23% sedang, ~5% bintang terang lebih besar dengan glow lebih kuat.
+  - Twinkle halus per partikel (siklus 1.5–5s, opacity min ≥0.35, fase & kecepatan di-seed sekali
+    tanpa `Math.random` tiap frame), idle drift sangat kecil, tanpa garis antar titik.
   - Baris atas: `COLOR` (3 swatch: `--color-text-primary`, `--color-accent-text`,
-    `--color-atmosphere`) | tombol `Reset`.
-  - Kiri (`PARTICLES`): `Density` (20%–100%, default 100%; sampling sekali lalu Fisher-Yates
-    shuffle dan diatur via `geometry.setDrawRange`), `Size` (0.04–0.22, default 0.10 world unit).
+    `--color-atmosphere`, transisi lerp RGB halus) | tombol `Reset` (kembali halus ke default).
+  - Kiri (`PARTICLES`): `Density` (25%–100%, default 55% ≈ 2.071 titik; partikel muncul/hilang
+    dengan fade per-titik), `Size` (skala 0.50×–2.00×, default 1.00×; proporsi ukuran terjaga).
   - Kanan (`EFFECTS`): `Repulsion` (0.0–2.5×, default 1.0×; radius & spring/damping tetap),
-    `Glow` (0%–100%, default 35%; memakai satu `CanvasTexture` radial-gradient yang di-cache
-    pada layer `THREE.Points` kedua yang berbagi `geometry` — tanpa `shadowBlur` per partikel).
+    `Glow` (0%–100%, default 45%; memakai satu `CanvasTexture` radial-gradient 64×64 yang di-cache
+    dalam satu pass shader — tanpa `shadowBlur` per partikel).
   - Perubahan kontrol di-apply langsung lewat `ref` tanpa sampling ulang SVG atau remount canvas.
   - Semua label dilokalisasi via `next-intl` (`home.hero.editor.*` di `en.json`/`id.json`),
     mendukung keyboard (`aria-pressed`, `<label htmlFor>`, `--color-focus-ring`), sentuhan di
-    mobile (`touch-action: pan-y`, reset saat `pointerup`/`pointercancel`), dan
-    `prefers-reduced-motion` (render statis yang tetap merespons perubahan parameter).
+    mobile (`touch-action: pan-y`, reset saat `pointerup`/`pointercancel`), pause offscreen/hidden,
+    dan `prefers-reduced-motion` (tanpa twinkle/idle/repulsion, tetap merespons perubahan parameter).
 - **Tanpa divider:** garis hairline vertikal di batas kolom 5/6 dihapus (keputusan user
   2026-12-20); grid hairline lengkap juga tidak dipasang.
 - **Responsif:** < 1024px panel ditumpuk — teks di atas, icon particle + panel editor satu kolom

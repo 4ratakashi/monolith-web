@@ -125,7 +125,7 @@ export function HeroEditorSlot({
                 {copy.size}
               </label>
               <output htmlFor="hero-particle-size" className={styles.controlValue}>
-                {config.size.toFixed(2)}
+                {`${config.size.toFixed(2)}×`}
               </output>
             </div>
             <input
