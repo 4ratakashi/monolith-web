@@ -267,12 +267,28 @@ Update layout hero (2026-12-20, disetujui user): hero menjadi **dua panel dalam 
   dispose penuh. `prefers-reduced-motion` render posisi target statis. Elemen ini target
   kustomisasi panel editor nanti. Komponen ASCII grid (`HeroAsciiIcon*`) sudah dihapus.
 - **Gradasi panel kanan:** overlay gelap-ke-transparan dari tepi kanan hero
-  (`.heroRightFade`, z-index di atas background, di bawah konten) supaya icon particle dan slot
-  editor lebih terbaca di atas relief topografi. Slot editor customize tetap placeholder struktur saja
-  (`HeroEditorSlot.tsx`) tepat di bawah icon ASCII.
+  (`.heroRightFade`, z-index di atas background, di bawah konten) supaya icon particle dan panel
+  editor lebih terbaca di atas relief topografi.
+- **Particle Editor Panel (`HeroEditorSlot.tsx`, update 2026-12-21):** menggantikan placeholder
+  di kanan bawah panel kanan. Tetap memakai renderer **Three.js** (`HeroParticleIcon.tsx`) dengan
+  gaya grid hairline tipis, label monospace kecil, sudut tegas (`border-radius: 0`), dan warna
+  murni dari token runtime:
+  - Baris atas: `COLOR` (3 swatch: `--color-text-primary`, `--color-accent-text`,
+    `--color-atmosphere`) | tombol `Reset`.
+  - Kiri (`PARTICLES`): `Density` (20%–100%, default 100%; sampling sekali lalu Fisher-Yates
+    shuffle dan diatur via `geometry.setDrawRange`), `Size` (0.04–0.22, default 0.10 world unit).
+  - Kanan (`EFFECTS`): `Repulsion` (0.0–2.5×, default 1.0×; radius & spring/damping tetap),
+    `Glow` (0%–100%, default 35%; memakai satu `CanvasTexture` radial-gradient yang di-cache
+    pada layer `THREE.Points` kedua yang berbagi `geometry` — tanpa `shadowBlur` per partikel).
+  - Perubahan kontrol di-apply langsung lewat `ref` tanpa sampling ulang SVG atau remount canvas.
+  - Semua label dilokalisasi via `next-intl` (`home.hero.editor.*` di `en.json`/`id.json`),
+    mendukung keyboard (`aria-pressed`, `<label htmlFor>`, `--color-focus-ring`), sentuhan di
+    mobile (`touch-action: pan-y`, reset saat `pointerup`/`pointercancel`), dan
+    `prefers-reduced-motion` (render statis yang tetap merespons perubahan parameter).
 - **Tanpa divider:** garis hairline vertikal di batas kolom 5/6 dihapus (keputusan user
   2026-12-20); grid hairline lengkap juga tidak dipasang.
-- **Responsif:** < 1024px panel ditumpuk — teks di atas, scene + slot editor di bawah.
+- **Responsif:** < 1024px panel ditumpuk — teks di atas, icon particle + panel editor satu kolom
+  di bawah.
 - **Navbar shell:** navbar Aether kini sticky (bukan fixed overlay), sehingga hero memakai
   `min-height: calc(100dvh - 60px)` agar tetap satu viewport penuh di bawah rail navbar.
 - Label meta `RENDER / PARTICLE` tetap tidak dipakai (tidak akurat setelah particle dihapus);

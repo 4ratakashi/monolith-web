@@ -16,7 +16,23 @@
       "title_primary": "Beyond the Ordinary",
       "title_secondary": "Where Ideas Take Form",
       "description": "An exploration of technology, design, and visual expression — transformed into meaningful digital experiences.",
-      "explore_cta": "Explore Work"
+      "explore_cta": "Explore Work",
+      "editor": {
+        "panel_label": "Particle editor",
+        "color_label": "Color",
+        "color_group_label": "Particle color presets",
+        "color_primary": "Ice",
+        "color_accent": "Electric Blue",
+        "color_atmosphere": "Cyan Mist",
+        "reset": "Reset",
+        "reset_aria": "Reset particle settings to defaults",
+        "particles_heading": "Particles",
+        "effects_heading": "Effects",
+        "density": "Density",
+        "size": "Size",
+        "repulsion": "Repulsion",
+        "glow": "Glow"
+      }
     },
     "intro": {
       "index": "02",

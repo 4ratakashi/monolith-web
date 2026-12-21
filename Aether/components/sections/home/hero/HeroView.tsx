@@ -6,8 +6,12 @@ import TechText from '@/components/typography/tech-text/TechText';
 import ScanGridButton from '@/components/ui/scan-button/ScanButton';
 import SplitText from '@/components/typography/split-text/SplitText';
 import { useIntroReveal } from '@/components/ui/intro/IntroGate';
-import { HeroParticleIcon } from './HeroParticleIcon';
-import { HeroEditorSlot } from './HeroEditorSlot';
+import {
+  DEFAULT_PARTICLE_CONFIG,
+  HeroParticleIcon,
+  type ParticleConfig,
+} from './HeroParticleIcon';
+import { HeroEditorSlot, type HeroEditorCopy } from './HeroEditorSlot';
 import styles from './Hero.module.css';
 
 const Topography = dynamic(
@@ -28,14 +32,25 @@ export interface HeroCopy {
   titleSecondary: string;
   description: string;
   exploreCta: string;
+  editor: HeroEditorCopy;
 }
 
 export function HeroView({ copy }: { copy: HeroCopy }) {
   const [topoColor, setTopoColor] = useState<string | null>(null);
   const [shapeAnchor, setShapeAnchor] = useState<{ x: number; y: number } | null>(null);
+  const [particleConfig, setParticleConfig] =
+    useState<ParticleConfig>(DEFAULT_PARTICLE_CONFIG);
   const heroRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const revealStarted = useIntroReveal();
+
+  const handleParticleChange = (patch: Partial<ParticleConfig>) => {
+    setParticleConfig((prev) => ({ ...prev, ...patch }));
+  };
+
+  const handleParticleReset = () => {
+    setParticleConfig(DEFAULT_PARTICLE_CONFIG);
+  };
 
   useEffect(() => {
     const value = getComputedStyle(document.documentElement)
@@ -209,8 +224,13 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
 
         <div className={styles.panelRight}>
           <div ref={sceneRef} className={styles.sceneArea} aria-hidden="true" />
-          <HeroParticleIcon active={revealStarted} />
-          <HeroEditorSlot />
+          <HeroParticleIcon active={revealStarted} config={particleConfig} />
+          <HeroEditorSlot
+            config={particleConfig}
+            copy={copy.editor}
+            onChange={handleParticleChange}
+            onReset={handleParticleReset}
+          />
         </div>
       </div>
     </section>

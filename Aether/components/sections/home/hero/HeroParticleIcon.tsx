@@ -15,7 +15,6 @@ const FRAME_HEADROOM = 0.55;
 const WORLD_DEPTH = 0.85;
 const CAMERA_FOV = 48;
 const CAMERA_MARGIN = 0.9;
-const PARTICLE_SIZE = 0.1;
 const INTRO_DURATION = 0.85;
 const INTRO_SCATTER_RADIUS = 1.6;
 const SPRING = 0.14;
@@ -27,16 +26,89 @@ const IDLE_SPEED = 1.6;
 const PARALLAX_RANGE = 0.3;
 const PARALLAX_LERP = 0.06;
 const DPR_CAP = 2;
+const GLOW_SPRITE_SIZE = 64;
+const GLOW_SIZE_MULTIPLIER = 3.4;
+const GLOW_MAX_OPACITY = 0.55;
 
-export function HeroParticleIcon({ active = true }: { active?: boolean }) {
+export type ParticleColorToken =
+  | '--color-text-primary'
+  | '--color-accent-text'
+  | '--color-atmosphere';
+
+export interface ParticleConfig {
+  density: number;
+  size: number;
+  repulsion: number;
+  glow: number;
+  color: ParticleColorToken;
+}
+
+export const PARTICLE_LIMITS = {
+  density: { min: 20, max: 100, step: 1 },
+  size: { min: 0.04, max: 0.22, step: 0.01 },
+  repulsion: { min: 0, max: 2.5, step: 0.1 },
+  glow: { min: 0, max: 1, step: 0.05 },
+} as const;
+
+export const DEFAULT_PARTICLE_CONFIG: ParticleConfig = {
+  density: 100,
+  size: 0.1,
+  repulsion: 1,
+  glow: 0.35,
+  color: '--color-text-primary',
+};
+
+function createGlowSpriteTexture(): THREE.CanvasTexture {
+  const sprite = document.createElement('canvas');
+  sprite.width = GLOW_SPRITE_SIZE;
+  sprite.height = GLOW_SPRITE_SIZE;
+  const ctx = sprite.getContext('2d');
+  if (ctx) {
+    const half = GLOW_SPRITE_SIZE / 2;
+    const gradient = ctx.createRadialGradient(half, half, 0, half, half, half);
+    gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
+    gradient.addColorStop(0.28, 'rgba(255, 255, 255, 0.55)');
+    gradient.addColorStop(0.65, 'rgba(255, 255, 255, 0.12)');
+    gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, GLOW_SPRITE_SIZE, GLOW_SPRITE_SIZE);
+  }
+  const texture = new THREE.CanvasTexture(sprite);
+  texture.needsUpdate = true;
+  return texture;
+}
+
+function resolveTokenColor(token: ParticleColorToken): string {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+  if (value) return value;
+  const fallback = getComputedStyle(document.documentElement)
+    .getPropertyValue('--color-text-primary')
+    .trim();
+  return fallback || getComputedStyle(document.body).color;
+}
+
+export function HeroParticleIcon({
+  active = true,
+  config = DEFAULT_PARTICLE_CONFIG,
+}: {
+  active?: boolean;
+  config?: ParticleConfig;
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef(active);
+  const configRef = useRef<ParticleConfig>(config);
   const activateRef = useRef<(() => void) | null>(null);
+  const applyConfigRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     activeRef.current = active;
     if (active) activateRef.current?.();
   }, [active]);
+
+  useEffect(() => {
+    configRef.current = config;
+    applyConfigRef.current?.();
+  }, [config]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -54,6 +126,9 @@ export function HeroParticleIcon({ active = true }: { active?: boolean }) {
     let renderer: THREE.WebGLRenderer | null = null;
     let geometry: THREE.BufferGeometry | null = null;
     let material: THREE.PointsMaterial | null = null;
+    let glowMaterial: THREE.PointsMaterial | null = null;
+    let glowTexture: THREE.CanvasTexture | null = null;
+    let glowPoints: THREE.Points | null = null;
     let scene: THREE.Scene | null = null;
     let camera: THREE.PerspectiveCamera | null = null;
     let positions: Float32Array | null = null;
@@ -66,17 +141,39 @@ export function HeroParticleIcon({ active = true }: { active?: boolean }) {
     let cameraDistance = 7.2;
     let introStartedAt = 0;
     let ready = false;
+    let lastColorToken: ParticleColorToken | null = null;
     const pointerWorld = { x: 9999, y: 9999 };
     const pointerNdc = { x: 0, y: 0 };
     const parallax = { x: 0, y: 0 };
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const tokenColor = () => {
-      const root = getComputedStyle(document.documentElement);
-      const value = root.getPropertyValue('--color-text-primary').trim();
-      if (value) return value;
-      return getComputedStyle(document.body).color;
+    const applyConfig = () => {
+      if (!geometry || !material || !glowMaterial || !glowPoints || pointCount <= 0) return;
+      const current = configRef.current;
+      const clampedDensity = Math.max(
+        PARTICLE_LIMITS.density.min,
+        Math.min(PARTICLE_LIMITS.density.max, current.density)
+      );
+      const drawCount = Math.max(1, Math.round((pointCount * clampedDensity) / 100));
+      geometry.setDrawRange(0, drawCount);
+
+      material.size = current.size;
+      glowMaterial.size = current.size * GLOW_SIZE_MULTIPLIER;
+      glowMaterial.opacity = Math.max(0, Math.min(1, current.glow)) * GLOW_MAX_OPACITY;
+      glowPoints.visible = current.glow > 0;
+
+      if (lastColorToken !== current.color) {
+        lastColorToken = current.color;
+        const resolved = new THREE.Color(resolveTokenColor(current.color));
+        material.color.copy(resolved);
+        glowMaterial.color.copy(resolved);
+      }
+
+      if (renderer && scene && camera && (!running || reducedMotion)) {
+        renderer.render(scene, camera);
+      }
     };
+    applyConfigRef.current = applyConfig;
 
     const fitCamera = () => {
       if (!camera) return;
@@ -141,6 +238,15 @@ export function HeroParticleIcon({ active = true }: { active?: boolean }) {
       if (!xs.length) return;
       planeHeight = WORLD_WIDTH * (offH / offW);
       pointCount = xs.length;
+      for (let i = pointCount - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmpX = xs[i];
+        xs[i] = xs[j];
+        xs[j] = tmpX;
+        const tmpY = ys[i];
+        ys[i] = ys[j];
+        ys[j] = tmpY;
+      }
       positions = new Float32Array(pointCount * 3);
       origins = new Float32Array(pointCount * 3);
       targets = new Float32Array(pointCount * 3);
@@ -163,15 +269,32 @@ export function HeroParticleIcon({ active = true }: { active?: boolean }) {
       geometry = new THREE.BufferGeometry();
       geoAttr = new THREE.BufferAttribute(positions, 3);
       geometry.setAttribute('position', geoAttr);
+      const initialColor = new THREE.Color(resolveTokenColor(configRef.current.color));
+      lastColorToken = configRef.current.color;
       material = new THREE.PointsMaterial({
-        color: new THREE.Color(tokenColor()),
-        size: PARTICLE_SIZE,
+        color: initialColor,
+        size: configRef.current.size,
         sizeAttenuation: true,
         transparent: true,
         opacity: 0.95,
         depthWrite: false,
       });
+      glowTexture = createGlowSpriteTexture();
+      glowMaterial = new THREE.PointsMaterial({
+        color: initialColor.clone(),
+        map: glowTexture,
+        size: configRef.current.size * GLOW_SIZE_MULTIPLIER,
+        sizeAttenuation: true,
+        transparent: true,
+        opacity: configRef.current.glow * GLOW_MAX_OPACITY,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      glowPoints = new THREE.Points(geometry, glowMaterial);
+      glowPoints.visible = configRef.current.glow > 0;
+      scene.add(glowPoints);
       scene.add(new THREE.Points(geometry, material));
+      applyConfig();
     };
 
     const settleStatic = () => {
@@ -207,9 +330,10 @@ export function HeroParticleIcon({ active = true }: { active?: boolean }) {
           const dx = x - pointerWorld.x;
           const dy = y - pointerWorld.y;
           const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < REPULSION_RADIUS && dist > 0.001) {
+          const repulsionStrength = configRef.current.repulsion;
+          if (repulsionStrength > 0 && dist < REPULSION_RADIUS && dist > 0.001) {
             const force =
-              (1 - dist / REPULSION_RADIUS) * REPULSION_IMPULSE;
+              (1 - dist / REPULSION_RADIUS) * REPULSION_IMPULSE * repulsionStrength;
             velocities[ix] += (dx / dist) * force;
             velocities[ix + 1] += (dy / dist) * force;
             velocities[ix + 2] += (Math.random() - 0.5) * force;
@@ -272,6 +396,10 @@ export function HeroParticleIcon({ active = true }: { active?: boolean }) {
       wake();
     };
 
+    const onPointerUp = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') onPointerLeave();
+    };
+
     const onVisibility = () => {
       awake = !document.hidden;
       if (awake) wake();
@@ -282,14 +410,20 @@ export function HeroParticleIcon({ active = true }: { active?: boolean }) {
       if (disposed) return;
       disposed = true;
       activateRef.current = null;
+      applyConfigRef.current = null;
       sleep();
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
+      container.removeEventListener('pointerdown', onPointerMove);
       container.removeEventListener('pointermove', onPointerMove);
+      container.removeEventListener('pointerup', onPointerUp);
+      container.removeEventListener('pointercancel', onPointerUp);
       container.removeEventListener('pointerleave', onPointerLeave);
       geometry?.dispose();
       material?.dispose();
+      glowMaterial?.dispose();
+      glowTexture?.dispose();
       renderer?.dispose();
       canvas.remove();
     };
@@ -330,7 +464,10 @@ export function HeroParticleIcon({ active = true }: { active?: boolean }) {
       );
       intersectionObserver.observe(container);
       document.addEventListener('visibilitychange', onVisibility);
+      container.addEventListener('pointerdown', onPointerMove);
       container.addEventListener('pointermove', onPointerMove);
+      container.addEventListener('pointerup', onPointerUp);
+      container.addEventListener('pointercancel', onPointerUp);
       container.addEventListener('pointerleave', onPointerLeave);
       startIfActive();
     };

@@ -14,6 +14,22 @@ export async function Hero() {
         titleSecondary: t('title_secondary'),
         description: t('description'),
         exploreCta: t('explore_cta'),
+        editor: {
+          panelLabel: t('editor.panel_label'),
+          colorLabel: t('editor.color_label'),
+          colorGroupLabel: t('editor.color_group_label'),
+          colorPrimary: t('editor.color_primary'),
+          colorAccent: t('editor.color_accent'),
+          colorAtmosphere: t('editor.color_atmosphere'),
+          reset: t('editor.reset'),
+          resetAria: t('editor.reset_aria'),
+          particlesHeading: t('editor.particles_heading'),
+          effectsHeading: t('editor.effects_heading'),
+          density: t('editor.density'),
+          size: t('editor.size'),
+          repulsion: t('editor.repulsion'),
+          glow: t('editor.glow'),
+        },
       }}
     />
   );
