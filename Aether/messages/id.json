@@ -83,6 +83,10 @@
         "pending": "Aset audio belum tersedia"
       }
     },
+    "hero_intro_transition": {
+      "heading": "Kenali saya lebih dekat",
+      "description": "Saya merancang dan membangun sistem digital di pertemuan presisi rekayasa dan niat visual — mengubah ide kompleks menjadi antarmuka yang tenang dan terarah."
+    },
     "selected_work": {
       "index": "03",
       "label": "KARYA PILIHAN",

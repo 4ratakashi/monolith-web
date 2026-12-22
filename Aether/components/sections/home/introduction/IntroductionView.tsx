@@ -21,11 +21,12 @@
  * prefers-reduced-motion: durations collapsed to 0.01s, transforms zeroed.
  */
 
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
 import HalftoneReveal from '@/components/motion/halftone-reveal/HalftoneReveal';
+import { useIntroBridgeControl } from '@/components/sections/home/hero-intro/HeroIntroBridge';
 import { INTRO_ASSETS } from './intro-assets';
 import { IntroAudioCard } from './IntroAudioCard';
 import { IntroChat } from './IntroChat';
@@ -47,6 +48,7 @@ export function IntroductionView({
   const layoutRef = useRef<HTMLDivElement>(null);
   const chatColRef = useRef<HTMLDivElement>(null);
   const mediaColRef = useRef<HTMLDivElement>(null);
+  const bridge = useIntroBridgeControl();
 
   useGSAP(
     () => {
@@ -69,14 +71,20 @@ export function IntroductionView({
       gsap.set(chatCol, { opacity: 0, x: reduced ? 0 : -24 });
       gsap.set(mediaCol, { opacity: 0, x: reduced ? 0 : 24 });
 
-      // ── ScrollTrigger timeline ─────────────────────────────────────────────
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 85%',
-          once: true,
-        },
-      });
+      const useBridge = Boolean(bridge?.isBridged && !reduced);
+
+      // ── Timeline (bridge-driven when inside HeroIntroBridge, else ScrollTrigger)
+      const tl = gsap.timeline(
+        useBridge
+          ? { paused: true }
+          : {
+              scrollTrigger: {
+                trigger: section,
+                start: 'top 85%',
+                once: true,
+              },
+            },
+      );
 
       // Phase 1 — header block slides up
       tl.to(header, {
@@ -114,8 +122,20 @@ export function IntroductionView({
         },
         '<0.08', // 80ms stagger after chatCol
       );
+
+      if (useBridge && bridge) {
+        bridge.registerIntroAnimation(tl);
+        return () => {
+          bridge.registerIntroAnimation(null);
+        };
+      }
+
+      if (reduced && bridge?.isBridged) {
+        tl.progress(1);
+      }
+      return undefined;
     },
-    { scope: sectionRef },
+    { scope: sectionRef, dependencies: [bridge?.isBridged, locale], revertOnUpdate: true },
   );
 
   return (

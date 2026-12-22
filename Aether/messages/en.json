@@ -83,6 +83,10 @@
         "pending": "Audio asset pending"
       }
     },
+    "hero_intro_transition": {
+      "heading": "Let's know about me",
+      "description": "I design and build digital systems where engineering precision meets visual intent — turning complex ideas into calm, deliberate interfaces."
+    },
     "selected_work": {
       "index": "03",
       "label": "SELECTED WORK",

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import * as THREE from 'three';
 import styles from './HeroParticleIcon.module.css';
 
@@ -209,15 +209,22 @@ function shuffleInPlace<T>(items: T[]): void {
 export function HeroParticleIcon({
   active = true,
   config = DEFAULT_PARTICLE_CONFIG,
+  exitProgressRef,
 }: {
   active?: boolean;
   config?: ParticleConfig;
+  exitProgressRef?: RefObject<number> | null;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef(active);
   const configRef = useRef<ParticleConfig>(config);
+  const exitRef = useRef<RefObject<number> | null>(exitProgressRef ?? null);
   const activateRef = useRef<(() => void) | null>(null);
   const notifyConfigRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    exitRef.current = exitProgressRef ?? null;
+  }, [exitProgressRef]);
 
   useEffect(() => {
     activeRef.current = active;
@@ -648,6 +655,9 @@ export function HeroParticleIcon({
       const introProgress = Math.max(0, Math.min(1, t / INTRO_DURATION));
       const introEased = inIntro ? 1 - Math.pow(1 - introProgress, 3.2) : 1;
       const introAlpha = inIntro ? 0.15 + 0.85 * Math.pow(introProgress, 1.35) : 1;
+      const exitRaw = Math.min(1, Math.max(0, exitRef.current?.current ?? 0));
+      const exitEased = exitRaw * exitRaw;
+      const exitFade = 1 - exitEased;
       const repulsionStrength = configRef.current.repulsion;
 
       const dt = lastFrameAt > 0 ? Math.min(0.05, Math.max(0.001, (now - lastFrameAt) / 1000)) : 1 / 60;
@@ -664,14 +674,15 @@ export function HeroParticleIcon({
         const twinkleWave = 0.5 + 0.5 * Math.sin(t * speeds[i] + phase);
         const twinkleOpacity =
           minOpacities[i] + (maxOpacities[i] - minOpacities[i]) * twinkleWave;
-        alphas[i] = fades[i] * twinkleOpacity * introAlpha;
+        alphas[i] = fades[i] * twinkleOpacity * introAlpha * exitFade;
 
         if (inIntro) {
-          positions[ix] = origins[ix] + (targets[ix] - origins[ix]) * introEased;
+          const scatterBlend = introEased * (1 - exitEased);
+          positions[ix] = origins[ix] + (targets[ix] - origins[ix]) * scatterBlend;
           positions[ix + 1] =
-            origins[ix + 1] + (targets[ix + 1] - origins[ix + 1]) * introEased;
+            origins[ix + 1] + (targets[ix + 1] - origins[ix + 1]) * scatterBlend;
           positions[ix + 2] =
-            origins[ix + 2] + (targets[ix + 2] - origins[ix + 2]) * introEased;
+            origins[ix + 2] + (targets[ix + 2] - origins[ix + 2]) * scatterBlend;
         } else {
           burstOffsets[ix] *= burstDecay;
           burstOffsets[ix + 1] *= burstDecay;
@@ -683,20 +694,26 @@ export function HeroParticleIcon({
           const x = positions[ix];
           const y = positions[ix + 1];
           const z = positions[ix + 2];
+          const scatterDx = (origins[ix] - targets[ix]) * 1.1 * exitEased;
+          const scatterDy = (origins[ix + 1] - targets[ix + 1]) * 1.1 * exitEased;
+          const scatterDz = (origins[ix + 2] - targets[ix + 2]) * 1.1 * exitEased;
           const tx =
             targets[ix] +
+            scatterDx +
             burstOffsets[ix] +
             Math.sin(t * 0.7 + phase) * IDLE_AMPLITUDE_XY;
           const ty =
             targets[ix + 1] +
+            scatterDy +
             burstOffsets[ix + 1] +
             Math.cos(t * 0.6 + phase * 1.3) * IDLE_AMPLITUDE_XY;
           const tz =
             targets[ix + 2] +
+            scatterDz +
             burstOffsets[ix + 2] +
             Math.sin(t * 0.9 + phase) * IDLE_AMPLITUDE_Z;
 
-          if (repulsionStrength > 0 && fades[i] > 0.05) {
+          if (repulsionStrength > 0 && fades[i] > 0.05 && exitRaw < 0.25) {
             const dx = x - pointerWorld.x;
             const dy = y - pointerWorld.y;
             const distSq = dx * dx + dy * dy;

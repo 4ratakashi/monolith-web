@@ -7,6 +7,10 @@ import ScanGridButton from '@/components/ui/scan-button/ScanButton';
 import SplitText from '@/components/typography/split-text/SplitText';
 import { useIntroReveal } from '@/components/ui/intro/IntroGate';
 import {
+  useHeroExitProgress,
+  useIntroBridgeControl,
+} from '@/components/sections/home/hero-intro/HeroIntroBridge';
+import {
   DEFAULT_PARTICLE_CONFIG,
   HeroParticleIcon,
   resolveTokenHex,
@@ -44,6 +48,8 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
   const heroRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const revealStarted = useIntroReveal();
+  const exitProgressRef = useHeroExitProgress();
+  const bridge = useIntroBridgeControl();
 
   const handleParticleChange = (patch: Partial<ParticleConfig>) => {
     setParticleConfig((prev) => ({ ...prev, ...patch }));
@@ -95,6 +101,10 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
   }, [revealStarted]);
 
   const handleExploreClick = () => {
+    if (bridge?.isBridged) {
+      bridge.skipToIntro();
+      return;
+    }
     const target = document.getElementById('introduction');
     const startY = window.scrollY;
     const endY = target
@@ -122,7 +132,7 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
       aria-labelledby="hero-primary-heading"
     >
       {revealStarted && topoColor ? (
-        <div className={styles.heroBackground} aria-hidden="true">
+        <div className={styles.heroBackground} data-hero-exit="bg" aria-hidden="true">
           <Topography
             color={topoColor}
             lineCount={26}
@@ -155,7 +165,7 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
             revealStarted ? `${styles.panelLeft} ${styles.panelEntered}` : styles.panelLeft
           }
         >
-          <div className={styles.metaRow}>
+          <div className={styles.metaRow} data-hero-exit="meta">
             <span className={styles.metaIndex}>{copy.index}</span>
             <span className={styles.metaDivider} aria-hidden="true" />
             <span>{copy.label}</span>
@@ -166,7 +176,7 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
             {copy.titlePrimary}
           </h1>
 
-          <div className={styles.techTitleWrap} aria-hidden="true">
+          <div className={styles.techTitleWrap} data-hero-exit="title" aria-hidden="true">
             {revealStarted ? (
               <TechText
                 text={copy.titlePrimary}
@@ -189,34 +199,38 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
             ) : null}
           </div>
 
-          {revealStarted ? (
-            <SplitText
-              text={copy.titleSecondary}
-              tag="h2"
-              textAlign="left"
-              splitType="words"
-              effect="rise"
-              trigger="load"
-              duration={0.75}
-              delay={45}
-              className={styles.secondaryTitle}
-            />
-          ) : null}
-          {revealStarted ? (
-            <SplitText
-              text={copy.description}
-              tag="p"
-              textAlign="left"
-              splitType="words"
-              effect="fade"
-              trigger="load"
-              duration={0.7}
-              delay={18}
-              className={styles.description}
-            />
-          ) : null}
+          <div data-hero-exit="secondary">
+            {revealStarted ? (
+              <SplitText
+                text={copy.titleSecondary}
+                tag="h2"
+                textAlign="left"
+                splitType="words"
+                effect="rise"
+                trigger="load"
+                duration={0.75}
+                delay={45}
+                className={styles.secondaryTitle}
+              />
+            ) : null}
+          </div>
+          <div data-hero-exit="description">
+            {revealStarted ? (
+              <SplitText
+                text={copy.description}
+                tag="p"
+                textAlign="left"
+                splitType="words"
+                effect="fade"
+                trigger="load"
+                duration={0.7}
+                delay={18}
+                className={styles.description}
+              />
+            ) : null}
+          </div>
 
-          <div className={styles.exploreCtaWrap}>
+          <div className={styles.exploreCtaWrap} data-hero-exit="cta">
             <ScanGridButton
               label={copy.exploreCta}
               font={{
@@ -239,14 +253,20 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
 
         <div className={styles.panelRight}>
           <div ref={sceneRef} className={styles.sceneArea} aria-hidden="true" />
-          <HeroParticleIcon active={revealStarted} config={particleConfig} />
-          <HeroEditorSlot
+          <HeroParticleIcon
             active={revealStarted}
             config={particleConfig}
-            copy={copy.editor}
-            onChange={handleParticleChange}
-            onReset={handleParticleReset}
+            exitProgressRef={exitProgressRef}
           />
+          <div data-hero-exit="card">
+            <HeroEditorSlot
+              active={revealStarted}
+              config={particleConfig}
+              copy={copy.editor}
+              onChange={handleParticleChange}
+              onReset={handleParticleReset}
+            />
+          </div>
         </div>
       </div>
     </section>
