@@ -80,12 +80,6 @@
       "audio": {
         "play": "Putar",
         "pause": "Jeda",
-        "lang_en": "EN",
-        "lang_id": "ID",
-        "lang_aria": "Bahasa audio",
-        "transcript_label": "Transkrip",
-        "transcript_en": "",
-        "transcript_id": "",
         "pending": "Aset audio belum tersedia"
       }
     },

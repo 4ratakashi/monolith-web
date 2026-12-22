@@ -6,12 +6,6 @@ export type IntroQuestion = {
 export type IntroAudioCopy = {
   play: string;
   pause: string;
-  langEn: string;
-  langId: string;
-  langAria: string;
-  transcriptLabel: string;
-  transcriptEn: string;
-  transcriptId: string;
   pending: string;
 };
 

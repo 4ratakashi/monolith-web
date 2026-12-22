@@ -31,12 +31,6 @@ export async function Introduction() {
     audio: {
       play: t('audio.play'),
       pause: t('audio.pause'),
-      langEn: t('audio.lang_en'),
-      langId: t('audio.lang_id'),
-      langAria: t('audio.lang_aria'),
-      transcriptLabel: t('audio.transcript_label'),
-      transcriptEn: t('audio.transcript_en'),
-      transcriptId: t('audio.transcript_id'),
       pending: t('audio.pending'),
     },
   };

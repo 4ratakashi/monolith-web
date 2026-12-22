@@ -140,8 +140,8 @@ export function IntroChat({ copy }: { copy: IntroCopy }) {
     setChunkIndex(0);
   };
 
-  const longSettle = reduce ? 0.15 : 3.6;
-  const shortSettle = reduce ? 0.12 : 1.15;
+  const longSettle = reduce ? 0.15 : 10.0;  // 4 steps × 2.5 s each
+  const shortSettle = reduce ? 0.12 : 1.5;
 
   return (
     <div ref={rootRef} className={styles.chatColumn}>

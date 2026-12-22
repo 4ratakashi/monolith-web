@@ -80,12 +80,6 @@
       "audio": {
         "play": "Play",
         "pause": "Pause",
-        "lang_en": "EN",
-        "lang_id": "ID",
-        "lang_aria": "Audio language",
-        "transcript_label": "Transcript",
-        "transcript_en": "",
-        "transcript_id": "",
         "pending": "Audio asset pending"
       }
     },
