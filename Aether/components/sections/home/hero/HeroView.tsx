@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import TechText from '@/components/typography/tech-text/TechText';
-import ScanGridButton from '@/components/ui/scan-button/ScanButton';
 import SplitText from '@/components/typography/split-text/SplitText';
 import { useIntroReveal } from '@/components/ui/intro/IntroGate';
 import {
@@ -228,26 +227,6 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
                 className={styles.description}
               />
             ) : null}
-          </div>
-
-          <div className={styles.exploreCtaWrap} data-hero-exit="cta">
-            <ScanGridButton
-              label={copy.exploreCta}
-              font={{
-                fontFamily: 'var(--font-mono)',
-                fontWeight: 500,
-                fontSize: 13,
-                letterSpacing: '0.12em',
-                textTransform: 'uppercase',
-              }}
-              padding="0.85rem 1.75rem"
-              rounded={0}
-              addIcon
-              icon={{ side: 'left', size: 14, symbol: '\u2193' }}
-              gap={10}
-              scan={{ speed: 45 }}
-              onClick={handleExploreClick}
-            />
           </div>
         </div>
 

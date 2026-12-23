@@ -13,7 +13,6 @@ export async function Hero() {
         titlePrimary: t('title_primary'),
         titleSecondary: t('title_secondary'),
         description: t('description'),
-        exploreCta: t('explore_cta'),
         editor: {
           panelLabel: t('editor.panel_label'),
           colorLabel: t('editor.color_label'),

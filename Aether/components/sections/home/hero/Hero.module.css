@@ -143,12 +143,6 @@
   max-width: 30rem;
 }
 
-/* ── Explore Work closes the left column (shared ScanGridButton kit) ───────── */
-.exploreCtaWrap {
-  align-self: flex-start;
-  margin-top: 1.5rem;
-}
-
 @keyframes fadeSlideIn {
   to {
     opacity: 1;

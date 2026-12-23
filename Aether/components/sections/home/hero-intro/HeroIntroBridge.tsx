@@ -141,7 +141,6 @@ export function HeroIntroBridge({
         const heroTitle = heroSlot.querySelector<HTMLElement>('[data-hero-exit="title"]');
         const heroSecondary = heroSlot.querySelector<HTMLElement>('[data-hero-exit="secondary"]');
         const heroDesc = heroSlot.querySelector<HTMLElement>('[data-hero-exit="description"]');
-        const heroCta = heroSlot.querySelector<HTMLElement>('[data-hero-exit="cta"]');
         const heroCard = heroSlot.querySelector<HTMLElement>('[data-hero-exit="card"]');
         const heroBg = heroSlot.querySelector<HTMLElement>('[data-hero-exit="bg"]');
 
@@ -213,9 +212,6 @@ export function HeroIntroBridge({
         }
         if (heroDesc) {
           tl.to(heroDesc, { opacity: 0, y: -14, duration: 0.55, ease: 'power2.in' }, 0.2);
-        }
-        if (heroCta) {
-          tl.to(heroCta, { opacity: 0, y: 12, duration: 0.45, ease: 'power2.in' }, 0.24);
         }
         if (heroCard) {
           tl.to(

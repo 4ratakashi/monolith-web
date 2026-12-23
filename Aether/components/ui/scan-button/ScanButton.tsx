@@ -1,6 +1,3 @@
-/* eslint-disable */
-// Scan Grid Button — Originkit
-
 "use client";
 
 import * as React from "react";
