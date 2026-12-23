@@ -61,8 +61,8 @@ animasi hanya berjalan sekali saat elemen masuk viewport.
 ## Library mapping
 
 - **Framer Motion** — animasi berbasis state React (entrance/exit, panel open/close, hover micro-interaction, popover, semua komponen `motion/`).
-- **GSAP + ScrollTrigger** — master timeline scroll-linked kompleks (`HeroIntroBridge` + Section 02 Introduction: satu `ScrollTrigger` pin + scrub dengan label berurutan `heroExit` → `curtainIn` → `interludeReveal` → `curtainOut` → `introStart` → `introEnd`; klik "Explore Work" mengarah ke label `introStart`).
-- **Lenis** — smooth scroll yang disinkronkan langsung ke `gsap.ticker` (`lenis.raf(time * 1000)`, `lagSmoothing(0)`, `lenis.on('scroll', ScrollTrigger.update)`) sehingga hanya berjalan satu RAF loop.
+- **GSAP + ScrollTrigger** — `HeroIntroBridge` tetap terpisah (`pin: true`, `refreshPriority: 1`, `end: '+=270%'` desktop / `+=180%` mobile). Section 02 Introduction **tidak di-pin**: tiap elemen memakai `ScrollTrigger` scrub sendiri dalam alur dokumen normal (`overflow-x: clip`), dengan kolom kanan `position: sticky; top: 96px` selama section berlangsung.
+- **Lenis** — smooth scroll yang disinkronkan langsung ke `gsap.ticker` (`lenis.raf(time * 1000)`, `lagSmoothing(0)`, `lenis.on('scroll', ScrollTrigger.update)`) sehingga hanya berjalan satu RAF loop; `ScrollTrigger.refresh()` dipanggil setelah `document.fonts.ready`.
 - **CSS native transition** — micro-interaction ringan (border hover, underline, `transition: all 150ms ease-out`).
 
 ### Intro Pixel Portrait (`IntroPixelPortrait`)

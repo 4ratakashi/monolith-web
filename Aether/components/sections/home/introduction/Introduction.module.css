@@ -1,13 +1,11 @@
 .section {
   position: relative;
   width: 100%;
-  min-height: calc(100dvh - 60px);
-  padding: clamp(2rem, 4vw, 3.5rem) clamp(1.25rem, 6vw, 5.5rem);
+  padding: clamp(5rem, 12vh, 9rem) clamp(1.25rem, 6vw, 5.5rem)
+    clamp(6rem, 16vh, 12rem);
   background-color: var(--color-bg-deep);
   color: var(--color-text-primary);
-  display: flex;
-  align-items: center;
-  overflow: clip;
+  overflow-x: clip;
 }
 
 .inner {
@@ -17,34 +15,31 @@
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: clamp(2rem, 4.5vw, 5rem);
-  align-items: center;
+  align-items: start;
 }
 
-/* ── Left Column: Header + Thought Lines + Conversation + CTAs ────────────── */
+/* ── Left Column: natural document flow (~300–380vh total height) ─────────── */
 
 .leftColumn {
   display: flex;
   flex-direction: column;
-  gap: clamp(1.25rem, 2.5vw, 2rem);
   min-width: 0;
-  height: calc(100dvh - 140px);
-  max-height: 46rem;
 }
 
 .headerBlock {
-  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.9rem;
+  margin-bottom: clamp(6rem, 18vh, 14rem);
 }
 
 .header {
   margin: 0;
   color: var(--color-text-primary);
   font-family: var(--font-instrument);
-  font-size: clamp(1.9rem, 3.4vw, 3rem);
+  font-size: clamp(2rem, 3.8vw, 3.35rem);
   font-weight: 400;
-  line-height: 1.1;
+  line-height: 1.12;
   letter-spacing: -0.015em;
   max-width: 22ch;
 }
@@ -54,94 +49,73 @@
   will-change: transform, opacity;
 }
 
-/* ── Story Stage: Thought Lines overlay + Scroll-driven Conversation ─────── */
+/* ── Thought Lines: own vertical block, fades before first bubble ─────────── */
 
-.storyArea {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.thoughtStage {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
+.thoughtBlock {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: clamp(0.75rem, 1.6vw, 1.25rem);
-  pointer-events: none;
-  will-change: transform, opacity;
+  gap: clamp(3.5rem, 10vh, 7rem);
+  margin-bottom: clamp(8rem, 26vh, 18rem);
 }
 
 .thoughtLine {
   margin: 0;
   color: var(--color-text-primary);
   font-family: var(--font-instrument);
-  font-size: clamp(1.35rem, 2.35vw, 2rem);
+  font-size: clamp(1.45rem, 2.5vw, 2.15rem);
   font-style: italic;
-  line-height: 1.22;
+  line-height: 1.24;
   max-width: 26ch;
   will-change: transform, opacity;
 }
 
-.chatStage {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  will-change: opacity;
-}
+/* ── Conversation Bubbles (no outer card wrapper) ─────────────────────────── */
 
-.chatTrack {
+.conversation {
   display: flex;
   flex-direction: column;
-  gap: clamp(1rem, 2vw, 1.5rem);
-  padding-block: 0.25rem 1rem;
-  will-change: transform;
+  gap: clamp(3.5rem, 12vh, 8.5rem);
+  margin-bottom: clamp(6rem, 18vh, 12rem);
 }
 
 .messageAi,
 .messageUser {
-  max-width: min(100%, 44ch);
+  max-width: min(100%, 46ch);
+  padding: clamp(1rem, 1.8vw, 1.35rem) clamp(1.15rem, 2vw, 1.5rem);
+  border: 1px solid color-mix(in srgb, var(--color-text-primary) 14%, transparent);
+  border-radius: 0;
   will-change: transform, opacity;
 }
 
 .messageAi {
   align-self: flex-start;
-  text-align: left;
+  background-color: var(--color-bg-surface);
   color: var(--color-text-primary);
 }
 
 .messageUser {
   align-self: flex-end;
-  text-align: right;
-  color: var(--color-accent-text);
+  background-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--color-accent-soft) 50%, transparent);
+  color: var(--color-text-primary);
 }
 
 .messageAi p,
 .messageUser p {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(0.95rem, 1.1vw, 1.0625rem);
-  line-height: 1.6;
-}
-
-.messageUser p {
-  font-weight: 500;
+  font-size: clamp(0.975rem, 1.15vw, 1.0625rem);
+  line-height: 1.62;
 }
 
 /* ── End CTAs ─────────────────────────────────────────────────────────────── */
 
 .ctaRow {
-  flex: 0 0 auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1.25rem 2rem;
-  padding-top: 0.5rem;
+  gap: 1.25rem 2.25rem;
+  padding-block: 1rem 2rem;
 }
 
 .ctaPrimary,
@@ -181,15 +155,20 @@
   outline-offset: 4px;
 }
 
-/* ── Right Column: Portrait Canvas + Small Audio Button ──────────────────── */
+/* ── Right Column: sticky portrait + small audio button ───────────────────── */
 
 .rightColumn {
+  align-self: stretch;
+  min-width: 0;
+}
+
+.stickyMedia {
+  position: sticky;
+  top: 96px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 1rem;
-  min-width: 0;
-  will-change: transform, opacity;
 }
 
 .photoWrap {
@@ -255,11 +234,10 @@
   outline-offset: 3px;
 }
 
-/* ── Mobile & Reduced Motion: unpinned natural flow ──────────────────────── */
+/* ── Mobile & Reduced Motion: non-sticky, natural order ───────────────────── */
 
 @media (max-width: 1023px), (prefers-reduced-motion: reduce) {
   .section {
-    min-height: auto;
     padding: clamp(3.5rem, 8vw, 5.5rem) clamp(1.25rem, 6vw, 3rem);
   }
 
@@ -268,47 +246,22 @@
     gap: 2.5rem;
   }
 
-  .leftColumn {
-    height: auto;
-    max-height: none;
+  .headerBlock {
+    margin-bottom: 2.5rem;
   }
 
-  .storyArea {
-    overflow: visible;
-    display: flex;
-    flex-direction: column;
-    gap: 1.75rem;
+  .thoughtBlock {
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
   }
 
-  .thoughtStage {
+  .conversation {
+    gap: 1.25rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .stickyMedia {
     position: static;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  .thoughtLine {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  .chatStage {
-    height: auto;
-    overflow: visible;
-    opacity: 1 !important;
-  }
-
-  .chatTrack {
-    transform: none !important;
-  }
-
-  .messageAi,
-  .messageUser,
-  .titleWord,
-  .ctaPrimary,
-  .ctaSecondary,
-  .rightColumn {
-    opacity: 1 !important;
-    transform: none !important;
   }
 
   .photoWrap {

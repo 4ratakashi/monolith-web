@@ -462,47 +462,40 @@ The SVG particle cloud asset is acceptable when:
 
 ## 7. Home / Section 02 — Introduction
 
-**Status:** `[IMPLEMENTED — full scroll-driven master timeline 2026-12-23]`
+**Status:** `[IMPLEMENTED — unpinned sticky-portrait scroll flow 2026-12-23]`
 
 ### Purpose
 
-Introduce Aether as a single scroll-driven editorial scene transitioning directly out of Hero. Keep copy general and editorial; do not invent personal facts.
+Introduce Aether as a scroll-driven editorial section in normal document flow after the Hero → Intro transition. Keep copy general and editorial; do not invent personal facts.
 
 ### Layout
 
-- No card, panel, or border wrappers — elements sit directly on `--color-bg-deep`.
-- Desktop (two columns): left = header (`02 — INTRODUCTION` + title per word), thought lines, conversation, end CTAs; right = pixel-shatter portrait canvas + small play/pause audio button below (no autoplay, no `VoicePill`).
-- Removed: ghost text input, Send, Reset, and Get in touch controls.
-- Mobile (`< 1024px`) & `prefers-reduced-motion`: unpinned single column, static photo, no transition curtain.
+- No outer card, panel, or border wrappers. Individual conversation bubbles keep token `background-color`, `border`, and `padding`.
+- **No pin on Introduction.** Elements sit in normal document flow (~300–380vh total desktop height) with no overlapping `position: absolute` layers.
+- Desktop (two columns):
+  - Left: header (`02 — INTRODUCTION` + title per word with real word spaces) → thought lines → AI greeting bubble → 3 Q&A bubble pairs → end CTAs (`Lihat Proyek` `/projects` from left, `Baca ORACLE` `#oracle-preview` from right).
+  - Right: `position: sticky; top: 96px` pixel-shatter portrait canvas + small play/pause audio button below (no autoplay, no `VoicePill`).
+- Parent wrappers use `overflow-x: clip` (never `overflow: hidden`) so sticky stays active.
+- Mobile (`< 1024px`) & `prefers-reduced-motion`: single column, non-sticky static portrait, natural order, all content visible immediately.
 
-### Master timeline (`HeroIntroBridge`)
+### Scroll behavior
 
-Single pinned `ScrollTrigger` (`scrub: 0.5`) synced with Lenis via `gsap.ticker` (one RAF):
-
-1. `heroExit`: hero text fades out, particles scatter, editor panel slides out.
-2. `curtainIn`: dark curtain enters right-to-left until full (layer swap happens only while covered).
-3. `interludeReveal`: opening heading (`home.hero_intro_transition.heading`) revealed by a sliding color block.
-4. `curtainOut`: curtain shrinks right-to-left.
-5. `introStart`–`introEnd` (0–100%, starts strictly after `curtainOut` finishes 100%):
-   - `0–10%`: label `02` & title per word; portrait enters.
-   - `10–25%`: large thought lines reveal one by one per scroll slice, then fade out.
-   - `25–35%`: AI greeting bubble (left → right).
-   - `35–80%`: 3 Q&A pairs alternating (AI left → right, user right → left, `translateX` + `opacity`, older messages push upward via `translateY` without internal scrollbar).
-   - `45–80%`: canvas pixel shatter (intact → shatter → reassemble).
-   - `80–90%`: pixel transition complete, conversation dims slightly.
-   - `90–100%`: "Lihat Proyek" (`/projects`) from left & "Baca ORACLE" (`#oracle-preview`) from right, brief hold before unpin.
-
-Clicking "Explore Work" scrolls to `introStart` on the master timeline.
+- `HeroIntroBridge` remains separate (`refreshPriority: 1`, `end: '+=270%'` desktop / `+=180%` mobile, restored from `2ae002d`).
+- Lenis runs synced to `gsap.ticker` (one RAF loop) with `ScrollTrigger.update` and `ScrollTrigger.refresh()` after `document.fonts.ready`.
+- Each Intro element has its own scrubbed `ScrollTrigger` that reverses cleanly on scroll up:
+  - Thought lines fade/slide in as they enter viewport, hold, then fade out as pushed upward before the greeting bubble arrives.
+  - AI bubbles slide from left, user bubbles from right (`translateX` + `opacity`).
+  - Portrait pixel shatter (`IntroPixelPortrait`) follows section scroll progress (`0.18–0.82` mapped to `0–1`).
 
 ### Media
 
-- Portrait sources live as an array in `intro-assets.ts` (`portraitSources: ['/assets/images/intro/portrait.png']` — note `.png` is the file currently on disk; swap/extend with `.webp` anytime). Token-based geometric fallback keeps the pixel shatter visible if loading fails.
+- Portrait sources live as an array in `intro-assets.ts` (`portraitSources: ['/assets/images/intro/portrait.png']` — swap/extend with `.webp` anytime). Token-based geometric fallback keeps the pixel shatter visible if loading fails.
 - Audio: minimal play/pause button below portrait, locale-aware (`intro-en.mp3` / `intro-id.mp3`), no autoplay, disabled while `audioReady: false`.
 
 ### Interaction / a11y
 
 - Keyboard focusable CTAs and audio button with `--color-focus-ring`.
-- Mobile & `prefers-reduced-motion` render all content statically with no pin or canvas loop.
+- Mobile & `prefers-reduced-motion` render all content statically with no sticky/scrub/canvas loop.
 - i18n via `home.intro.*` in `en.json` / `id.json`.
 
 ---

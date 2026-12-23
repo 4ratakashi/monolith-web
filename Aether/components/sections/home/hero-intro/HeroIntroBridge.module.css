@@ -34,6 +34,7 @@
   place-items: center;
   padding: clamp(1.5rem, 5vw, 4rem) clamp(1.25rem, 6vw, 5rem);
   background-color: var(--color-bg-deep);
+  border-left: 1px solid var(--color-border-subtle);
   clip-path: inset(0 0 0 100%);
   pointer-events: none;
   will-change: clip-path;
@@ -41,28 +42,47 @@
 
 .curtainInner {
   width: 100%;
-  max-width: 60rem;
+  max-width: 56rem;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  gap: clamp(1rem, 2.4vw, 1.75rem);
 }
 
-.revealLine {
-  position: relative;
-  display: inline-block;
-  max-width: 100%;
+.headingMask {
+  overflow: hidden;
+  padding-bottom: 0.1em;
 }
 
 .heading {
   margin: 0;
   color: var(--color-text-primary);
   font-family: var(--font-instrument);
-  font-size: clamp(2.25rem, 5.2vw, 4.25rem);
+  font-size: clamp(2rem, 4.6vw, 3.75rem);
   font-weight: 400;
   line-height: 1.08;
   letter-spacing: -0.02em;
   opacity: 0;
+  transform: translateY(24px);
+  clip-path: inset(0 0 100% 0);
+  will-change: transform, opacity, clip-path;
+}
+
+.revealLine {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.description {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--color-text-secondary);
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 1.7vw, 1.35rem);
+  line-height: 1.6;
   clip-path: inset(0 100% 0 0);
-  will-change: opacity, clip-path;
+  will-change: clip-path;
 }
 
 .revealBar {
@@ -75,23 +95,37 @@
   will-change: transform;
 }
 
-.staticMode .heroSlot {
+.reducedMode .heroSlot {
   position: relative;
   height: auto;
   overflow: visible;
 }
 
-.staticMode .introSlot {
+.reducedMode .introSlot {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
 }
 
-.staticMode .curtain {
+.reducedMode .curtain {
   display: none;
 }
 
-@media (max-width: 1023px), (prefers-reduced-motion: reduce) {
+@media (max-width: 1023px) {
+  .curtain {
+    padding: clamp(1.5rem, 6vw, 2.5rem) 1.25rem;
+  }
+
+  .heading {
+    font-size: clamp(1.75rem, 7vw, 2.5rem);
+  }
+
+  .description {
+    font-size: clamp(0.95rem, 4vw, 1.1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
   .heroSlot {
     position: relative;
     height: auto;
