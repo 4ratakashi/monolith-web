@@ -1,0 +1,55 @@
+.starBorder {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.875rem 1.5rem;
+  border: 0;
+  border-radius: var(--star-border-radius, 0);
+  background: var(--star-border-surface, var(--color-bg-surface));
+  color: var(--star-border-text, var(--color-text-primary));
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.25;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.starBorder::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 var(--star-border-thickness, 1px)
+    var(--star-border-track, var(--color-border-subtle));
+  pointer-events: none;
+}
+
+.light {
+  position: absolute;
+  top: -48px;
+  left: -48px;
+  z-index: -1;
+  width: calc(100% + 96px);
+  height: calc(100% + 96px);
+  pointer-events: none;
+}
+
+button.starBorder,
+a.starBorder {
+  cursor: pointer;
+}
+
+.starBorder:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.starBorder:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
