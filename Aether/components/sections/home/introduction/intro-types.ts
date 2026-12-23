@@ -1,5 +1,5 @@
 export type IntroQuestion = {
-  chunks: string[];
+  question: string;
   answer: string;
 };
 
@@ -15,17 +15,11 @@ export type IntroCopy = {
   header: string;
   photoAlt: string;
   photoPending: string;
-  typeHint: string;
-  send: string;
-  sendAria: string;
-  getInTouch: string;
-  resetAria: string;
-  thinkingLabel: string;
-  thinkingDone: string;
-  thinkingShort: string;
   thinkingSteps: string[];
   greeting: string;
   questions: IntroQuestion[];
+  viewProjects: string;
+  readOracle: string;
   audio: IntroAudioCopy;
 };
 

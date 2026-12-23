@@ -14,21 +14,36 @@ import {
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
+import type { IntroPixelPortraitController } from '@/components/sections/home/introduction/IntroPixelPortrait';
 import styles from './HeroIntroBridge.module.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export interface HeroIntroTransitionCopy {
   heading: string;
-  description: string;
+  description?: string;
+}
+
+export interface IntroTimelineElements {
+  eyebrow: HTMLElement | null;
+  titleWords: HTMLElement[];
+  media: HTMLElement | null;
+  thoughtStage: HTMLElement | null;
+  thoughtLines: HTMLElement[];
+  chatStage: HTMLElement | null;
+  chatTrack: HTMLElement | null;
+  bubbles: HTMLElement[];
+  ctaLeft: HTMLElement | null;
+  ctaRight: HTMLElement | null;
+  pixelControllerRef: RefObject<IntroPixelPortraitController | null>;
 }
 
 interface HeroIntroContextValue {
   isBridged: boolean;
-  reducedMotion: boolean;
+  staticMode: boolean;
   exitProgressRef: RefObject<number>;
   skipToIntro: () => void;
-  registerIntroAnimation: (tl: gsap.core.Timeline | null) => void;
+  registerIntroElements: (elements: IntroTimelineElements | null) => void;
 }
 
 const HeroIntroContext = createContext<HeroIntroContextValue | null>(null);
@@ -42,13 +57,26 @@ export function useIntroBridgeControl() {
 }
 
 interface LenisLike {
-  on?: (event: string, cb: () => void) => void;
-  off?: (event: string, cb: () => void) => void;
-  scrollTo?: (target: number | HTMLElement, options?: { duration?: number; immediate?: boolean }) => void;
+  scrollTo?: (
+    target: number | HTMLElement,
+    options?: { duration?: number; immediate?: boolean },
+  ) => void;
 }
 
 function getLenis(): LenisLike | undefined {
   return (window as Window & { __lenis__?: LenisLike }).__lenis__;
+}
+
+function computeTrackShift(
+  stage: HTMLElement | null,
+  track: HTMLElement | null,
+  bubble: HTMLElement | undefined,
+): number {
+  if (!stage || !track || !bubble) return 0;
+  const stageH = stage.clientHeight;
+  if (stageH <= 0) return 0;
+  const bottom = bubble.offsetTop + bubble.offsetHeight;
+  return bottom > stageH ? -(bottom - stageH) : 0;
 }
 
 export function HeroIntroBridge({
@@ -67,22 +95,22 @@ export function HeroIntroBridge({
   const introSlotRef = useRef<HTMLDivElement>(null);
   const curtainRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLParagraphElement>(null);
-  const descriptionRef = useRef<HTMLParagraphElement>(null);
   const revealBarRef = useRef<HTMLSpanElement>(null);
 
   const exitProgressRef = useRef(0);
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
-  const introTimelineRef = useRef<gsap.core.Timeline | null>(null);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const introStartRatioRef = useRef(0);
+  const introElementsRef = useRef<IntroTimelineElements | null>(null);
+  const [staticMode, setStaticMode] = useState(false);
 
-  const registerIntroAnimation = useCallback((tl: gsap.core.Timeline | null) => {
-    introTimelineRef.current = tl;
+  const registerIntroElements = useCallback((elements: IntroTimelineElements | null) => {
+    introElementsRef.current = elements;
   }, []);
 
   const skipToIntro = useCallback(() => {
     const st = scrollTriggerRef.current;
     const targetY = st
-      ? Math.max(0, st.end - 4)
+      ? Math.round(st.start + (st.end - st.start) * introStartRatioRef.current)
       : (() => {
           const el = document.getElementById('introduction');
           return el ? el.getBoundingClientRect().top + window.scrollY - 60 : 0;
@@ -105,16 +133,6 @@ export function HeroIntroBridge({
   }, []);
 
   useEffect(() => {
-    const lenis = getLenis();
-    if (!lenis?.on) return undefined;
-    const onLenisScroll = () => ScrollTrigger.update();
-    lenis.on('scroll', onLenisScroll);
-    return () => {
-      lenis.off?.('scroll', onLenisScroll);
-    };
-  }, []);
-
-  useEffect(() => {
     const onClickAnchor = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
       const anchor = target?.closest?.('a[href="#introduction"], a[href="/#introduction"]');
@@ -133,16 +151,34 @@ export function HeroIntroBridge({
       const introSlot = introSlotRef.current;
       const curtain = curtainRef.current;
       const heading = headingRef.current;
-      const description = descriptionRef.current;
       const revealBar = revealBarRef.current;
-      if (!bridge || !heroSlot || !introSlot || !curtain || !heading || !description || !revealBar) {
+      if (!bridge || !heroSlot || !introSlot || !curtain || !heading || !revealBar) {
         return;
       }
 
       const mm = gsap.matchMedia();
 
-      const buildTransition = (isMobile: boolean) => {
-        setReducedMotion(false);
+      const clearStaticIntro = () => {
+        const els = introElementsRef.current;
+        if (!els) return;
+        const targets = [
+          els.eyebrow,
+          els.media,
+          els.thoughtStage,
+          els.chatStage,
+          els.chatTrack,
+          els.ctaLeft,
+          els.ctaRight,
+          ...els.titleWords,
+          ...els.thoughtLines,
+          ...els.bubbles,
+        ].filter(Boolean) as HTMLElement[];
+        if (targets.length) gsap.set(targets, { clearProps: 'all' });
+        els.pixelControllerRef.current?.setProgress(1);
+      };
+
+      const buildMasterTimeline = () => {
+        setStaticMode(false);
         exitProgressRef.current = 0;
 
         const heroMeta = heroSlot.querySelector<HTMLElement>('[data-hero-exit="meta"]');
@@ -152,11 +188,9 @@ export function HeroIntroBridge({
         const heroCta = heroSlot.querySelector<HTMLElement>('[data-hero-exit="cta"]');
         const heroCard = heroSlot.querySelector<HTMLElement>('[data-hero-exit="card"]');
         const heroBg = heroSlot.querySelector<HTMLElement>('[data-hero-exit="bg"]');
+        const intro = introElementsRef.current;
 
-        const endDistance = isMobile ? '+=180%' : '+=270%';
         const swappedState = { active: false };
-        const introRevealedState = { active: false };
-
         const setLayerSwap = (showIntro: boolean) => {
           if (swappedState.active === showIntro) return;
           swappedState.active = showIntro;
@@ -169,150 +203,271 @@ export function HeroIntroBridge({
           }
         };
 
-        const setIntroRevealed = (revealed: boolean) => {
-          if (introRevealedState.active === revealed) return;
-          introRevealedState.active = revealed;
-          const introTl = introTimelineRef.current;
-          if (!introTl) return;
-          if (revealed) introTl.play();
-          else introTl.reverse();
-        };
-
+        // Initial states
         gsap.set(heroSlot, { opacity: 1, visibility: 'visible', pointerEvents: 'auto' });
         gsap.set(introSlot, { opacity: 0, visibility: 'hidden', pointerEvents: 'none' });
         gsap.set(curtain, { clipPath: 'inset(0 0 0 100%)' });
-        gsap.set(heading, { opacity: 0, y: 24, clipPath: 'inset(0 0 100% 0)' });
-        gsap.set(description, { clipPath: 'inset(0 100% 0 0)' });
+        gsap.set(heading, { opacity: 0, clipPath: 'inset(0 100% 0 0)' });
         gsap.set(revealBar, { scaleX: 0, transformOrigin: 'left center' });
+
+        if (intro) {
+          if (intro.eyebrow) gsap.set(intro.eyebrow, { opacity: 0, y: 16 });
+          if (intro.titleWords.length) gsap.set(intro.titleWords, { opacity: 0, y: 24 });
+          if (intro.media) gsap.set(intro.media, { opacity: 0, x: 32 });
+          if (intro.thoughtStage) gsap.set(intro.thoughtStage, { opacity: 1 });
+          if (intro.thoughtLines.length) gsap.set(intro.thoughtLines, { opacity: 0, y: 20 });
+          if (intro.chatStage) gsap.set(intro.chatStage, { opacity: 1 });
+          if (intro.chatTrack) gsap.set(intro.chatTrack, { y: 0 });
+          intro.bubbles.forEach((bubble, index) => {
+            const isUser = index > 0 && index % 2 === 1;
+            gsap.set(bubble, { opacity: 0, x: isUser ? 44 : -44 });
+          });
+          if (intro.ctaLeft) gsap.set(intro.ctaLeft, { opacity: 0, x: -36 });
+          if (intro.ctaRight) gsap.set(intro.ctaRight, { opacity: 0, x: 36 });
+          intro.pixelControllerRef.current?.setProgress(0);
+        }
 
         const tl = gsap.timeline({
           defaults: { ease: 'none' },
           scrollTrigger: {
             trigger: bridge,
             start: 'top 60px',
-            end: endDistance,
+            end: '+=560%',
             pin: true,
             pinSpacing: true,
-            scrub: 0.6,
+            scrub: 0.5,
             anticipatePin: 1,
             invalidateOnRefresh: true,
-            onUpdate: (self) => {
+            onUpdate: () => {
               const t = tl.time();
-              const scatter = Math.min(1, Math.max(0, t / 0.9));
-              exitProgressRef.current = scatter;
+              const curtainInEnd = tl.labels.curtainInEnd ?? 1.15;
+              const introStart = tl.labels.introStart ?? 2.55;
 
-              // Swap hero/intro layers only while the dark curtain covers 100% of the viewport.
-              if (t >= 1.24) setLayerSwap(true);
-              else setLayerSwap(false);
+              exitProgressRef.current = Math.min(1, Math.max(0, t / 0.9));
+              setLayerSwap(t >= curtainInEnd);
 
-              if (t >= 2.22 || self.progress >= 0.98) setIntroRevealed(true);
-              else setIntroRevealed(false);
+              // Pixel shatter runs strictly inside 45%–80% of the intro timeline (introStart + 4.5 -> + 8.0)
+              const pixelRaw = (t - (introStart + 4.5)) / 3.5;
+              const pixelProgress = Math.min(1, Math.max(0, pixelRaw));
+              introElementsRef.current?.pixelControllerRef.current?.setProgress(pixelProgress);
             },
             onLeave: () => {
               exitProgressRef.current = 1;
               setLayerSwap(true);
-              setIntroRevealed(true);
+              introElementsRef.current?.pixelControllerRef.current?.setProgress(1);
             },
             onLeaveBack: () => {
               exitProgressRef.current = 0;
               setLayerSwap(false);
-              setIntroRevealed(false);
+              introElementsRef.current?.pixelControllerRef.current?.setProgress(0);
             },
           },
         });
 
         scrollTriggerRef.current = tl.scrollTrigger ?? null;
 
-        // 1. Hero exits (0.0 -> 1.0)
+        // ── 1. Hero exit (0.00 → 0.90) ────────────────────────────────────────
+        tl.addLabel('heroExit', 0);
         if (heroMeta) {
-          tl.to(heroMeta, { opacity: 0, y: -14, duration: 0.45, ease: 'power2.in' }, 0);
+          tl.to(heroMeta, { opacity: 0, y: -14, duration: 0.42, ease: 'power2.in' }, 'heroExit');
         }
         if (heroTitle) {
           tl.to(
             heroTitle,
-            { opacity: 0, y: -24, clipPath: 'inset(0 0 100% 0)', duration: 0.65, ease: 'power2.in' },
-            0.06,
+            { opacity: 0, y: -24, clipPath: 'inset(0 0 100% 0)', duration: 0.6, ease: 'power2.in' },
+            'heroExit+=0.06',
           );
         }
         if (heroSecondary) {
-          tl.to(heroSecondary, { opacity: 0, y: -22, duration: 0.6, ease: 'power2.in' }, 0.14);
+          tl.to(heroSecondary, { opacity: 0, y: -20, duration: 0.56, ease: 'power2.in' }, 'heroExit+=0.12');
         }
         if (heroDesc) {
-          tl.to(heroDesc, { opacity: 0, y: -14, duration: 0.55, ease: 'power2.in' }, 0.2);
+          tl.to(heroDesc, { opacity: 0, y: -14, duration: 0.5, ease: 'power2.in' }, 'heroExit+=0.18');
         }
         if (heroCta) {
-          tl.to(heroCta, { opacity: 0, y: 12, duration: 0.45, ease: 'power2.in' }, 0.24);
+          tl.to(heroCta, { opacity: 0, y: 12, duration: 0.42, ease: 'power2.in' }, 'heroExit+=0.22');
         }
         if (heroCard) {
-          tl.to(
-            heroCard,
-            { opacity: 0, x: isMobile ? 0 : 72, y: isMobile ? 36 : 0, duration: 0.72, ease: 'power2.in' },
-            0.12,
-          );
+          tl.to(heroCard, { opacity: 0, x: 80, duration: 0.68, ease: 'power2.in' }, 'heroExit+=0.1');
         }
         if (heroBg) {
-          tl.to(heroBg, { opacity: 0.18, duration: 0.85, ease: 'power1.in' }, 0.15);
+          tl.to(heroBg, { opacity: 0.14, duration: 0.78, ease: 'power1.in' }, 'heroExit+=0.12');
         }
 
-        // 2. Dark curtain enters right-to-left over Hero (0.78 -> 1.24)
+        // ── 2. Dark curtain enters right → left until full (0.70 → 1.15) ──────
+        tl.addLabel('curtainIn', 0.7);
         tl.fromTo(
           curtain,
           { clipPath: 'inset(0 0 0 100%)' },
-          { clipPath: 'inset(0 0 0 0%)', duration: 0.46, ease: 'power2.inOut' },
-          0.78,
+          { clipPath: 'inset(0 0 0 0%)', duration: 0.45, ease: 'power2.inOut' },
+          'curtainIn',
         );
+        tl.addLabel('curtainInEnd', 1.15);
 
-        // 3. Interlude heading + description text block reveal (1.28 -> 2.02)
+        // ── 3. Opening text revealed via sliding color block (1.20 → 2.00) ────
+        tl.addLabel('interludeReveal', 1.2);
+        tl.to(
+          revealBar,
+          { scaleX: 1, transformOrigin: 'left center', duration: 0.28, ease: 'power2.inOut' },
+          'interludeReveal',
+        );
         tl.to(
           heading,
-          { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', duration: 0.34, ease: 'power3.out' },
-          1.28,
+          { opacity: 1, clipPath: 'inset(0 0% 0 0)', duration: 0.02 },
+          'interludeReveal+=0.28',
         );
         tl.to(
           revealBar,
-          { scaleX: 1, transformOrigin: 'left center', duration: 0.26, ease: 'power2.inOut' },
-          1.46,
+          { scaleX: 0, transformOrigin: 'right center', duration: 0.28, ease: 'power2.inOut' },
+          'interludeReveal+=0.30',
         );
-        tl.to(description, { clipPath: 'inset(0 0% 0 0)', duration: 0.04 }, 1.72);
-        tl.to(
-          revealBar,
-          { scaleX: 0, transformOrigin: 'right center', duration: 0.26, ease: 'power2.inOut' },
-          1.76,
-        );
+        tl.to(heading, { opacity: 0, duration: 0.18, ease: 'power2.in' }, 'interludeReveal+=0.68');
 
-        // 4. Dark curtain shrinks right-to-left to reveal Introduction (2.1 -> 2.65)
-        tl.to(
-          heading,
-          { opacity: 0, y: -16, duration: 0.22, ease: 'power2.in' },
-          2.08,
-        );
-        tl.to(
-          description,
-          { opacity: 0, y: -12, duration: 0.22, ease: 'power2.in' },
-          2.1,
-        );
+        // ── 4. Curtain shrinks right → left to expose Intro (2.05 → 2.55) ─────
+        tl.addLabel('curtainOut', 2.05);
         tl.to(
           curtain,
-          { clipPath: 'inset(0 100% 0 0)', duration: 0.55, ease: 'power2.inOut' },
-          2.12,
+          { clipPath: 'inset(0 100% 0 0)', duration: 0.5, ease: 'power2.inOut' },
+          'curtainOut',
         );
+
+        // ── 5. Intro sequence (0–100% = 10.0 units, strictly after curtainOut) ─
+        const introStart = 2.55;
+        tl.addLabel('introStart', introStart);
+
+        if (intro) {
+          // 0–10% (0.0 → 1.0): label 02 + title words + portrait enter
+          if (intro.eyebrow) {
+            tl.to(intro.eyebrow, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, introStart);
+          }
+          if (intro.titleWords.length) {
+            const wordStagger = Math.min(0.1, 0.55 / Math.max(1, intro.titleWords.length));
+            tl.to(
+              intro.titleWords,
+              {
+                opacity: 1,
+                y: 0,
+                duration: 0.4,
+                stagger: wordStagger,
+                ease: 'power3.out',
+              },
+              introStart + 0.12,
+            );
+          }
+          if (intro.media) {
+            tl.to(intro.media, { opacity: 1, x: 0, duration: 0.85, ease: 'power3.out' }, introStart + 0.15);
+          }
+
+          // 10–25% (1.0 → 2.5): thought lines one by one, then fade out
+          if (intro.thoughtLines.length) {
+            const thoughtCount = intro.thoughtLines.length;
+            const slotDuration = 1.35 / thoughtCount;
+            intro.thoughtLines.forEach((line, idx) => {
+              const startAt = introStart + 1.0 + idx * slotDuration;
+              tl.to(
+                line,
+                { opacity: 1, y: 0, duration: slotDuration * 0.42, ease: 'power2.out' },
+                startAt,
+              );
+              if (idx < thoughtCount - 1) {
+                tl.to(
+                  line,
+                  { opacity: 0.25, y: -8, duration: slotDuration * 0.35, ease: 'power1.out' },
+                  startAt + slotDuration * 0.65,
+                );
+              }
+            });
+          }
+          if (intro.thoughtStage) {
+            tl.to(
+              intro.thoughtStage,
+              { opacity: 0, y: -12, duration: 0.25, ease: 'power2.in' },
+              introStart + 2.25,
+            );
+          }
+
+          // 25–35% (2.5 → 3.5): AI greeting bubble (left → right)
+          const greeting = intro.bubbles[0];
+          if (greeting) {
+            tl.to(
+              greeting,
+              { opacity: 1, x: 0, duration: 0.72, ease: 'power3.out' },
+              introStart + 2.5,
+            );
+          }
+
+          // 35–80% (3.5 → 8.0): 3 Q&A pairs alternating, old bubbles push up via transform
+          const qaBubbles = intro.bubbles.slice(1);
+          if (qaBubbles.length) {
+            const step = 4.5 / qaBubbles.length;
+            qaBubbles.forEach((bubble, idx) => {
+              const startAt = introStart + 3.5 + idx * step;
+              tl.to(
+                bubble,
+                { opacity: 1, x: 0, duration: step * 0.62, ease: 'power3.out' },
+                startAt,
+              );
+              if (intro.chatTrack && intro.chatStage) {
+                tl.to(
+                  intro.chatTrack,
+                  {
+                    y: () => computeTrackShift(intro.chatStage, intro.chatTrack, bubble),
+                    duration: step * 0.55,
+                    ease: 'power2.out',
+                  },
+                  startAt,
+                );
+              }
+            });
+          }
+
+          // 80–90% (8.0 → 9.0): pixel shatter completes (handled in onUpdate), conversation dims
+          if (intro.chatStage) {
+            tl.to(
+              intro.chatStage,
+              { opacity: 0.42, duration: 0.9, ease: 'power1.out' },
+              introStart + 8.0,
+            );
+          }
+
+          // 90–100% (9.0 → 10.0): CTAs enter from sides, then hold briefly before unpin
+          if (intro.ctaLeft) {
+            tl.to(
+              intro.ctaLeft,
+              { opacity: 1, x: 0, duration: 0.55, ease: 'power3.out' },
+              introStart + 9.0,
+            );
+          }
+          if (intro.ctaRight) {
+            tl.to(
+              intro.ctaRight,
+              { opacity: 1, x: 0, duration: 0.55, ease: 'power3.out' },
+              introStart + 9.0,
+            );
+          }
+        }
+
+        // Hold marker so timeline always finishes cleanly at introStart + 10.0
+        tl.addLabel('introEnd', introStart + 10.0);
+        tl.to({}, { duration: 0.001 }, introStart + 10.0);
+
+        introStartRatioRef.current = tl.duration() > 0 ? introStart / tl.duration() : 0;
+        ScrollTrigger.refresh();
       };
 
-      mm.add('(prefers-reduced-motion: reduce)', () => {
-        setReducedMotion(true);
+      mm.add('(prefers-reduced-motion: reduce), (max-width: 1023px)', () => {
+        setStaticMode(true);
         exitProgressRef.current = 0;
         scrollTriggerRef.current = null;
+        introStartRatioRef.current = 0;
         gsap.set(heroSlot, { clearProps: 'all' });
-        gsap.set(introSlot, { opacity: 1, visibility: 'visible', pointerEvents: 'auto' });
-        introTimelineRef.current?.progress(1);
+        gsap.set(introSlot, { clearProps: 'all' });
+        gsap.set(curtain, { clearProps: 'all' });
+        clearStaticIntro();
       });
 
       mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-        buildTransition(false);
-      });
-
-      mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
-        buildTransition(true);
+        buildMasterTimeline();
       });
 
       if (window.location.hash === '#introduction') {
@@ -331,19 +486,19 @@ export function HeroIntroBridge({
   const contextValue = useMemo<HeroIntroContextValue>(
     () => ({
       isBridged: true,
-      reducedMotion,
+      staticMode,
       exitProgressRef,
       skipToIntro,
-      registerIntroAnimation,
+      registerIntroElements,
     }),
-    [reducedMotion, skipToIntro, registerIntroAnimation],
+    [staticMode, skipToIntro, registerIntroElements],
   );
 
   return (
     <HeroIntroContext.Provider value={contextValue}>
       <div
         ref={bridgeRef}
-        className={reducedMotion ? `${styles.bridge} ${styles.reducedMode}` : styles.bridge}
+        className={staticMode ? `${styles.bridge} ${styles.staticMode}` : styles.bridge}
         data-locale={locale}
       >
         <div ref={heroSlotRef} className={styles.heroSlot}>
@@ -356,14 +511,9 @@ export function HeroIntroBridge({
 
         <div ref={curtainRef} className={styles.curtain} aria-hidden="true">
           <div className={styles.curtainInner}>
-            <div className={styles.headingMask}>
+            <div className={styles.revealLine}>
               <p ref={headingRef} className={styles.heading}>
                 {copy.heading}
-              </p>
-            </div>
-            <div className={styles.revealLine}>
-              <p ref={descriptionRef} className={styles.description}>
-                {copy.description}
               </p>
               <span ref={revealBarRef} className={styles.revealBar} aria-hidden="true" />
             </div>

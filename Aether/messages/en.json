@@ -48,14 +48,6 @@
       "statement": "Aether is a portfolio space for work that joins software craft, visual systems, and digital form.",
       "photo_alt": "Introduction portrait",
       "photo_pending": "Portrait asset pending",
-      "type_hint": "Click to type",
-      "send": "Send",
-      "send_aria": "Send message",
-      "get_in_touch": "Get in touch",
-      "reset_aria": "Restart questions",
-      "thinking_label": "Thinking…",
-      "thinking_done": "Thought for",
-      "thinking_short": "Framing a clear reply…",
       "thinking_steps": [
         "Read the brief and the real constraints.",
         "Map where technology and design must meet.",
@@ -65,18 +57,20 @@
       "greeting": "Aether is a portfolio space for work that joins software craft, visual systems, and digital form. Projects start where technology, design, and expression overlap — then get refined until the interface feels deliberate, not decorative.",
       "questions": [
         {
-          "chunks": ["What kind of", " work lives", " in Aether?"],
+          "question": "What kind of work lives in Aether?",
           "answer": "Work across development, visual craft, and spatial/digital form — selected pieces that show how systems and aesthetics hold together."
         },
         {
-          "chunks": ["How do", " projects", " usually start?"],
+          "question": "How do projects usually start?",
           "answer": "From a clear problem and constraints first; then structure, interface, and visual language are shaped together so nothing feels bolted on."
         },
         {
-          "chunks": ["What should", " we talk", " about next?"],
-          "answer": "Collaborations, commissions, or technical builds where craft and clarity matter. Use Get in touch when you are ready."
+          "question": "What should we talk about next?",
+          "answer": "Collaborations, commissions, or technical builds where craft and clarity matter."
         }
       ],
+      "view_projects": "View Projects",
+      "read_oracle": "Read ORACLE",
       "audio": {
         "play": "Play",
         "pause": "Pause",

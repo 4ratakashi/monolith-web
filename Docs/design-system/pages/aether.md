@@ -462,43 +462,47 @@ The SVG particle cloud asset is acceptable when:
 
 ## 7. Home / Section 02 — Introduction
 
-**Status:** `[IMPLEMENTED — interactive layout 2026-12-21; media assets pending]`
+**Status:** `[IMPLEMENTED — full scroll-driven master timeline 2026-12-23]`
 
 ### Purpose
 
-Introduce Aether through a guided chat, portrait, and short audio note. Keep the voice general and editorial rather than a long first-person biography. Do not invent personal facts in copy.
+Introduce Aether as a single scroll-driven editorial scene transitioning directly out of Hero. Keep copy general and editorial; do not invent personal facts.
 
 ### Layout
 
-- Label `02 — INTRODUCTION` plus a short header.
-- Desktop two columns: left chat panel; right portrait (`HalftoneReveal` hover) with an audio card below.
-- Thin hairline borders, sharp corners, aligned with the hero grid language.
-- Mobile: single column — header → chat → photo → audio.
+- No card, panel, or border wrappers — elements sit directly on `--color-bg-deep`.
+- Desktop (two columns): left = header (`02 — INTRODUCTION` + title per word), thought lines, conversation, end CTAs; right = pixel-shatter portrait canvas + small play/pause audio button below (no autoplay, no `VoicePill`).
+- Removed: ghost text input, Send, Reset, and Get in touch controls.
+- Mobile (`< 1024px`) & `prefers-reduced-motion`: unpinned single column, static photo, no transition curtain.
 
-### Chat flow
+### Master timeline (`HeroIntroBridge`)
 
-1. On first viewport enter: long `ThoughtLine` (process steps) runs once.
-2. Introduction bubble appears.
-3. Input is not free-typed. Ghost text fills in 2–3 clicks, then Send enables.
-4. Question enters chat → short thinking → templated reply.
-5. Exactly three sequential questions.
-6. After the third reply: composer is replaced by **Get in touch** (`/contact`) outside the chat card, with an outline reset icon button beside it (same height).
-7. Reset restarts the three questions **without** the long thinking sequence.
-8. Chat panel height is fixed; messages scroll inside; page scroll must not trap (`overscroll-behavior: contain`).
-9. Small hint: “Click to type” / “Klik untuk mengetik”.
+Single pinned `ScrollTrigger` (`scrub: 0.5`) synced with Lenis via `gsap.ticker` (one RAF):
 
-Reuse existing `ThoughtLine` — do not rebuild.
+1. `heroExit`: hero text fades out, particles scatter, editor panel slides out.
+2. `curtainIn`: dark curtain enters right-to-left until full (layer swap happens only while covered).
+3. `interludeReveal`: opening heading (`home.hero_intro_transition.heading`) revealed by a sliding color block.
+4. `curtainOut`: curtain shrinks right-to-left.
+5. `introStart`–`introEnd` (0–100%, starts strictly after `curtainOut` finishes 100%):
+   - `0–10%`: label `02` & title per word; portrait enters.
+   - `10–25%`: large thought lines reveal one by one per scroll slice, then fade out.
+   - `25–35%`: AI greeting bubble (left → right).
+   - `35–80%`: 3 Q&A pairs alternating (AI left → right, user right → left, `translateX` + `opacity`, older messages push upward via `translateY` without internal scrollbar).
+   - `45–80%`: canvas pixel shatter (intact → shatter → reassemble).
+   - `80–90%`: pixel transition complete, conversation dims slightly.
+   - `90–100%`: "Lihat Proyek" (`/projects`) from left & "Baca ORACLE" (`#oracle-preview`) from right, brief hold before unpin.
+
+Clicking "Explore Work" scrolls to `introStart` on the master timeline.
 
 ### Media
 
-- Portrait: `HalftoneReveal` when `INTRO_ASSETS.portraitReady`; otherwise a grid placeholder.
-- Audio card: play/pause, duration, ID/EN (default follows site locale), transcript, no autoplay. Changing language stops playback.
-- Asset paths (stub until files exist): `Aether/public/assets/images/intro/portrait.webp`, `Aether/public/assets/audio/intro-{en,id}.mp3`. Flip flags in `intro-assets.ts` when ready.
+- Portrait sources live as an array in `intro-assets.ts` (`portraitSources: ['/assets/images/intro/portrait.png']` — note `.png` is the file currently on disk; swap/extend with `.webp` anytime). Token-based geometric fallback keeps the pixel shatter visible if loading fails.
+- Audio: minimal play/pause button below portrait, locale-aware (`intro-en.mp3` / `intro-id.mp3`), no autoplay, disabled while `audioReady: false`.
 
 ### Interaction / a11y
 
-- Keyboard: ghost fill via Enter/Space; Send; language toggle; play/pause; reset; contact link.
-- Respect `prefers-reduced-motion` (instant settle on thinking; static waveform).
+- Keyboard focusable CTAs and audio button with `--color-focus-ring`.
+- Mobile & `prefers-reduced-motion` render all content statically with no pin or canvas loop.
 - i18n via `home.intro.*` in `en.json` / `id.json`.
 
 ---

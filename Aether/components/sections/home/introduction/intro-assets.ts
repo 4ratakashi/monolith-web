@@ -1,5 +1,5 @@
 export const INTRO_ASSETS = {
-  portraitSrc: '/assets/images/intro/portrait.png',
+  portraitSources: ['/assets/images/intro/portrait.png'] as readonly string[],
   portraitReady: true,
   audioEn: '/assets/audio/intro-en.mp3',
   audioId: '/assets/audio/intro-id.mp3',
