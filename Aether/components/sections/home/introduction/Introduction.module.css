@@ -1,47 +1,81 @@
 .section {
   position: relative;
   width: 100%;
-  padding: clamp(5rem, 12vh, 9rem) clamp(1.25rem, 6vw, 5.5rem)
-    clamp(6rem, 16vh, 12rem);
   background-color: var(--color-bg-deep);
   color: var(--color-text-primary);
   overflow-x: clip;
+  isolation: isolate;
 }
 
-.inner {
+/* ── Subtle Outline Background Typography with Scroll Parallax ────────────── */
+
+.outlineLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: clip;
+  z-index: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding-top: clamp(3rem, 12vh, 8rem);
+}
+
+.outlineWord {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(7rem, 22vw, 20rem);
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--color-text-primary) 6%, transparent);
+  user-select: none;
+  white-space: nowrap;
+  transform: translate3d(-0.04em, 0, 0);
+  will-change: transform;
+}
+
+/* ── Aligned Two-Column Layout (top-to-bottom flush start → end) ──────────── */
+
+.columns {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: var(--spacing-content, 1440px);
   margin-inline: auto;
+  padding-inline: clamp(1.25rem, 6vw, 5.5rem);
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: clamp(2rem, 4.5vw, 5rem);
-  align-items: start;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(2rem, 4.5vw, 4.5rem);
+  align-items: stretch;
 }
-
-/* ── Left Column: natural document flow (~300–380vh total height) ─────────── */
 
 .leftColumn {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  padding-block: clamp(2.5rem, 6vh, 4.5rem) clamp(3rem, 7vh, 5rem);
 }
+
+/* ── Header (Instrument Serif) ────────────────────────────────────────────── */
 
 .headerBlock {
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
-  margin-bottom: clamp(6rem, 18vh, 14rem);
+  margin-bottom: clamp(2rem, 4.5vh, 3.25rem);
 }
 
 .header {
   margin: 0;
   color: var(--color-text-primary);
-  font-family: var(--font-monserrat);
-  font-size: clamp(1.5rem, 3.8vw, 3.5rem);
-  font-weight: bold;
-  line-height: 1.12;
-  letter-spacing: -0.05em;
-  max-width: 22ch;
+  font-family: var(--font-instrument);
+  font-size: clamp(2.15rem, 4.4vw, 3.85rem);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  max-width: 16ch;
 }
 
 .titleWord {
@@ -49,52 +83,179 @@
   will-change: transform, opacity;
 }
 
-/* ── Thought Lines: own vertical block, fades before first bubble ─────────── */
+/* ── Structural Hairline Dividers ─────────────────────────────────────────── */
 
-.thoughtBlock {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(3.5rem, 10vh, 7rem);
-  margin-bottom: clamp(8rem, 26vh, 18rem);
+.hairline {
+  width: 100%;
+  height: 1px;
+  background-color: color-mix(in srgb, var(--color-text-primary) 14%, transparent);
+  transform-origin: left center;
+  will-change: transform;
 }
 
-.thoughtLine {
-  margin: 0;
-  color: var(--color-text-primary);
-  font-family: var(--font-instrument);
-  font-size: clamp(1.45rem, 2.5vw, 2.15rem);
-  font-style: italic;
-  line-height: 1.24;
-  max-width: 26ch;
+/* ── ThoughtLine 01–04 Connected Process Rail ─────────────────────────────── */
+
+.thoughtRail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.75rem, 4vh, 2.75rem);
+  padding-block: clamp(2.5rem, 5.5vh, 3.75rem);
+}
+
+.railTrack {
+  position: absolute;
+  top: clamp(2.5rem, 5.5vh, 3.75rem);
+  bottom: clamp(2.5rem, 5.5vh, 3.75rem);
+  left: 2.35rem;
+  width: 1px;
+  background-color: color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+  pointer-events: none;
+}
+
+.railFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--color-accent-text);
+  transform-origin: top center;
+  transform: scaleY(0);
+  will-change: transform;
+}
+
+.thoughtItem {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.75rem 1.25rem minmax(0, 1fr);
+  align-items: start;
+  column-gap: 0.65rem;
   will-change: transform, opacity;
 }
 
-/* ── Conversation Bubbles (no outer card wrapper) ─────────────────────────── */
+.thoughtIndex {
+  padding-top: 0.12rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  transition: color var(--motion-base, 200ms) ease-out;
+}
+
+.thoughtItem[data-active] .thoughtIndex,
+.thoughtItem[data-settled] .thoughtIndex {
+  color: var(--color-accent-text);
+}
+
+.thoughtNode {
+  justify-self: center;
+  margin-top: 0.42rem;
+  width: 7px;
+  height: 7px;
+  border: 1px solid color-mix(in srgb, var(--color-text-primary) 35%, transparent);
+  background-color: var(--color-bg-deep);
+  transition:
+    background-color var(--motion-base, 200ms) ease-out,
+    border-color var(--motion-base, 200ms) ease-out,
+    transform var(--motion-base, 200ms) ease-out;
+}
+
+.thoughtItem[data-active] .thoughtNode {
+  border-color: var(--color-accent-text);
+  background-color: var(--color-accent-text);
+  transform: scale(1.2);
+}
+
+.thoughtItem[data-settled] .thoughtNode {
+  border-color: var(--color-accent-soft);
+  background-color: var(--color-accent-soft);
+}
+
+.thoughtContent {
+  min-width: 0;
+}
+
+.thoughtLineWidget {
+  width: 100%;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.thoughtItem :global(.thought-line__head) {
+  white-space: normal;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.thoughtItem :global(.thought-line__glyph) {
+  margin-top: 0.16em;
+}
+
+.thoughtItem :global(.thought-line__label) {
+  min-width: 0;
+  flex: 1;
+}
+
+.thoughtItem :global(.thought-line__text) {
+  width: auto;
+  max-width: 44ch;
+}
+
+/* ── Conversation Bubbles (tight rhythm, AETHER / YOU micro-labels) ───────── */
 
 .conversation {
   display: flex;
   flex-direction: column;
-  gap: clamp(3.5rem, 12vh, 8.5rem);
-  margin-bottom: clamp(6rem, 18vh, 12rem);
+  gap: clamp(2.25rem, 5.5vh, 3.75rem);
+  padding-top: clamp(2.5rem, 5.5vh, 3.75rem);
+}
+
+.messageGroupAi,
+.messageGroupUser {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-width: min(100%, 48ch);
+  will-change: transform, opacity;
+}
+
+.messageGroupAi {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.messageGroupUser {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.messageLabel {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.messageGroupUser .messageLabel {
+  color: var(--color-accent-text);
 }
 
 .messageAi,
 .messageUser {
-  max-width: min(100%, 46ch);
-  padding: clamp(1rem, 1.8vw, 1.35rem) clamp(1.15rem, 2vw, 1.5rem);
+  width: 100%;
+  padding: clamp(0.95rem, 1.5vw, 1.25rem) clamp(1.1rem, 1.8vw, 1.4rem);
   border: 1px solid color-mix(in srgb, var(--color-text-primary) 14%, transparent);
   border-radius: 0;
-  will-change: transform, opacity;
 }
 
 .messageAi {
-  align-self: flex-start;
   background-color: var(--color-bg-surface);
   color: var(--color-text-primary);
 }
 
 .messageUser {
-  align-self: flex-end;
   background-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
   border-color: color-mix(in srgb, var(--color-accent-soft) 50%, transparent);
   color: var(--color-text-primary);
@@ -104,58 +265,11 @@
 .messageUser p {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(0.975rem, 1.15vw, 1.0625rem);
+  font-size: clamp(0.95rem, 1.1vw, 1.05rem);
   line-height: 1.62;
 }
 
-/* ── End CTAs ─────────────────────────────────────────────────────────────── */
-
-.ctaRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1.25rem 2.25rem;
-  padding-block: 1rem 2rem;
-}
-
-.ctaPrimary,
-.ctaSecondary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-decoration: none;
-  border-bottom: 1px solid currentColor;
-  padding-bottom: 0.25rem;
-  will-change: transform, opacity;
-  transition:
-    color var(--motion-base, 200ms) ease-out,
-    opacity var(--motion-base, 200ms) ease-out;
-}
-
-.ctaPrimary {
-  color: var(--color-text-primary);
-}
-
-.ctaSecondary {
-  color: var(--color-accent-text);
-}
-
-.ctaPrimary:hover,
-.ctaSecondary:hover {
-  opacity: 0.72;
-}
-
-.ctaPrimary:focus-visible,
-.ctaSecondary:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 4px;
-}
-
-/* ── Right Column: sticky portrait + small audio button ───────────────────── */
+/* ── Right Column: sticky portrait full height below 60px navbar ──────────── */
 
 .rightColumn {
   align-self: stretch;
@@ -164,18 +278,19 @@
 
 .stickyMedia {
   position: sticky;
-  top: 96px;
+  top: 60px;
+  height: calc(100dvh - 60px);
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 1rem;
+  justify-content: stretch;
+  border-left: 1px solid color-mix(in srgb, var(--color-text-primary) 10%, transparent);
 }
 
 .photoWrap {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 5;
-  max-height: calc(100dvh - 180px);
+  flex: 1;
+  min-height: 0;
   overflow: visible;
 }
 
@@ -189,11 +304,21 @@
 
 .photoStatic {
   object-fit: cover;
-  object-position: center 25%;
+  object-position: center 22%;
 }
 
 .photoFallback {
   background-color: var(--color-bg-surface);
+}
+
+.audioBar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0.9rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+  background-color: var(--color-bg-deep);
 }
 
 .audioRow {
@@ -206,7 +331,7 @@
   align-items: center;
   gap: 0.45rem;
   min-height: 36px;
-  padding: 0.35rem 0;
+  padding: 0.25rem 0;
   border: none;
   background: transparent;
   color: var(--color-text-secondary);
@@ -234,44 +359,140 @@
   outline-offset: 3px;
 }
 
-/* ── Mobile & Reduced Motion: non-sticky, natural order ───────────────────── */
+/* ── Centered End CTAs (StarButton, no overflow clipping for canvas bleed) ── */
+
+.ctaDivider {
+  position: relative;
+  z-index: 1;
+  width: calc(100% - clamp(2.5rem, 12vw, 11rem));
+  max-width: var(--spacing-content, 1440px);
+  height: 1px;
+  margin-inline: auto;
+  background-color: color-mix(in srgb, var(--color-text-primary) 14%, transparent);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.ctaRow {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: var(--spacing-content, 1440px);
+  margin-inline: auto;
+  padding: clamp(3rem, 7vh, 5rem) clamp(1.25rem, 6vw, 5.5rem)
+    clamp(4.5rem, 10vh, 7rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem 2.25rem;
+}
+
+.ctaMotionSlot {
+  will-change: transform, opacity;
+}
+
+.ctaPrimary,
+.ctaSecondary {
+  min-height: 48px;
+  padding: 0.9rem 1.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.ctaPrimary {
+  padding: 0.95rem 2.25rem;
+  font-weight: 600;
+}
+
+.ctaSecondary {
+  color: var(--color-text-secondary);
+}
+
+/* ── Mobile & Reduced Motion: non-sticky, natural order, zero slide ───────── */
 
 @media (max-width: 1023px), (prefers-reduced-motion: reduce) {
-  .section {
-    padding: clamp(3.5rem, 8vw, 5.5rem) clamp(1.25rem, 6vw, 3rem);
+  .outlineLayer {
+    display: none;
   }
 
-  .inner {
+  .columns {
     grid-template-columns: 1fr;
     gap: 2.5rem;
+    padding-top: clamp(3rem, 7vw, 4.5rem);
+  }
+
+  .leftColumn {
+    padding-block: 0;
   }
 
   .headerBlock {
-    margin-bottom: 2.5rem;
+    margin-bottom: 2rem;
   }
 
-  .thoughtBlock {
-    gap: 1.5rem;
-    margin-bottom: 2.5rem;
+  .thoughtRail {
+    gap: 1.35rem;
+    padding-block: 2rem;
+  }
+
+  .railTrack {
+    top: 2rem;
+    bottom: 2rem;
+  }
+
+  .railFill {
+    transform: scaleY(1);
+  }
+
+  .thoughtItem {
+    opacity: 1;
+    transform: none;
+  }
+
+  .thoughtItem :global(.thought-line) {
+    --tl-font: 14px;
   }
 
   .conversation {
-    gap: 1.25rem;
-    margin-bottom: 2.5rem;
+    gap: 1.5rem;
+    padding-top: 2rem;
   }
 
   .stickyMedia {
     position: static;
+    height: auto;
+    border-left: none;
   }
 
   .photoWrap {
-    max-height: none;
+    flex: none;
+    aspect-ratio: 4 / 5;
     overflow: hidden;
   }
 
-  .ctaPrimary,
-  .ctaSecondary,
-  .audioPlayButton {
+  .audioBar {
+    padding-inline: 0;
+  }
+
+  .ctaDivider {
+    margin-top: 2.5rem;
+  }
+
+  .ctaRow {
+    padding-block: 2.5rem 3.5rem;
+    gap: 1.25rem;
+  }
+
+  .hairline,
+  .ctaDivider {
+    transform: none;
+  }
+
+  .audioPlayButton,
+  .thoughtIndex,
+  .thoughtNode {
     transition: none;
   }
 }

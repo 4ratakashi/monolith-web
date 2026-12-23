@@ -174,7 +174,7 @@ body {
   font-family: var(--font-body-loaded), Inter, system-ui, sans-serif;
   line-height: 1.6;
   min-height: 100dvh;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Monospace untuk elemen data */

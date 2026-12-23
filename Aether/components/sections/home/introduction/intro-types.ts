@@ -15,6 +15,9 @@ export type IntroCopy = {
   header: string;
   photoAlt: string;
   photoPending: string;
+  outlineBg: string;
+  bubbleAiLabel: string;
+  bubbleUserLabel: string;
   thinkingSteps: string[];
   greeting: string;
   questions: IntroQuestion[];

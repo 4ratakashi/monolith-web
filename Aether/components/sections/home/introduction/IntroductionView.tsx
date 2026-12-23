@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
+import ThoughtLine from '@/components/typography/thought-line/ThoughtLine';
+import StarBorder from '@/components/ui/star-button/StarButton';
 import { INTRO_ASSETS } from './intro-assets';
 import { IntroAudioCard } from './IntroAudioCard';
 import {
@@ -31,16 +33,25 @@ export function IntroductionView({
   locale: IntroLocale;
 }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const eyebrowRef = useRef<HTMLDivElement>(null);
+  const columnsRef = useRef<HTMLDivElement>(null);
+  const outlineBgRef = useRef<HTMLSpanElement>(null);
   const titleWordsRef = useRef<(HTMLSpanElement | null)[]>([]);
-  const thoughtLinesRef = useRef<(HTMLParagraphElement | null)[]>([]);
+  const dividerRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const thoughtSectionRef = useRef<HTMLDivElement>(null);
+  const thoughtLineFillRef = useRef<HTMLSpanElement>(null);
+  const thoughtItemsRef = useRef<(HTMLDivElement | null)[]>([]);
   const bubblesRef = useRef<(HTMLDivElement | null)[]>([]);
-  const ctaLeftRef = useRef<HTMLAnchorElement>(null);
-  const ctaRightRef = useRef<HTMLAnchorElement>(null);
+  const ctaLeftRef = useRef<HTMLDivElement>(null);
+  const ctaRightRef = useRef<HTMLDivElement>(null);
   const pixelControllerRef = useRef<IntroPixelPortraitController | null>(null);
   const [staticMode, setStaticMode] = useState(false);
+  const [activeThoughtIdx, setActiveThoughtIdx] = useState(-1);
+  const [settledThoughtIdx, setSettledThoughtIdx] = useState(-1);
 
-  const words = useMemo(() => copy.header.split(/\s+/).filter(Boolean), [copy.header]);
+  const words = useMemo(
+    () => copy.header.split(/\s+/).filter(Boolean),
+    [copy.header],
+  );
 
   const messages = useMemo<Message[]>(() => {
     const list: Message[] = [{ id: 'greeting', role: 'ai', text: copy.greeting }];
@@ -64,167 +75,250 @@ export function IntroductionView({
   useGSAP(
     () => {
       const section = sectionRef.current;
-      if (!section) return;
+      const columns = columnsRef.current;
+      if (!section || !columns) return;
 
       const mm = gsap.matchMedia();
 
       mm.add('(max-width: 1023px), (prefers-reduced-motion: reduce)', () => {
         setStaticMode(true);
+        setActiveThoughtIdx(-1);
+        setSettledThoughtIdx(copy.thinkingSteps.length - 1);
         pixelControllerRef.current?.setProgress(1);
       });
 
-      mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-        setStaticMode(false);
+      mm.add(
+        '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
+        () => {
+          setStaticMode(false);
+          setActiveThoughtIdx(0);
+          setSettledThoughtIdx(-1);
 
-        const eyebrow = eyebrowRef.current;
-        const titleWords = titleWordsRef.current.filter(Boolean) as HTMLElement[];
-        const thoughtLines = thoughtLinesRef.current.filter(Boolean) as HTMLElement[];
-        const bubbles = bubblesRef.current.filter(Boolean) as HTMLElement[];
-        const ctaLeft = ctaLeftRef.current;
-        const ctaRight = ctaRightRef.current;
+          const outlineBg = outlineBgRef.current;
+          const titleWords = titleWordsRef.current.filter(
+            Boolean,
+          ) as HTMLElement[];
+          const dividers = dividerRefs.current.filter(Boolean) as HTMLElement[];
+          const thoughtSection = thoughtSectionRef.current;
+          const thoughtFill = thoughtLineFillRef.current;
+          const thoughtItems = thoughtItemsRef.current.filter(
+            Boolean,
+          ) as HTMLElement[];
+          const bubbles = bubblesRef.current.filter(Boolean) as HTMLElement[];
+          const ctaLeft = ctaLeftRef.current;
+          const ctaRight = ctaRightRef.current;
 
-        // 1. Header eyebrow + title words
-        if (eyebrow) {
-          gsap.fromTo(
-            eyebrow,
-            { opacity: 0, y: 18 },
-            {
-              opacity: 1,
-              y: 0,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: eyebrow,
-                start: 'top 88%',
-                end: 'top 64%',
-                scrub: 0.4,
-                invalidateOnRefresh: true,
+          if (outlineBg) {
+            gsap.fromTo(
+              outlineBg,
+              { yPercent: -12 },
+              {
+                yPercent: 22,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: columns,
+                  start: 'top 60px',
+                  end: 'bottom bottom',
+                  scrub: 0.6,
+                  invalidateOnRefresh: true,
+                },
               },
-            },
-          );
-        }
-
-        if (titleWords.length) {
-          gsap.fromTo(
-            titleWords,
-            { opacity: 0, y: 24 },
-            {
-              opacity: 1,
-              y: 0,
-              stagger: 0.08,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: titleWords[0],
-                start: 'top 86%',
-                end: 'top 56%',
-                scrub: 0.4,
-                invalidateOnRefresh: true,
-              },
-            },
-          );
-        }
-
-        // 2. Thought lines: appear one by one, then fade out as pushed upward
-        thoughtLines.forEach((line) => {
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: line,
-              start: 'top 84%',
-              end: 'top 16%',
-              scrub: 0.4,
-              invalidateOnRefresh: true,
-            },
-          });
-          tl.fromTo(
-            line,
-            { opacity: 0, y: 28 },
-            { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' },
-          )
-            .to(line, { opacity: 1, y: 0, duration: 0.38 })
-            .to(line, { opacity: 0, y: -20, duration: 0.32, ease: 'power2.in' });
-        });
-
-        // 3. Conversation bubbles (AI left -> right, User right -> left)
-        bubbles.forEach((bubble, index) => {
-          const isUser = index > 0 && index % 2 === 1;
-          gsap.fromTo(
-            bubble,
-            { opacity: 0, x: isUser ? 48 : -48 },
-            {
-              opacity: 1,
-              x: 0,
-              ease: 'power3.out',
-              scrollTrigger: {
-                trigger: bubble,
-                start: 'top 85%',
-                end: 'top 54%',
-                scrub: 0.5,
-                invalidateOnRefresh: true,
-              },
-            },
-          );
-        });
-
-        // 4. End CTAs (left & right)
-        if (ctaLeft) {
-          gsap.fromTo(
-            ctaLeft,
-            { opacity: 0, x: -40 },
-            {
-              opacity: 1,
-              x: 0,
-              ease: 'power3.out',
-              scrollTrigger: {
-                trigger: ctaLeft,
-                start: 'top 90%',
-                end: 'top 66%',
-                scrub: 0.45,
-                invalidateOnRefresh: true,
-              },
-            },
-          );
-        }
-
-        if (ctaRight) {
-          gsap.fromTo(
-            ctaRight,
-            { opacity: 0, x: 40 },
-            {
-              opacity: 1,
-              x: 0,
-              ease: 'power3.out',
-              scrollTrigger: {
-                trigger: ctaRight,
-                start: 'top 90%',
-                end: 'top 66%',
-                scrub: 0.45,
-                invalidateOnRefresh: true,
-              },
-            },
-          );
-        }
-
-        // 5. Sticky portrait pixel shatter scrubbed by section progress
-        pixelControllerRef.current?.setProgress(0);
-        ScrollTrigger.create({
-          trigger: section,
-          start: 'top 60px',
-          end: 'bottom bottom',
-          scrub: true,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            const mapped = (self.progress - 0.18) / 0.64;
-            pixelControllerRef.current?.setProgress(
-              Math.min(1, Math.max(0, mapped)),
             );
-          },
-          onLeave: () => pixelControllerRef.current?.setProgress(1),
-          onLeaveBack: () => pixelControllerRef.current?.setProgress(0),
-        });
-      });
+          }
+
+          if (titleWords.length) {
+            gsap.fromTo(
+              titleWords,
+              { y: 0, opacity: 1 },
+              {
+                y: -14,
+                opacity: 0.85,
+                stagger: 0.03,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: columns,
+                  start: 'top 60px',
+                  end: 'top -26%',
+                  scrub: 0.4,
+                  invalidateOnRefresh: true,
+                },
+              },
+            );
+          }
+
+          dividers.forEach((line) => {
+            gsap.fromTo(
+              line,
+              { scaleX: 0 },
+              {
+                scaleX: 1,
+                ease: 'power2.out',
+                scrollTrigger: {
+                  trigger: line,
+                  start: 'top 90%',
+                  end: 'top 65%',
+                  scrub: 0.45,
+                  invalidateOnRefresh: true,
+                },
+              },
+            );
+          });
+
+          if (thoughtSection && thoughtItems.length > 0) {
+            const totalSteps = thoughtItems.length;
+
+            if (thoughtFill) {
+              gsap.fromTo(
+                thoughtFill,
+                { scaleY: 0 },
+                {
+                  scaleY: 1,
+                  ease: 'none',
+                  scrollTrigger: {
+                    trigger: thoughtSection,
+                    start: 'top 68%',
+                    end: 'bottom 46%',
+                    scrub: 0.35,
+                    invalidateOnRefresh: true,
+                  },
+                },
+              );
+            }
+
+            thoughtItems.forEach((item, index) => {
+              gsap.fromTo(
+                item,
+                {
+                  opacity: index === 0 ? 1 : 0.22,
+                  x: index === 0 ? 0 : -18,
+                },
+                {
+                  opacity: 1,
+                  x: 0,
+                  ease: 'power2.out',
+                  scrollTrigger: {
+                    trigger: item,
+                    start: 'top 80%',
+                    end: 'top 56%',
+                    scrub: 0.35,
+                    invalidateOnRefresh: true,
+                  },
+                },
+              );
+            });
+
+            ScrollTrigger.create({
+              trigger: thoughtSection,
+              start: 'top 68%',
+              end: 'bottom 42%',
+              scrub: true,
+              invalidateOnRefresh: true,
+              onUpdate: (self) => {
+                const scaled = self.progress * totalSteps;
+                const current = Math.min(totalSteps - 1, Math.floor(scaled));
+                const settled =
+                  self.progress >= 0.96
+                    ? totalSteps - 1
+                    : Math.max(-1, current - 1);
+                setActiveThoughtIdx(self.progress >= 0.96 ? -1 : current);
+                setSettledThoughtIdx(settled);
+              },
+              onLeave: () => {
+                setActiveThoughtIdx(-1);
+                setSettledThoughtIdx(totalSteps - 1);
+              },
+              onLeaveBack: () => {
+                setActiveThoughtIdx(0);
+                setSettledThoughtIdx(-1);
+              },
+            });
+          }
+
+          bubbles.forEach((bubble, index) => {
+            const isUser = index > 0 && index % 2 === 1;
+            gsap.fromTo(
+              bubble,
+              { opacity: 0, x: isUser ? 42 : -42, y: 12 },
+              {
+                opacity: 1,
+                x: 0,
+                y: 0,
+                ease: 'power3.out',
+                scrollTrigger: {
+                  trigger: bubble,
+                  start: 'top 88%',
+                  end: 'top 60%',
+                  scrub: 0.45,
+                  invalidateOnRefresh: true,
+                },
+              },
+            );
+          });
+
+          if (ctaLeft) {
+            gsap.fromTo(
+              ctaLeft,
+              { opacity: 0, x: -48 },
+              {
+                opacity: 1,
+                x: 0,
+                ease: 'power3.out',
+                scrollTrigger: {
+                  trigger: ctaLeft,
+                  start: 'top 94%',
+                  end: 'top 74%',
+                  scrub: 0.4,
+                  invalidateOnRefresh: true,
+                },
+              },
+            );
+          }
+
+          if (ctaRight) {
+            gsap.fromTo(
+              ctaRight,
+              { opacity: 0, x: 48 },
+              {
+                opacity: 1,
+                x: 0,
+                ease: 'power3.out',
+                scrollTrigger: {
+                  trigger: ctaRight,
+                  start: 'top 94%',
+                  end: 'top 74%',
+                  scrub: 0.4,
+                  invalidateOnRefresh: true,
+                },
+              },
+            );
+          }
+
+          pixelControllerRef.current?.setProgress(0);
+          ScrollTrigger.create({
+            trigger: columns,
+            start: 'top 60px',
+            end: 'bottom bottom',
+            scrub: true,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const mapped = (self.progress - 0.08) / 0.84;
+              pixelControllerRef.current?.setProgress(
+                Math.min(1, Math.max(0, mapped)),
+              );
+            },
+            onLeave: () => pixelControllerRef.current?.setProgress(1),
+            onLeaveBack: () => pixelControllerRef.current?.setProgress(0),
+          });
+        },
+      );
 
       return () => mm.revert();
     },
-    { scope: sectionRef, dependencies: [locale], revertOnUpdate: true },
+    {
+      scope: sectionRef,
+      dependencies: [locale, copy.thinkingSteps.length],
+      revertOnUpdate: true,
+    },
   );
 
   return (
@@ -234,10 +328,16 @@ export function IntroductionView({
       className={styles.section}
       aria-labelledby="introduction-heading"
     >
-      <div className={styles.inner}>
+      <div className={styles.outlineLayer} aria-hidden="true">
+        <span ref={outlineBgRef} className={styles.outlineWord}>
+          {copy.outlineBg}
+        </span>
+      </div>
+
+      <div ref={columnsRef} className={styles.columns}>
         <div className={styles.leftColumn}>
           <header className={styles.headerBlock}>
-            <div ref={eyebrowRef} className={shared.eyebrow}>
+            <div className={shared.eyebrow}>
               <span className={shared.eyebrowIndex}>{copy.index}</span>
               <span className={shared.eyebrowLine} aria-hidden="true" />
               <span>{copy.label}</span>
@@ -259,51 +359,92 @@ export function IntroductionView({
             </h2>
           </header>
 
-          <div className={styles.thoughtBlock}>
-            {copy.thinkingSteps.map((step, index) => (
-              <p
-                key={`${locale}-t-${index}`}
-                ref={(el) => {
-                  thoughtLinesRef.current[index] = el;
-                }}
-                className={styles.thoughtLine}
-              >
-                {step}
-              </p>
-            ))}
+          <div
+            ref={(el) => {
+              dividerRefs.current[0] = el;
+            }}
+            className={styles.hairline}
+            aria-hidden="true"
+          />
+
+          <div ref={thoughtSectionRef} className={styles.thoughtRail}>
+            <span className={styles.railTrack} aria-hidden="true">
+              <span ref={thoughtLineFillRef} className={styles.railFill} />
+            </span>
+
+            {copy.thinkingSteps.map((step, index) => {
+              const stepNumber = String(index + 1).padStart(2, '0');
+              const isWorking = !staticMode && index === activeThoughtIdx;
+              const isSettled = staticMode || index <= settledThoughtIdx;
+
+              return (
+                <div
+                  key={`${locale}-t-${index}`}
+                  ref={(el) => {
+                    thoughtItemsRef.current[index] = el;
+                  }}
+                  className={styles.thoughtItem}
+                  data-active={isWorking ? '' : undefined}
+                  data-settled={isSettled ? '' : undefined}
+                >
+                  <span className={styles.thoughtIndex}>{stepNumber}</span>
+                  <span className={styles.thoughtNode} aria-hidden="true" />
+                  <div className={styles.thoughtContent}>
+                    <ThoughtLine
+                      label={step}
+                      doneLabel={step}
+                      working={isWorking}
+                      glyph="sparkle"
+                      color="var(--color-text-primary)"
+                      glyphColor="var(--color-accent-text)"
+                      fontSize={15}
+                      collapsible={false}
+                      collapseOnSettle={false}
+                      showTimer={false}
+                      shimmer={true}
+                      shimmerDuration={2}
+                      breathPeriod={1.8}
+                      breathDepth={0.42}
+                      settleDuration={320}
+                      settleBlur={1.5}
+                      className={styles.thoughtLineWidget}
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
+
+          <div
+            ref={(el) => {
+              dividerRefs.current[1] = el;
+            }}
+            className={styles.hairline}
+            aria-hidden="true"
+          />
 
           <div className={styles.conversation}>
-            {messages.map((msg, index) => (
-              <div
-                key={`${locale}-${msg.id}`}
-                ref={(el) => {
-                  bubblesRef.current[index] = el;
-                }}
-                className={
-                  msg.role === 'user' ? styles.messageUser : styles.messageAi
-                }
-              >
-                <p>{msg.text}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className={styles.ctaRow}>
-            <Link
-              ref={ctaLeftRef}
-              href="/projects"
-              className={styles.ctaPrimary}
-            >
-              {copy.viewProjects}
-            </Link>
-            <a
-              ref={ctaRightRef}
-              href="#oracle-preview"
-              className={styles.ctaSecondary}
-            >
-              {copy.readOracle}
-            </a>
+            {messages.map((msg, index) => {
+              const isUser = msg.role === 'user';
+              return (
+                <div
+                  key={`${locale}-${msg.id}`}
+                  ref={(el) => {
+                    bubblesRef.current[index] = el;
+                  }}
+                  className={
+                    isUser ? styles.messageGroupUser : styles.messageGroupAi
+                  }
+                >
+                  <span className={styles.messageLabel}>
+                    {isUser ? copy.bubbleUserLabel : copy.bubbleAiLabel}
+                  </span>
+                  <div className={isUser ? styles.messageUser : styles.messageAi}>
+                    <p>{msg.text}</p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
@@ -315,9 +456,63 @@ export function IntroductionView({
               staticMode={staticMode}
               controllerRef={pixelControllerRef}
             />
-            <IntroAudioCard copy={copy.audio} locale={locale} />
+            <div className={styles.audioBar}>
+              <IntroAudioCard copy={copy.audio} locale={locale} />
+            </div>
           </div>
         </aside>
+      </div>
+
+      <div
+        ref={(el) => {
+          dividerRefs.current[2] = el;
+        }}
+        className={styles.ctaDivider}
+        aria-hidden="true"
+      />
+
+      <div className={styles.ctaRow}>
+        <div ref={ctaLeftRef} className={styles.ctaMotionSlot}>
+          <StarBorder
+            as={Link}
+            href="/projects"
+            className={styles.ctaPrimary}
+            radius={0}
+            thickness={1}
+            stars={2}
+            glow={0.9}
+            sparkle={true}
+            trailLength={0.42}
+            duration={3.2}
+            hover="lap"
+            color="var(--color-accent-text)"
+            trailColor="var(--color-accent)"
+            backgroundColor="var(--color-bg-surface)"
+            textColor="var(--color-text-primary)"
+            borderColor="var(--color-accent-soft)"
+          >
+            {copy.viewProjects}
+          </StarBorder>
+        </div>
+
+        <div ref={ctaRightRef} className={styles.ctaMotionSlot}>
+          <StarBorder
+            as="a"
+            href="#oracle-preview"
+            className={styles.ctaSecondary}
+            radius={0}
+            thickness={1}
+            stars={1}
+            glow={0.35}
+            sparkle={false}
+            trailLength={0.2}
+            duration={5.6}
+            hover="reveal"
+            theme="dark"
+          >
+            {copy.readOracle}
+          </StarBorder>
+        </div>
       </div>
     </section>
   );

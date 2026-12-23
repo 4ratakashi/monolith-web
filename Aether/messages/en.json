@@ -70,6 +70,9 @@
       ],
       "view_projects": "View Projects",
       "read_oracle": "Read ORACLE",
+      "outline_bg": "INTRO",
+      "bubble_ai_label": "AETHER",
+      "bubble_user_label": "YOU",
       "audio": {
         "play": "Play",
         "pause": "Pause",
