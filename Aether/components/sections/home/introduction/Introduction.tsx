@@ -25,11 +25,6 @@ export async function Introduction() {
     questions,
     viewProjects: t('view_projects'),
     readOracle: t('read_oracle'),
-    audio: {
-      play: t('audio.play'),
-      pause: t('audio.pause'),
-      pending: t('audio.pending'),
-    },
   };
 
   return (

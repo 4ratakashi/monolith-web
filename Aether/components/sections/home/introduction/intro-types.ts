@@ -3,12 +3,6 @@ export type IntroQuestion = {
   answer: string;
 };
 
-export type IntroAudioCopy = {
-  play: string;
-  pause: string;
-  pending: string;
-};
-
 export type IntroCopy = {
   index: string;
   label: string;
@@ -23,7 +17,6 @@ export type IntroCopy = {
   questions: IntroQuestion[];
   viewProjects: string;
   readOracle: string;
-  audio: IntroAudioCopy;
 };
 
 export type IntroLocale = 'en' | 'id';

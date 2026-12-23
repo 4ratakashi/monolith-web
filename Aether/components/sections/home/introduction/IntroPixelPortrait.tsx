@@ -8,8 +8,8 @@ export interface IntroPixelPortraitController {
 }
 
 const DPR_CAP = 2;
-const BLOCK_GRID_COLS = 22;
-const BLOCK_GRID_ROWS = 28;
+const BLOCK_GRID_COLS = 16;
+const BLOCK_GRID_ROWS = 20;
 
 interface BlockMeta {
   col: number;
@@ -185,7 +185,7 @@ export function IntroPixelPortrait({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cssWidth, cssHeight);
 
-      if (breakAmount <= 0.002) {
+      if (breakAmount <= 0.004) {
         ctx.drawImage(sourceCanvas, 0, 0, cssWidth, cssHeight);
         return;
       }
@@ -194,8 +194,12 @@ export function IntroPixelPortrait({
       const cellH = cssHeight / BLOCK_GRID_ROWS;
       const srcCellW = sourceCanvas.width / BLOCK_GRID_COLS;
       const srcCellH = sourceCanvas.height / BLOCK_GRID_ROWS;
-      const scatterScale = Math.min(cssWidth, cssHeight) * 0.14;
-      const shrinkage = 1 - breakAmount * 0.18;
+      const scatterScale = Math.min(cssWidth, cssHeight) * 0.13;
+      const shrinkage = 1 - breakAmount * 0.16;
+      const drawW = cellW * shrinkage;
+      const drawH = cellH * shrinkage;
+      const halfDrawW = -drawW / 2;
+      const halfDrawH = -drawH / 2;
 
       for (let i = 0; i < BLOCKS.length; i++) {
         const block = BLOCKS[i];
@@ -205,8 +209,8 @@ export function IntroPixelPortrait({
         const ty = block.dy * scatterScale * breakAmount;
         const angle = block.rot * breakAmount;
         const alpha = Math.max(
-          0.18,
-          1 - Math.max(0, breakAmount - block.fadeStart) * 0.95,
+          0.2,
+          1 - Math.max(0, breakAmount - block.fadeStart) * 0.9,
         );
 
         ctx.save();
@@ -219,10 +223,10 @@ export function IntroPixelPortrait({
           block.row * srcCellH,
           srcCellW,
           srcCellH,
-          (-cellW * shrinkage) / 2,
-          (-cellH * shrinkage) / 2,
-          cellW * shrinkage,
-          cellH * shrinkage,
+          halfDrawW,
+          halfDrawH,
+          drawW,
+          drawH,
         );
         ctx.restore();
       }
@@ -250,7 +254,7 @@ export function IntroPixelPortrait({
       controllerRef.current = {
         setProgress: (next: number) => {
           const clamped = Math.min(1, Math.max(0, next));
-          if (Math.abs(clamped - progressRef.current) < 0.0005) return;
+          if (Math.abs(clamped - progressRef.current) < 0.0015) return;
           progressRef.current = clamped;
           scheduleDraw();
         },

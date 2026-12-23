@@ -474,32 +474,32 @@ Introduce Aether as a scroll-driven editorial section in normal document flow af
 - **No pin on Introduction.** Elements sit in normal document flow with `body { overflow-x: clip }` (changed from `overflow-x: hidden` so `position: sticky` works reliably).
 - Subtle outline background typography (`INTRO`, `aria-hidden="true"`) uses low-opacity token stroke with smooth scrubbed vertical parallax.
 - Desktop (two columns aligned top-to-bottom in `.columns` with `align-items: stretch`, followed by a centered full-width `.ctaRow`):
-  - Left: eyebrow (`02 — INTRODUCTION`) + **Instrument Serif** title → hairline divider → **ThoughtLine 01–04 connected rail** (original `ThoughtLine` reused, ~15px font size, vertical rail line drawn via `scaleY` on scroll) → hairline divider → AI greeting bubble + 3 Q&A bubble pairs with small mono labels `AETHER` (left) and `YOU` (right).
-  - Right: `position: sticky; top: 60px; height: calc(100dvh - 60px)` full-height pixel-shatter portrait canvas (`IntroPixelPortrait`) with slim integrated play/pause audio bar flush at the bottom. Both columns start and finish at the exact same vertical lines.
-  - Bottom `.ctaRow` (full width, **centered** below `.columns`, no `overflow: hidden` so `StarBorder` canvas bleed is never clipped): `View Projects` (`/projects`, primary full star effect, slides from left) and `Read ORACLE` (`#oracle-preview`, secondary calm star effect, slides from right) using `Aether/components/ui/star-button/StarButton.tsx`.
+  - Left: eyebrow (`02 — INTRODUCTION`) + **Instrument Serif** title → hairline divider → **ThoughtLine 01–04 connected rail** (original `ThoughtLine` reused, ~15px font size, vertical rail line drawn via `scaleY` on scroll, icon transitions **pending dot → spinning loader (`working`) → checkmark (`settled`)**) → hairline divider → AI greeting bubble + 3 Q&A bubble pairs with small mono labels `AETHER` (left) and `YOU` (right).
+  - Right: full-height pixel-shatter portrait canvas (`IntroPixelPortrait`, `height: calc(100dvh - 60px)`) pinned smoothly via GPU `translate3d` scrubbed strictly after `HeroIntroBridge.end` (zero CSS sticky reparenting glitch; audio bar removed). Both columns start and finish at the exact same vertical lines.
+  - Bottom `.ctaRow` (full width, **centered** below `.columns`, no `overflow: hidden` so `StarBorder` canvas bleed is never clipped): `View Projects` (`/projects`, primary subtle token gradient with calm `glow={0.42}`, slides from left) and `Read ORACLE` (`#oracle-preview`, secondary calm star effect `glow={0.28}`, slides from right) using `Aether/components/ui/star-button/StarButton.tsx`.
 - Mobile (`< 1024px`) & `prefers-reduced-motion`: single column, non-sticky static portrait, no outline parallax, no horizontal slide motion, all content and settled `ThoughtLine` steps visible immediately.
 
 ### Scroll behavior
 
 - `HeroIntroBridge` remains untouched (`refreshPriority: 1`, `end: '+=270%'` desktop / `+=180%` mobile).
-- Section-level triggers anchor to `columns` with `start: 'top 60px'` so animations only progress after the Hero → Intro pin releases.
+- **Single master ScrollTrigger** (`id: 'aether-intro-master'`, `refreshPriority: -1`) starts strictly at `getBridgeEnd()` so **no Introduction animation runs behind the Hero → Intro curtain**.
 - Lenis remains synced to `gsap.ticker` (one RAF loop) with `ScrollTrigger.update` and `ScrollTrigger.refresh()` after `document.fonts.ready`.
 - Every animation reverses cleanly on scroll up:
   - Hairline dividers sweep `scaleX(0 → 1)`.
-  - ThoughtLine rail draws `scaleY(0 → 1)`; steps toggle `working` (shimmer + breath + sparkle) → settled as scroll passes through them.
+  - ThoughtLine rail draws `scaleY(0 → 1)`; steps transition **pending → loading (`working`, shimmer + breath) → checkmark (`settled`)**.
   - AI bubbles slide from left, `YOU` bubbles from right.
-  - Portrait pixel shatter (`IntroPixelPortrait`) follows `.columns` scroll progress (`0.08–0.92` mapped to `0–1`, crisp at start and end).
+  - Portrait translates `0 → maxShift` smoothly and pixel shatter (`IntroPixelPortrait`, 16×20 optimized grid) follows progress (`0.08–0.92` mapped to `0–1`, crisp at start and end).
   - Centered `StarBorder` CTAs enter from left (`View Projects`) and right (`Read Oracle`).
 
 ### Media
 
 - Portrait sources live as an array in `intro-assets.ts` (`portraitSources: ['/assets/images/intro/portrait.png']` — swap/extend with `.webp` anytime). Token-based geometric fallback keeps the pixel shatter visible if loading fails.
-- Audio: minimal play/pause button inside the slim bottom bar of the sticky portrait column, locale-aware (`intro-en.mp3` / `intro-id.mp3`), no autoplay, disabled while `audioReady: false`.
+- Audio feature removed from Section 02 Introduction (`IntroAudioCard.tsx` deleted) to keep scroll motion and visual framing clean.
 
 ### Interaction / a11y
 
-- Keyboard focusable `StarBorder` CTAs and audio button with `--color-focus-ring`.
-- Mobile & `prefers-reduced-motion` render all content statically with no sticky/scrub/canvas loop.
+- Keyboard focusable `StarBorder` CTAs with `--color-focus-ring`.
+- Mobile & `prefers-reduced-motion` render all content statically with no transform-pin/scrub/canvas loop.
 - i18n via `home.intro.*` in `en.json` / `id.json` (including `outline_bg`, `bubble_ai_label`, `bubble_user_label`).
 
 ---

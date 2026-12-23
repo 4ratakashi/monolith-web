@@ -189,7 +189,35 @@
 }
 
 .thoughtItem :global(.thought-line__glyph) {
-  margin-top: 0.16em;
+  margin-top: 0.14em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.glyphSpin {
+  animation: introGlyphSpin 1s linear infinite;
+}
+
+.glyphDone {
+  color: var(--color-accent-text);
+}
+
+.glyphPending {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--color-text-muted) 65%, transparent);
+}
+
+@keyframes introGlyphSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .thoughtItem :global(.thought-line__label) {
@@ -269,21 +297,21 @@
   line-height: 1.62;
 }
 
-/* ── Right Column: sticky portrait full height below 60px navbar ──────────── */
+/* ── Right Column: GPU-translated full-height portrait (zero sticky glitch) ─ */
 
 .rightColumn {
   align-self: stretch;
   min-width: 0;
+  position: relative;
 }
 
 .stickyMedia {
-  position: sticky;
-  top: 60px;
   height: calc(100dvh - 60px);
   display: flex;
   flex-direction: column;
   justify-content: stretch;
   border-left: 1px solid color-mix(in srgb, var(--color-text-primary) 10%, transparent);
+  will-change: transform;
 }
 
 .photoWrap {
@@ -309,54 +337,6 @@
 
 .photoFallback {
   background-color: var(--color-bg-surface);
-}
-
-.audioBar {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.6rem 0.9rem;
-  border-top: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
-  background-color: var(--color-bg-deep);
-}
-
-.audioRow {
-  display: flex;
-  align-items: center;
-}
-
-.audioPlayButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 36px;
-  padding: 0.25rem 0;
-  border: none;
-  background: transparent;
-  color: var(--color-text-secondary);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition:
-    color var(--motion-base, 200ms) ease-out,
-    opacity var(--motion-base, 200ms) ease-out;
-}
-
-.audioPlayButton:hover:not(:disabled) {
-  color: var(--color-text-primary);
-}
-
-.audioPlayButton:disabled {
-  opacity: 0.42;
-  cursor: not-allowed;
-}
-
-.audioPlayButton:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 3px;
 }
 
 /* ── Centered End CTAs (StarButton, no overflow clipping for canvas bleed) ── */
@@ -405,6 +385,12 @@
 .ctaPrimary {
   padding: 0.95rem 2.25rem;
   font-weight: 600;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-accent) 24%, var(--color-bg-surface)) 0%,
+    var(--color-bg-surface) 58%,
+    color-mix(in srgb, var(--color-accent-soft) 18%, var(--color-bg-surface)) 100%
+  );
 }
 
 .ctaSecondary {
@@ -461,8 +447,8 @@
   }
 
   .stickyMedia {
-    position: static;
     height: auto;
+    transform: none;
     border-left: none;
   }
 
@@ -470,10 +456,6 @@
     flex: none;
     aspect-ratio: 4 / 5;
     overflow: hidden;
-  }
-
-  .audioBar {
-    padding-inline: 0;
   }
 
   .ctaDivider {
@@ -490,9 +472,12 @@
     transform: none;
   }
 
-  .audioPlayButton,
   .thoughtIndex,
   .thoughtNode {
     transition: none;
+  }
+
+  .glyphSpin {
+    animation: none;
   }
 }
