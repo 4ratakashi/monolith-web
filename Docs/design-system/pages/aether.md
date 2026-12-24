@@ -599,7 +599,7 @@ Use consistent row height, typographic weight, and copy depth for all four disci
 
 ## 10. Home / Section 05 — Oracle Preview
 
-**Status:** `[PHASE 1 IMPLEMENTED — Foundation, StackCover & Title FLIP 2026-12-24]` (Fase 2 deskripsi + laser, Fase 3 artikel)
+**Status:** `[PHASE 1 & 2 IMPLEMENTED — Foundation, Title FLIP, Scroll Description & LaserFlow 2026-12-24]` (Fase 3 artikel)
 
 ### Purpose
 
@@ -617,6 +617,17 @@ Oracle is the place for technical articles, problem-solving write-ups, and docum
   - Entry reveal: centered icon fades/lifts in, followed by per-word bottom-to-top reveal (`clip-path` + `translate3d`).
   - After a brief scroll pause (`progress >= 0.22`), a non-scrub CSS FLIP transition (`600ms cubic-bezier(0.76, 0, 0.24, 1)`) moves both words and the icon simultaneously to the final left-column stack (`"Introducing"` top row, `"Oracle"` + icon bottom row) without fading out/in. Scrolling up reverses smoothly; `ResizeObserver` and font-ready recompute offsets.
 - **Mobile (`< 1024px`) & `prefers-reduced-motion: reduce`:** static left-aligned final layout in normal document flow without sticky or transform offsets.
+
+### Phase 2 — Description & Laser (Implemented)
+
+- **Description (`OraclePreviewDescription.tsx`):** localized copy (`home.oracle_preview.intro_description` in EN/ID) placed in `.descriptionSlot` below the docked title. Words wrap with `white-space: nowrap` so they never break mid-word; characters light up strictly via `opacity` (`0.2 → 1`) driven imperatively from scroll progress (`0.30–0.72`). Screen readers read a single intact sentence (`.srOnly` + `aria-hidden` on split spans).
+- **Laser (`LaserFlow.tsx` + `OraclePreviewLaser.tsx`):** `LaserFlow,module.css` renamed to `LaserFlow.css` and imported cleanly. Extended `LaserFlow.tsx` with optional imperative `controlRef` (`drop`, `bloom`, `flash`, `beam`) and `onUnavailable` fallback callback. Runtime color is read from `--color-accent-text` (no hardcoded hex in Oracle Preview components); `surfaceRef` tracks the empty right-column card across resize (`ResizeObserver`).
+- **Card & scroll timeline (existing `ScrollTrigger` `aether-oracle-preview-stage`, `refreshPriority: -5`, `.stageTrack` `340vh` desktop):**
+  - `0.00–0.22`: Phase 1 unchanged (centered reveal → FLIP dock to left column).
+  - `0.30–0.72`: Description lights char-by-char in sync with the laser dropping from top edge to the card's top border.
+  - `0.72–0.86`: Card top edge glows via token gradient (`--color-accent-text` / `--color-atmosphere`) + laser bloom/flash.
+  - `0.86–1.00`: Laser beam dims (`beam → 0.08`) leaving a soft top-edge glow ready for Phase 3 article previews.
+- **Fallback & performance:** DPR capped at 2, pauses offscreen/hidden tab, disposes WebGL on unmount. On mobile `< 1024px`, `prefers-reduced-motion: reduce`, or WebGL2 failure, no moving laser mounts, description renders at full opacity, and the sharp-cornered empty card (`--color-bg-surface`, hairline `--color-border-strong`) remains visible.
 
 ### Content
 

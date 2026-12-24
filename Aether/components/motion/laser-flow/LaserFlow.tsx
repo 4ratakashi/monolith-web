@@ -2,7 +2,18 @@
 
 import { useEffect, useRef, type HTMLAttributes, type RefObject } from 'react';
 
-import './LaserFlow.module.css';
+import './LaserFlow.css';
+
+export interface LaserFlowScrollState {
+  drop: number;
+  bloom: number;
+  flash: number;
+  beam: number;
+}
+
+export interface LaserFlowHandle {
+  setScrollState: (state: LaserFlowScrollState) => void;
+}
 
 export interface LaserFlowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'color'> {
   surfaceRef?: RefObject<HTMLElement | null>;
@@ -29,6 +40,9 @@ export interface LaserFlowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'co
   theme?: 'dark' | 'light';
   paused?: boolean;
   dpr?: number;
+  controlRef?: RefObject<LaserFlowHandle | null>;
+  initialScrollState?: LaserFlowScrollState;
+  onUnavailable?: () => void;
 }
 
 type Settings = {
@@ -95,6 +109,7 @@ uniform vec4 uAmount;
 uniform vec4 uShape;
 uniform vec4 uExtra;
 uniform float uTheme;
+uniform float uBeamAlpha;
 uniform vec3 uTint[16];
 
 #define BEAM uTint[0]
@@ -236,9 +251,9 @@ void main() {
   float beamCore = 24.0 * exp(-adx / (2.0 * beamWidth));
   float beamHalo = 1.3 * exp(-adx / (6.0 * beamWidth)) + 0.3 * exp(-adx / (22.0 * beamWidth));
   vec3 haloK = mix(BEAM, sideK, exp(-hp / 80.0));
-  col += (BEAM * beamCore + haloK * beamHalo) * top * above * drop;
+  col += (BEAM * beamCore + haloK * beamHalo) * top * above * drop * uBeamAlpha;
   float head = exp(-sq((p.y - front) / 24.0)) * falling;
-  col += mix(WHITE, BEAM, 0.35) * head * (7.0 * exp(-adx / (2.6 * beamWidth)) + 1.0 * exp(-adx / (14.0 * beamWidth)));
+  col += mix(WHITE, BEAM, 0.35) * head * (7.0 * exp(-adx / (2.6 * beamWidth)) + 1.0 * exp(-adx / (14.0 * beamWidth))) * uBeamAlpha;
 
   float psi = adx * (outline + 1.0);
   float rise = max(hp - 17.9 * flare, 0.0);
@@ -308,11 +323,11 @@ void main() {
     float lit = exp(-adx / 50.0);
     float fogMask = smoothstep(-2.0, 20.0, h);
     float reached = smoothstep(front + 80.0, front - 40.0, p.y);
-    vec3 fog = (HAZE * 0.45 + BEAM * 6.0 * lit * reached) * density * envelope * fogMask;
+    vec3 fog = (HAZE * 0.45 + BEAM * 6.0 * lit * reached * uBeamAlpha) * density * envelope * fogMask;
     float surfaceLit = exp(-adx / (layerLen * 1.3)) * exp(-outline / 28.0) * hugWide * flowMask * washMask * min(bloom, 1.0);
     fog += sideK * 2.2 * surfaceLit * (smoothstep(0.38, 0.72, cloud) - 0.35) * fogMask;
     float smoke = smoothstep(0.3, 0.75, cloud);
-    fog += BEAM * 0.35 * exp(-adx / (22.0 * beamWidth)) * (0.35 + 0.9 * smoke) * fogMask * top * drop;
+    fog += BEAM * 0.35 * exp(-adx / (22.0 * beamWidth)) * (0.35 + 0.9 * smoke) * fogMask * top * drop * uBeamAlpha;
     col += fog * fogAmount * (1.0 + 1.2 * lens) * mix(1.0, 0.45, uTheme);
   }
 
@@ -366,7 +381,7 @@ void main() {
     float glitterOn = step(0.7, hash(glitterId + 6.6));
     float glitterTwinkle = 0.5 + 0.5 * sin(t * 6.0 + hash(glitterId + 1.1) * 6.283);
     float glitterZone = exp(-adx / (5.0 * beamWidth)) * smoothstep(1.5, 4.0, adx / beamWidth) * above * smoothstep(25.0, 70.0, hp) * top * drop;
-    col += WHITE * exp(-glitterDist * glitterDist / 0.25) * glitterOn * glitterTwinkle * glitterZone * 2.2 * dustAmount * uAtmosphere;
+    col += WHITE * exp(-glitterDist * glitterDist / 0.25) * glitterOn * glitterTwinkle * glitterZone * 2.2 * dustAmount * uAtmosphere * uBeamAlpha;
   }
 
   col *= uAmount.x * (1.0 + uIntro.z * 0.9 * exp(-length(vec2(dx, h * 1.6)) / 70.0));
@@ -505,12 +520,22 @@ export const LaserFlow = ({
   theme = 'dark',
   paused = false,
   dpr,
+  controlRef,
+  initialScrollState,
+  onUnavailable,
   ...rest
 }: LaserFlowProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wakeRef = useRef<(() => void) | null>(null);
   const releaseRef = useRef(0);
+  const scrollStateRef = useRef<LaserFlowScrollState | null>(initialScrollState ?? null);
+  const controlRefRef = useRef(controlRef);
+  controlRefRef.current = controlRef;
+  const scrollControlledRef = useRef(Boolean(controlRef));
+  scrollControlledRef.current = Boolean(controlRef);
+  const onUnavailableRef = useRef(onUnavailable);
+  onUnavailableRef.current = onUnavailable;
   const settings: Settings = {
     surfaceRef,
     beamPosition: clamp(beamPosition, 0, 1),
@@ -550,13 +575,19 @@ export const LaserFlow = ({
       depth: false,
       stencil: false
     });
-    if (!container || !canvas || !gl) return undefined;
+    if (!container || !canvas || !gl) {
+      onUnavailableRef.current?.();
+      return undefined;
+    }
     cancelAnimationFrame(releaseRef.current);
     releaseRef.current = 0;
 
     const parallel = gl.getExtension('KHR_parallel_shader_compile');
     const program = link(gl, VERTEX, FRAGMENT);
-    if (!program) return undefined;
+    if (!program) {
+      onUnavailableRef.current?.();
+      return undefined;
+    }
 
     const vao = gl.createVertexArray();
     const buffer = gl.createBuffer();
@@ -587,6 +618,7 @@ export const LaserFlow = ({
         'uShape',
         'uExtra',
         'uTheme',
+        'uBeamAlpha',
         'uTint'
       ]);
       gl.bindVertexArray(vao);
@@ -753,35 +785,67 @@ export const LaserFlow = ({
       }
       const startY = -0.15 * height;
       const span = surface.top - startY + 0.3 * height;
-      const it = state.introTime;
-      const settled = it >= INTRO_END;
-      const front = settled ? surface.top + 0.3 * height : startY + span * Math.pow(clamp(it / INTRO_DROP, 0, 1), 1.3);
-      const impact = INTRO_DROP * Math.pow(Math.max(0, surface.top - startY) / span, 1 / 1.3);
-      const tau = it - impact;
-      const bloom = settled ? 1 : tau <= 0 ? 0 : spring(tau);
-      const flash = settled || tau <= 0 ? 0 : Math.exp(-tau / 0.35) * (1 - Math.exp(-tau / 0.05));
+      const scrollDrive = scrollControlledRef.current ? scrollStateRef.current : null;
       const runRange = s.spread * 250 * 1.3 + 80;
-      const runFront = settled ? 100000 : tau <= 0 ? -40 : runRange * (1 - Math.exp(-1.15 * tau));
-      const beadStrength = settled || tau <= 0 ? 0 : Math.exp(-1.15 * tau) * (1 - Math.exp(-tau / 0.08));
-      const pour = (reach: number): [number, number] => {
-        if (settled) return [1000, 1];
-        if (tau <= 0) return [-reach, 0];
-        const target = Math.min(reach, runRange * 0.97);
-        const arrival = -Math.log(1 - target / runRange) / 1.15;
-        const elapsed = tau - arrival;
-        const ease = clamp((elapsed + 0.15) / 0.8, 0, 1);
-        const fill = ease * ease * ease * (ease * (ease * 6 - 15) + 10);
-        if (elapsed <= 0) return [runFront - target, fill];
-        const speed = 1.15 * (runRange - target);
-        return [speed * elapsed + 260 * elapsed * elapsed, fill];
-      };
-      const [frontL, fillL] = pour((beamX - surface.left) / scale);
-      const [frontR, fillR] = pour((surface.right - beamX) / scale);
-      const atmosphere = settled
-        ? 1
-        : tau <= 0
-          ? 0.3 * easeOut(it / INTRO_DROP)
-          : 0.3 + 0.7 * (1 - Math.exp(-1.3 * tau));
+      let front: number;
+      let bloom: number;
+      let flash: number;
+      let runFront: number;
+      let beadStrength: number;
+      let frontL: number;
+      let frontR: number;
+      let fillL: number;
+      let fillR: number;
+      let atmosphere: number;
+      let beamAlpha = 1;
+
+      if (scrollDrive) {
+        const dropProgress = clamp(scrollDrive.drop, 0, 1);
+        const bloomProgress = clamp(scrollDrive.bloom, 0, 1);
+        const flashProgress = clamp(scrollDrive.flash, 0, 1);
+        beamAlpha = clamp(scrollDrive.beam, 0, 1);
+        front = startY + (surface.top + 10 - startY) * dropProgress;
+        bloom = bloomProgress;
+        flash = flashProgress;
+        runFront = bloomProgress <= 0 ? -40 : runRange * bloomProgress;
+        beadStrength = bloomProgress > 0 && bloomProgress < 1 ? Math.sin(bloomProgress * Math.PI) : 0;
+        const reachL = (beamX - surface.left) / scale;
+        const reachR = (surface.right - beamX) / scale;
+        frontL = bloomProgress <= 0 ? -reachL : runFront - Math.min(reachL, runRange * 0.97);
+        frontR = bloomProgress <= 0 ? -reachR : runFront - Math.min(reachR, runRange * 0.97);
+        fillL = bloomProgress;
+        fillR = bloomProgress;
+        atmosphere = 0.25 * dropProgress + 0.75 * bloomProgress;
+      } else {
+        const it = state.introTime;
+        const settled = it >= INTRO_END;
+        front = settled ? surface.top + 0.3 * height : startY + span * Math.pow(clamp(it / INTRO_DROP, 0, 1), 1.3);
+        const impact = INTRO_DROP * Math.pow(Math.max(0, surface.top - startY) / span, 1 / 1.3);
+        const tau = it - impact;
+        bloom = settled ? 1 : tau <= 0 ? 0 : spring(tau);
+        flash = settled || tau <= 0 ? 0 : Math.exp(-tau / 0.35) * (1 - Math.exp(-tau / 0.05));
+        runFront = settled ? 100000 : tau <= 0 ? -40 : runRange * (1 - Math.exp(-1.15 * tau));
+        beadStrength = settled || tau <= 0 ? 0 : Math.exp(-1.15 * tau) * (1 - Math.exp(-tau / 0.08));
+        const pour = (reach: number): [number, number] => {
+          if (settled) return [1000, 1];
+          if (tau <= 0) return [-reach, 0];
+          const target = Math.min(reach, runRange * 0.97);
+          const arrival = -Math.log(1 - target / runRange) / 1.15;
+          const elapsed = tau - arrival;
+          const ease = clamp((elapsed + 0.15) / 0.8, 0, 1);
+          const fill = ease * ease * ease * (ease * (ease * 6 - 15) + 10);
+          if (elapsed <= 0) return [runFront - target, fill];
+          const speed = 1.15 * (runRange - target);
+          return [speed * elapsed + 260 * elapsed * elapsed, fill];
+        };
+        [frontL, fillL] = pour((beamX - surface.left) / scale);
+        [frontR, fillR] = pour((surface.right - beamX) / scale);
+        atmosphere = settled
+          ? 1
+          : tau <= 0
+            ? 0.3 * easeOut(it / INTRO_DROP)
+            : 0.3 + 0.7 * (1 - Math.exp(-1.3 * tau));
+      }
       const seedValue = Number(s.seed) || 0;
 
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -820,6 +884,7 @@ export const LaserFlow = ({
       gl.uniform4f(uniforms.uShape, s.beamWidth, s.flare, s.spread, s.spill);
       gl.uniform4f(uniforms.uExtra, s.pulse, s.dots, 34.34 + seedValue * 7.31, 11.58 + seedValue * 3.17);
       gl.uniform1f(uniforms.uTheme, s.theme === 'light' ? 1 : 0);
+      gl.uniform1f(uniforms.uBeamAlpha, beamAlpha);
       gl.uniform3fv(uniforms.uTint, state.tints);
       gl.bindVertexArray(vao);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -835,6 +900,7 @@ export const LaserFlow = ({
           return;
         }
         if (!resolveProgram()) {
+          onUnavailableRef.current?.();
           dispose();
           return;
         }
@@ -942,14 +1008,26 @@ export const LaserFlow = ({
       wake();
     };
 
+    const boundControlRef = controlRefRef.current;
+    if (boundControlRef) {
+      boundControlRef.current = {
+        setScrollState: (next: LaserFlowScrollState) => {
+          scrollStateRef.current = next;
+          if (!raf && alive && visible && !document.hidden) render();
+        },
+      };
+    }
+
     if (parallel || resolveProgram()) {
       resize();
       wake();
     } else {
+      onUnavailableRef.current?.();
       dispose();
     }
 
     return () => {
+      if (boundControlRef) boundControlRef.current = null;
       dispose();
       const free = () => {
         releaseRef.current = 0;

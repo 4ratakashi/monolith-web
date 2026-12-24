@@ -22,6 +22,7 @@
   width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  row-gap: 2.5rem;
   padding: clamp(2.5rem, 6vw, 4rem) clamp(1.25rem, 4vw, 3.5rem);
 }
 
@@ -105,16 +106,91 @@
 }
 
 .descriptionSlot {
-  display: none;
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+}
+
+.description {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+}
+
+.descriptionVisual {
+  display: block;
+}
+
+.descriptionWord {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.descriptionChar {
+  display: inline;
+  will-change: opacity;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .rightCol {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  width: 100%;
+}
+
+.laserLayer {
   display: none;
+}
+
+.oracleCard {
+  position: relative;
+  width: 100%;
+  min-height: 14rem;
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0;
+  z-index: 1;
+}
+
+.oracleCard::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  height: 2px;
+  pointer-events: none;
+  opacity: var(--oracle-edge-glow, 0);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--color-accent-text) 22%,
+    var(--color-atmosphere) 50%,
+    var(--color-accent-text) 78%,
+    transparent 100%
+  );
 }
 
 @media (min-width: 1024px) {
   .stageTrack {
-    height: 220vh;
+    height: 340vh;
   }
 
   .stage {
@@ -184,12 +260,37 @@
     display: block;
     min-height: 5rem;
     width: 100%;
+    transition: opacity 280ms cubic-bezier(0.76, 0, 0.24, 1);
+  }
+
+  .stage[data-docked='false'] .descriptionSlot {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .stage[data-docked='true'] .descriptionSlot {
+    opacity: 1;
   }
 
   .rightCol {
-    display: block;
-    min-width: 0;
+    display: flex;
     height: 100%;
+  }
+
+  .laserLayer {
+    display: block;
+    position: absolute;
+    top: calc(-1 * clamp(2.5rem, 5dvh, 4rem));
+    bottom: 0;
+    left: 0;
+    right: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .oracleCard {
+    min-height: 0;
+    height: min(56%, 28rem);
   }
 }
 
@@ -226,7 +327,28 @@
   }
 
   .wordInner,
-  .logoImg {
+  .logoImg,
+  .descriptionChar {
     will-change: auto;
+  }
+
+  .descriptionSlot,
+  .stage[data-docked='false'] .descriptionSlot,
+  .stage[data-docked='true'] .descriptionSlot {
+    opacity: 1;
+    transition: none;
+  }
+
+  .laserLayer {
+    display: none;
+  }
+
+  .oracleCard {
+    height: auto;
+    min-height: 14rem;
+  }
+
+  .oracleCard::before {
+    opacity: 0;
   }
 }

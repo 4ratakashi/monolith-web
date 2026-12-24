@@ -10,6 +10,7 @@ export async function OraclePreviewIntro() {
       label={t('label')}
       word1={t('intro_word_1')}
       word2={t('intro_word_2')}
+      description={t('intro_description')}
     />
   );
 }
