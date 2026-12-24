@@ -154,13 +154,19 @@ The following are intended global features, subject to implementation and access
 
 ### 3.3 Motion principles
 
+- **Supported Primary motion signature — Block Swap:** Blok solid `--color-accent` meluncur menutup area target, konten/state berganti di balik blok saat penutupan penuh, lalu blok lanjut keluar. Dipakai sebagai pendukung bahasa gerak untuk:
+  - **Munculnya teks (font/tipografi):** reveal judul, label, dan baris konten penting.
+  - **Perpindahan halaman (page transitions):** transisi masuk/keluar rute Aether.
+  - **Transisi antar section:** handoff visual yang konsisten sepanjang scroll Home & halaman lain.
+  - **Interaksi komponen & baris:** contoh rujukan aktif ada di Section 04 Disciplines (§9).
+  - Arah gerak dapat bergantian (kiri→kanan / kanan→kiri) dan dibalik saat keluar; gunakan properti GPU-composited (`transform`, `opacity`, `clip-path`).
 - Motion should explain hierarchy, state, depth, or continuity.
 - Avoid continuous decorative animation that competes with content.
 - Angka pasti (durasi, easing, stagger, trigger viewport, budget library): lihat §3.4
   dan `Docs/design-system/motion/motion.md` — sumber kebenaran angka motion Aether.
 - Use transform and opacity for common transitions where possible.
 - Avoid animating layout-heavy properties unnecessarily.
-- Provide reduced-motion alternatives.
+- Provide reduced-motion alternatives (ganti konten/state langsung tanpa blok).
 - Interactions must have keyboard and touch equivalents where applicable.
 
 ### 3.4 Motion numeric spec (canonical)
@@ -170,6 +176,7 @@ Semua angka di bawah diverifikasi dari `Aether/components/motion/` dan
 
 | Interaksi | Durasi | Easing | Trigger / viewport |
 |---|---|---|---|
+| **Block swap (motion utama: teks, halaman, section, baris)** | masuk `0.6s`, keluar `0.42s` | masuk `bootReveal` `cubic-bezier(0.76, 0, 0.24, 1)`, keluar `exit` `cubic-bezier(0.4, 0, 1, 1)` | hover/focus/tap, reveal, navigasi, transisi section |
 | Entrance konten (`FadeUp`) | 0.2s | `cubic-bezier(0.16, 1, 0.3, 1)` | `whileInView` + `viewport={{ once: true, margin: "-50px" }}` |
 | Clip-path sweep besar (`Reveal`) | 0.6s | token `bootReveal` `cubic-bezier(0.76, 0, 0.24, 1)` | sama |
 | Text reveal per karakter (`TextReveal`) | 0.2s per karakter, stagger 0.03s antar karakter | `cubic-bezier(0.16, 1, 0.3, 1)` | `once: true` |
