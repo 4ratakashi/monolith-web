@@ -29,7 +29,7 @@ export type FetchResult<T> =
   | { status: 'ok'; data: T }
   | { status: 'error' };
 
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api').replace(/\/$/, '');
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1').replace(/\/$/, '');
 
 async function fetchJson<T>(path: string, tag: string): Promise<FetchResult<T>> {
   try {
@@ -39,6 +39,7 @@ async function fetchJson<T>(path: string, tag: string): Promise<FetchResult<T>> 
     });
 
     if (!res.ok) {
+      console.error(`[server-api] ${res.status} ${res.statusText} for ${path}`);
       return { status: 'error' };
     }
 
