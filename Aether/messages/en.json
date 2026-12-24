@@ -87,14 +87,49 @@
       "index": "03",
       "label": "SELECTED WORK",
       "title": "Featured Projects",
-      "view_all": "View all work",
+      "expand_title": "Selected Work",
+      "scroll_hint": "Scroll to explore",
+      "view_all": "View all projects",
+      "view_all_hint": "Browse the full archive across development and creative disciplines.",
+      "chapter_development": "Development",
+      "chapter_creative": "Creative",
+      "chapter_development_code": "DEV / 01–02",
+      "chapter_creative_code": "CRE / 03–04",
+      "progress_label": "Project progress",
+      "placeholder_badge": "Placeholder",
       "empty_title": "No featured projects yet.",
       "empty_hint": "Curated work will appear here once projects are published and marked as featured.",
       "error_title": "Unable to load projects right now.",
       "error_hint": "Please check your connection and try again.",
       "retry": "Try again",
       "default_category": "Project",
-      "loading_label": "Loading featured projects"
+      "loading_label": "Loading featured projects",
+      "items": [
+        {
+          "category": "Frontend System",
+          "title": "Orbital Telemetry Console",
+          "description": "Placeholder — modular monitoring interface built with tight grid discipline and real-time state clarity.",
+          "imageAlt": "Placeholder visual for Orbital Telemetry Console"
+        },
+        {
+          "category": "Design System",
+          "title": "Monolith UI Foundations",
+          "description": "Placeholder — shared token architecture, accessible primitives, and multi-app component consistency.",
+          "imageAlt": "Placeholder visual for Monolith UI Foundations"
+        },
+        {
+          "category": "Graphic Design",
+          "title": "Spectral Type Series",
+          "description": "Placeholder — editorial poster explorations pairing Swiss grids with restrained atmospheric light.",
+          "imageAlt": "Placeholder visual for Spectral Type Series"
+        },
+        {
+          "category": "3D & Visual",
+          "title": "Nocturne Spatial Study",
+          "description": "Placeholder — digital form and silhouette composition shaped through controlled contrast and depth.",
+          "imageAlt": "Placeholder visual for Nocturne Spatial Study"
+        }
+      ]
     },
     "disciplines": {
       "index": "04",

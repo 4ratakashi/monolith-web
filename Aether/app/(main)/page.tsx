@@ -4,10 +4,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { Hero } from '@/components/sections/home/hero/Hero';
 import { HeroIntroBridge } from '@/components/sections/home/hero-intro/HeroIntroBridge';
 import { Introduction } from '@/components/sections/home/introduction/Introduction';
-import {
-  SelectedWork,
-  SelectedWorkSkeleton,
-} from '@/components/sections/home/featured/SelectedWork';
+import { SelectedWork } from '@/components/sections/home/featured/SelectedWork';
 import { Disciplines } from '@/components/sections/home/disciplines/Disciplines';
 import {
   OraclePreview,
@@ -47,9 +44,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [tTransition, tSelectedWork, tOraclePreview, locale] = await Promise.all([
+  const [tTransition, tOraclePreview, locale] = await Promise.all([
     getTranslations('home.hero_intro_transition'),
-    getTranslations('home.selected_work'),
     getTranslations('home.oracle_preview'),
     getLocale(),
   ]);
@@ -66,18 +62,7 @@ export default async function HomePage() {
           }}
           locale={locale === 'id' ? 'id' : 'en'}
         />
-        <Suspense
-          fallback={
-            <SelectedWorkSkeleton
-              index={tSelectedWork('index')}
-              label={tSelectedWork('label')}
-              title={tSelectedWork('title')}
-              loadingLabel={tSelectedWork('loading_label')}
-            />
-          }
-        >
-          <SelectedWork />
-        </Suspense>
+        <SelectedWork />
         <Disciplines />
         <Suspense
           fallback={

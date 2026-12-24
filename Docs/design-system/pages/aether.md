@@ -506,40 +506,43 @@ Introduce Aether as a scroll-driven editorial section in normal document flow af
 
 ## 8. Home / Section 03 — Selected Work
 
-**Status:** `[NOT YET IMPLEMENTED]`
+**Status:** `[IMPLEMENTED — Sticky Stage + ScrollExpand + Two-Chapter Horizontal Gallery 2026-12-23]`
 
 ### Purpose
 
-Present four featured projects as a curated exhibition and provide the strongest evidence of Aether's capabilities.
+Present four featured placeholder projects as a curated, scroll-driven exhibition split into two chapters (**Development** and **Creative**) with a final `View all projects` card linking to `/projects`.
 
-### Content
+### Content & Data
 
-- Exactly four featured projects in the initial Home specification.
-- Each item should have a title, concise description, discipline/category, relevant image or media, and a destination when a detail page exists.
-- Project selection and ordering should be curated, not automatically determined by view count.
-- Do not invent project metadata; use actual project content.
+- Static typed placeholder data in `Aether/components/sections/home/featured/featured-data.ts` (clearly marked `PLACEHOLDER`; zero API/DB calls).
+- Localized copy in `Aether/messages/{en,id}.json` under `home.selected_work` (including `items[0..3]`, chapter labels, progress label, and `view_all` copy).
+- Placeholder visuals imported statically from `Packages/assets/placeholder/{development,creativity}.png`.
 
-### Layout
+### Layout & Visuals
 
-- Editorial grid or bento arrangement with varied card proportions.
-- Shared hairline borders and controlled gaps.
-- Strong imagery with concise text.
-- Four projects should remain visually balanced rather than allowing one discipline to dominate without a deliberate editorial reason.
+- Desktop (`>= 1024px`, `prefers-reduced-motion: no-preference`): `400vh` wrapper with `position: sticky; top: 60px; height: calc(100dvh - 60px); overflow: hidden` (no GSAP pin).
+- Two-chapter single horizontal track: `DEVELOPMENT` (2 cards) | vertical hairline divider (`var(--color-border)`) | `CREATIVE` (2 cards) | `View all projects` card.
+- Reuses `@kairoshi/ui` `Card` (`intent="development" | "design"`) without modifying `Packages/ui`.
+- Chapter indicators (`Development | Creative`) stay visible in the sticky header and scroll to each chapter when clicked; progress counter displays `01/04`–`04/04` with a masked vertical slide and hairline fill bar.
+- Background crossfades via `opacity` only:
+  - Development: `development.png` low opacity + hairline grid tinted with `--color-accent-text`.
+  - Creative: `creativity.png` low opacity + soft radial aurora tinted with `--color-atmosphere`.
+- Mobile (`< 1024px`) and `prefers-reduced-motion`: vertical stacked layout (Development → divider → Creative → View all), without scroll expand or horizontal scrolling.
 
-### Features
+### Scroll Timeline (Single Master ScrollTrigger, `refreshPriority: -2`)
 
-- Hover/focus image treatment.
-- Project title and category metadata.
-- Optional status metadata only when the status is meaningful and maintained.
-- Card links to the appropriate project detail route.
-- Avoid adding view-count UI unless reliable analytics data exists and there is a clear product reason.
+- Uses existing Lenis + `gsap.ticker` (no new RAF loop). `ScrollExpand` (`Aether/components/motion/scroll-expand/ScrollExpand.tsx`) is controlled imperatively via `applyProgress`.
+- `0–10%`: compact centered frame (first project image) and centered title.
+- `10–30%`: `clip-path` + `transform` expand to full viewport; title stretches subtly via `transform`.
+- `30–40%`: intro frame fades/lifts out while sticky header and horizontal gallery enter.
+- `40–90%`: horizontal track translation (`translate3d`), staggered card reveals, active chapter switch, and progress updates (`01/04`–`04/04`).
+- `90–100%`: `View all projects` settles, then stage slightly scales down and dims to hand off to Section 04.
+- Animates only `transform`, `opacity`, and `clip-path`; calls `ScrollTrigger.refresh()` after `document.fonts.ready` and image load/error.
 
-### Interaction and motion
+### Interaction & Accessibility
 
-- Image scale or crop transition kept subtle.
-- Text and metadata reveal without delaying access to the project link.
-- Keyboard focus state must be visible.
-- On touch devices, all relevant information must be visible without hover.
+- Focusing any card or `View all` scrolls the page via Lenis/window to keep the focused item visible inside the sticky stage.
+- All controls use `--color-focus-ring` for `:focus-visible`.
 
 ---
 

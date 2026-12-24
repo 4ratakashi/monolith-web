@@ -87,14 +87,49 @@
       "index": "03",
       "label": "KARYA PILIHAN",
       "title": "Proyek Unggulan",
-      "view_all": "Lihat semua karya",
+      "expand_title": "Karya Pilihan",
+      "scroll_hint": "Gulir untuk menjelajah",
+      "view_all": "Lihat semua proyek",
+      "view_all_hint": "Jelajahi arsip lengkap lintas disiplin development dan kreatif.",
+      "chapter_development": "Development",
+      "chapter_creative": "Creative",
+      "chapter_development_code": "DEV / 01–02",
+      "chapter_creative_code": "CRE / 03–04",
+      "progress_label": "Progres proyek",
+      "placeholder_badge": "Placeholder",
       "empty_title": "Belum ada proyek unggulan.",
       "empty_hint": "Karya kurasi akan tampil di sini setelah proyek dipublikasikan dan ditandai unggulan.",
       "error_title": "Proyek belum dapat dimuat saat ini.",
       "error_hint": "Silakan periksa koneksi lalu coba lagi.",
       "retry": "Coba lagi",
       "default_category": "Proyek",
-      "loading_label": "Memuat proyek unggulan"
+      "loading_label": "Memuat proyek unggulan",
+      "items": [
+        {
+          "category": "Frontend System",
+          "title": "Orbital Telemetry Console",
+          "description": "Placeholder — antarmuka pemantauan modular dengan disiplin grid ketat dan kejelasan state waktu nyata.",
+          "imageAlt": "Visual placeholder untuk Orbital Telemetry Console"
+        },
+        {
+          "category": "Design System",
+          "title": "Monolith UI Foundations",
+          "description": "Placeholder — arsitektur token bersama, primitif aksesibel, dan konsistensi komponen multi-aplikasi.",
+          "imageAlt": "Visual placeholder untuk Monolith UI Foundations"
+        },
+        {
+          "category": "Desain Grafis",
+          "title": "Spectral Type Series",
+          "description": "Placeholder — eksplorasi poster editorial yang memadukan grid Swiss dengan cahaya atmosfer terkendali.",
+          "imageAlt": "Visual placeholder untuk Spectral Type Series"
+        },
+        {
+          "category": "3D & Visual",
+          "title": "Nocturne Spatial Study",
+          "description": "Placeholder — komposisi bentuk digital dan siluet yang dibentuk melalui kontras dan kedalaman.",
+          "imageAlt": "Visual placeholder untuk Nocturne Spatial Study"
+        }
+      ]
     },
     "disciplines": {
       "index": "04",
