@@ -9,6 +9,7 @@ export interface LaserFlowScrollState {
   bloom: number;
   flash: number;
   beam: number;
+  settled?: boolean;
 }
 
 export interface LaserFlowHandle {
@@ -40,6 +41,8 @@ export interface LaserFlowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'co
   theme?: 'dark' | 'light';
   paused?: boolean;
   dpr?: number;
+  resolutionScale?: number;
+  fps?: number;
   controlRef?: RefObject<LaserFlowHandle | null>;
   initialScrollState?: LaserFlowScrollState;
   onUnavailable?: () => void;
@@ -70,6 +73,8 @@ type Settings = {
   theme: 'dark' | 'light';
   paused: boolean;
   dpr?: number;
+  resolutionScale: number;
+  fps: number;
 };
 
 type Surface = {
@@ -520,6 +525,8 @@ export const LaserFlow = ({
   theme = 'dark',
   paused = false,
   dpr,
+  resolutionScale = 1,
+  fps = 0,
   controlRef,
   initialScrollState,
   onUnavailable,
@@ -560,7 +567,9 @@ export const LaserFlow = ({
     intro,
     theme,
     paused,
-    dpr
+    dpr,
+    resolutionScale: clamp(resolutionScale, 0.25, 1),
+    fps: Math.max(0, fps),
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -752,7 +761,7 @@ export const LaserFlow = ({
       const width = Math.max(1, container.clientWidth);
       const height = Math.max(1, container.clientHeight);
       const s = settingsRef.current;
-      const baseDpr = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      const baseDpr = Math.min(s.dpr || window.devicePixelRatio || 1, 2) * s.resolutionScale;
       const longest = Math.max(width, height) * baseDpr;
       const ratio = longest > MAX_RENDER_DIM ? (baseDpr * MAX_RENDER_DIM) / longest : baseDpr;
       const pixelWidth = Math.max(1, Math.round(width * ratio));
@@ -906,11 +915,17 @@ export const LaserFlow = ({
         }
       }
       const s = settingsRef.current;
+      const scrollIdle = Boolean(scrollControlledRef.current && scrollStateRef.current?.settled);
+      const minInterval = s.fps > 0 ? 1000 / s.fps : 0;
+      if (minInterval > 0 && last > 0 && now - last < minInterval - 1) {
+        if (!scrollIdle && !s.paused && !reduce) raf = requestAnimationFrame(frame);
+        return;
+      }
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
-      const moving = !s.paused && !reduce;
+      const moving = !s.paused && !reduce && !scrollIdle;
       if (moving) state.time += dt * s.speed;
-      const introducing = state.introTime < INTRO_END;
+      const introducing = !scrollControlledRef.current && state.introTime < INTRO_END;
       if (introducing) state.introTime = Math.min(INTRO_END, state.introTime + dt);
 
       const { pointer, lens } = state;
@@ -1013,7 +1028,10 @@ export const LaserFlow = ({
       boundControlRef.current = {
         setScrollState: (next: LaserFlowScrollState) => {
           scrollStateRef.current = next;
-          if (!raf && alive && visible && !document.hidden) render();
+          if (alive && visible && !document.hidden) {
+            if (!raf) render();
+            if (!next.settled) wake();
+          }
         },
       };
     }

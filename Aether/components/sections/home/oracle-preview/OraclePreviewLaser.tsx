@@ -12,6 +12,7 @@ const INITIAL_SCROLL_STATE: LaserFlowScrollState = {
   bloom: 0,
   flash: 0,
   beam: 1,
+  settled: true,
 };
 
 export interface OraclePreviewLaserProps {
@@ -68,13 +69,15 @@ export function OraclePreviewLaser({
       color={tokenColor}
       intro={false}
       mouseInteraction={false}
-      dpr={2}
+      dpr={1}
+      resolutionScale={0.5}
+      fps={30}
       intensity={1.25}
       beamWidth={1.1}
       flare={1.35}
       spread={1.4}
       spill={0.65}
-      fog={0.18}
+      fog={0}
       dust={0.55}
       streaks={0.65}
       dots={0.35}

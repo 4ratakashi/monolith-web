@@ -98,6 +98,7 @@ export function OraclePreviewStage({
     const flash = impactRaw > 0 && impactRaw < 1 ? Math.sin(impactRaw * Math.PI) : 0;
     const beam = 1 - settleRaw * 0.96;
     const edgeGlow = impactRaw < 1 ? impactRaw : 1 - settleRaw * 0.78;
+    const settled = progress < PHASE2_START || progress >= 0.99;
 
     descriptionControlRef.current?.setProgress(descAndDrop);
     laserControlRef.current?.setScrollState({
@@ -105,6 +106,7 @@ export function OraclePreviewStage({
       bloom,
       flash,
       beam,
+      settled,
     });
     if (cardRef.current) {
       cardRef.current.style.opacity = cardOpacity.toFixed(3);
