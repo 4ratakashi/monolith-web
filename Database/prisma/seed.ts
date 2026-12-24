@@ -4,7 +4,7 @@
 // Jalankan: npm run db:seed (dari root)
 // =============================================================================
 
-import { PrismaClient, Role, ProjectStatus } from '@prisma/client';
+import { PrismaClient, Role, ProjectStatus, PostCategory, PostStatus, ContentLanguage } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import * as dotenv from 'dotenv';
 import * as path from 'path';
@@ -83,6 +83,59 @@ async function main() {
       console.log(`✅ Project created: ${project.title}`);
     } else {
       console.log(`⏭️  Project exists: ${project.slug}`);
+    }
+  }
+
+  // ── Sample Oracle Posts ────────────────────────────────────────────────────
+  const posts = [
+    {
+      slug: 'designing-monolith-design-tokens',
+      title: 'Designing Monolith Design Tokens',
+      excerpt: 'How a single token layer keeps Atlas, Oracle, and Aether visually coherent without duplicating styles.',
+      content: '# Designing Monolith Design Tokens\n\nA concise look at our shared token architecture across all three web apps.',
+      category: PostCategory.DEVELOPMENT,
+      status: PostStatus.ACTIVE,
+      featured: true,
+      language: ContentLanguage.EN,
+      translationGroupId: 'grp-monolith-design-tokens',
+      publishedAt: new Date('2026-12-20T09:00:00.000Z'),
+    },
+    {
+      slug: 'scroll-choreography-with-gsap',
+      title: 'Scroll Choreography with GSAP',
+      excerpt: 'Structuring sticky tracks, refresh priorities, and reduced-motion fallbacks for editorial web pages.',
+      content: '# Scroll Choreography with GSAP\n\nNotes on building predictable ScrollTrigger timelines that stay smooth on every viewport.',
+      category: PostCategory.DEVELOPMENT,
+      status: PostStatus.ACTIVE,
+      featured: false,
+      language: ContentLanguage.EN,
+      translationGroupId: 'grp-scroll-choreography-gsap',
+      publishedAt: new Date('2026-12-15T09:00:00.000Z'),
+    },
+    {
+      slug: 'swiss-grid-notes-for-digital-essays',
+      title: 'Swiss Grid Notes for Digital Essays',
+      excerpt: 'Balancing strict typographic rhythm, hairline dividers, and generous negative space on modern screens.',
+      content: '# Swiss Grid Notes for Digital Essays\n\nWhy restraint and hierarchy often carry more weight than heavy visual effects.',
+      category: PostCategory.CREATIVITY,
+      status: PostStatus.ACTIVE,
+      featured: false,
+      language: ContentLanguage.EN,
+      translationGroupId: 'grp-swiss-grid-notes',
+      publishedAt: new Date('2026-12-10T09:00:00.000Z'),
+    },
+  ];
+
+  for (const post of posts) {
+    const existing = await prisma.post.findUnique({
+      where: { slug: post.slug },
+    });
+
+    if (!existing) {
+      await prisma.post.create({ data: post });
+      console.log(`✅ Post created: ${post.title}`);
+    } else {
+      console.log(`⏭️  Post exists: ${post.slug}`);
     }
   }
 

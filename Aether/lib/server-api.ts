@@ -39,7 +39,7 @@ async function fetchJson<T>(path: string, tag: string): Promise<FetchResult<T>> 
     });
 
     if (!res.ok) {
-      console.error(`[server-api] ${res.status} ${res.statusText} for ${path}`);
+      console.warn(`[server-api] ${res.status} ${res.statusText} for ${path}`);
       return { status: 'error' };
     }
 
