@@ -2,16 +2,17 @@
 
 import {
   useCallback,
-  useEffect,
   useMemo,
   useRef,
   useState,
+  type AnimationEvent,
   type CSSProperties,
 } from 'react';
 import gsap from 'gsap';
 import { StackCover } from '@/components/motion/stack-cover/StackCover';
-import { duration, ease } from '@/lib/motion';
-import { DisciplineTitle } from './DisciplineTitle';
+import { ease } from '@/lib/motion';
+import creativityPlaceholder from '../../../../../Packages/assets/placeholder/creativity.png';
+import developmentPlaceholder from '../../../../../Packages/assets/placeholder/development.png';
 import styles from './Disciplines.module.css';
 
 export interface DisciplineItem {
@@ -26,22 +27,81 @@ interface DisciplinesStageProps {
   items: DisciplineItem[];
 }
 
-const MAX_TILT_DEG = 8;
+type RowPhase = 'idle' | 'enter' | 'exit';
+type RowDir = 'rtl' | 'ltr';
+
+const BLOCK_SWAP_ENTER_S = 0.6;
+const BLOCK_SWAP_EXIT_S = 0.42;
+
+const ROW_DIRECTIONS: Record<DisciplineItem['id'], RowDir> = {
+  developer: 'rtl',
+  three_d: 'ltr',
+  illustration: 'rtl',
+  graphic_design: 'ltr',
+};
+
+/** PLACEHOLDER: hanya 2 gambar di Packages/assets/placeholder, dipakai bergantian. */
+const PLACEHOLDER_IMAGES: Record<DisciplineItem['id'], string> = {
+  developer: developmentPlaceholder.src,
+  three_d: creativityPlaceholder.src,
+  illustration: developmentPlaceholder.src,
+  graphic_design: creativityPlaceholder.src,
+};
+
+const INITIAL_PHASES: Record<DisciplineItem['id'], RowPhase> = {
+  developer: 'idle',
+  three_d: 'idle',
+  illustration: 'idle',
+  graphic_design: 'idle',
+};
 
 export function DisciplinesStage({ title, subtitle, items }: DisciplinesStageProps) {
   const rowRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const threeDRowRef = useRef<HTMLDivElement | null>(null);
-  const threeDTiltRef = useRef<HTMLDivElement | null>(null);
   const [activeId, setActiveId] = useState<DisciplineItem['id'] | null>(null);
+  const [phases, setPhases] = useState<Record<DisciplineItem['id'], RowPhase>>(INITIAL_PHASES);
 
   const motionVars = useMemo(
     () =>
       ({
-        '--discipline-enter-ms': `${duration.snappyEntrance * 1000}ms`,
-        '--discipline-exit-ms': `${duration.exit * 1000}ms`,
-        '--discipline-enter-ease': `cubic-bezier(${ease.snappyEntrance.join(', ')})`,
+        '--discipline-enter-ms': `${BLOCK_SWAP_ENTER_S * 1000}ms`,
+        '--discipline-exit-ms': `${BLOCK_SWAP_EXIT_S * 1000}ms`,
+        '--discipline-enter-ease': `cubic-bezier(${ease.bootReveal.join(', ')})`,
         '--discipline-exit-ease': `cubic-bezier(${ease.exit.join(', ')})`,
       }) as CSSProperties,
+    [],
+  );
+
+  const activate = useCallback((nextId: DisciplineItem['id'] | null) => {
+    setActiveId((prev) => {
+      if (prev === nextId) return prev;
+      setPhases((current) => {
+        const updated = { ...current };
+        if (prev) updated[prev] = 'exit';
+        if (nextId) updated[nextId] = 'enter';
+        return updated;
+      });
+      return nextId;
+    });
+  }, []);
+
+  const deactivate = useCallback((targetId: DisciplineItem['id']) => {
+    setActiveId((prev) => {
+      if (prev !== targetId) return prev;
+      setPhases((current) =>
+        current[targetId] === 'idle' ? current : { ...current, [targetId]: 'exit' },
+      );
+      return null;
+    });
+  }, []);
+
+  const handleSwapEnd = useCallback(
+    (id: DisciplineItem['id']) => (e: AnimationEvent<HTMLDivElement>) => {
+      if (e.target !== e.currentTarget) return;
+      setPhases((current) => {
+        if (current[id] !== 'exit') return current;
+        return { ...current, [id]: 'idle' };
+      });
+    },
     [],
   );
 
@@ -56,49 +116,6 @@ export function DisciplinesStage({ title, subtitle, items }: DisciplinesStagePro
       gsap.set(rowEl, { y: offsetY });
     });
   }, []);
-
-  useEffect(() => {
-    const tiltEl = threeDTiltRef.current;
-    const rowEl = threeDRowRef.current;
-    if (!tiltEl || !rowEl) return undefined;
-
-    if (activeId !== 'three_d') {
-      tiltEl.style.setProperty('--tilt-x', '0deg');
-      tiltEl.style.setProperty('--tilt-y', '0deg');
-      return undefined;
-    }
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    if (reducedMotion || !finePointer) return undefined;
-
-    const handlePointerMove = (event: PointerEvent) => {
-      if (event.pointerType === 'touch') return;
-      const rect = rowEl.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-
-      const nx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
-      const ny = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1));
-
-      tiltEl.style.setProperty('--tilt-x', `${(-ny * MAX_TILT_DEG).toFixed(2)}deg`);
-      tiltEl.style.setProperty('--tilt-y', `${(nx * MAX_TILT_DEG).toFixed(2)}deg`);
-    };
-
-    const handlePointerLeave = () => {
-      tiltEl.style.setProperty('--tilt-x', '0deg');
-      tiltEl.style.setProperty('--tilt-y', '0deg');
-    };
-
-    rowEl.addEventListener('pointermove', handlePointerMove, { passive: true });
-    rowEl.addEventListener('pointerleave', handlePointerLeave);
-
-    return () => {
-      rowEl.removeEventListener('pointermove', handlePointerMove);
-      rowEl.removeEventListener('pointerleave', handlePointerLeave);
-      tiltEl.style.setProperty('--tilt-x', '0deg');
-      tiltEl.style.setProperty('--tilt-y', '0deg');
-    };
-  }, [activeId]);
 
   return (
     <StackCover
@@ -127,52 +144,68 @@ export function DisciplinesStage({ title, subtitle, items }: DisciplinesStagePro
               <div className={styles.rows}>
                 {items.map((item, idx) => {
                   const isActive = activeId === item.id;
+                  const phase = phases[item.id];
+                  const dir = ROW_DIRECTIONS[item.id];
+
                   return (
                     <div
                       key={item.id}
-                      ref={item.id === 'three_d' ? threeDRowRef : undefined}
                       className={styles.row}
                       data-discipline={item.id}
+                      data-dir={dir}
+                      data-phase={phase}
                       data-active={isActive ? 'true' : undefined}
                       tabIndex={0}
                       onPointerEnter={(e) => {
-                        if (e.pointerType !== 'touch') setActiveId(item.id);
+                        if (e.pointerType !== 'touch') activate(item.id);
                       }}
                       onPointerLeave={(e) => {
-                        if (e.pointerType !== 'touch') {
-                          setActiveId((prev) => (prev === item.id ? null : prev));
-                        }
+                        if (e.pointerType !== 'touch') deactivate(item.id);
                       }}
                       onPointerDown={(e) => {
                         if (e.pointerType === 'touch') {
-                          setActiveId((prev) => (prev === item.id ? null : item.id));
+                          activate(isActive ? null : item.id);
                         }
                       }}
                       onFocus={(e) => {
                         if (e.currentTarget.matches(':focus-visible')) {
-                          setActiveId(item.id);
+                          activate(item.id);
                         }
                       }}
                       onBlur={() => {
-                        setActiveId((prev) => (prev === item.id ? null : prev));
+                        deactivate(item.id);
                       }}
                       onKeyDown={(e) => {
                         if (e.key === 'Escape') {
-                          setActiveId(null);
+                          activate(null);
                         }
                       }}
                     >
+                      <div className={styles.mediaWrap} aria-hidden="true">
+                        {/* PLACEHOLDER: gambar bergantian dari Packages/assets/placeholder */}
+                        <img
+                          src={PLACEHOLDER_IMAGES[item.id]}
+                          alt=""
+                          className={styles.mediaImg}
+                          loading="eager"
+                          decoding="async"
+                        />
+                        <div className={styles.mediaScrim} />
+                      </div>
+
+                      <div
+                        className={styles.swapBlock}
+                        aria-hidden="true"
+                        onAnimationEnd={handleSwapEnd(item.id)}
+                      />
+
                       <div
                         ref={(el) => {
                           rowRefs.current[idx] = el;
                         }}
                         className={styles.rowInner}
                       >
-                        <DisciplineTitle
-                          id={item.id}
-                          title={item.title}
-                          tiltRef={item.id === 'three_d' ? threeDTiltRef : undefined}
-                        />
+                        <h3 className={styles.name}>{item.title}</h3>
                         <p className={styles.description}>{item.description}</p>
                       </div>
                     </div>

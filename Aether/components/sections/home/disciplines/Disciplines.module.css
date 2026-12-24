@@ -83,7 +83,129 @@
   box-shadow: inset 0 0 0 1px var(--color-focus-ring);
 }
 
+/* ── Hover Image + Scrim (Layer 0) ───────────────────────────────────────── */
+
+.mediaWrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mediaImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 60% --color-text-primary ensures >= 6.1:1 contrast for --color-bg-canvas text */
+.mediaScrim {
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--color-text-primary) 60%, transparent);
+}
+
+/* ── Block Swap Wipe (Layer 1) ───────────────────────────────────────────── */
+
+.swapBlock {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-color: var(--color-accent);
+  pointer-events: none;
+  transform: translate3d(100%, 0, 0);
+  will-change: transform;
+}
+
+.row[data-dir='ltr'] .swapBlock {
+  transform: translate3d(-100%, 0, 0);
+}
+
+/* Enter animations: ±0.6s with ease.bootReveal */
+.row[data-phase='enter'][data-dir='rtl'] .swapBlock {
+  animation: swapRtl var(--discipline-enter-ms, 600ms) var(--discipline-enter-ease, ease-in-out) forwards;
+}
+
+.row[data-phase='enter'][data-dir='ltr'] .swapBlock {
+  animation: swapLtr var(--discipline-enter-ms, 600ms) var(--discipline-enter-ease, ease-in-out) forwards;
+}
+
+.row[data-phase='enter'] .mediaWrap {
+  animation: mediaIn var(--discipline-enter-ms, 600ms) linear forwards;
+}
+
+/* Exit animations: faster (0.42s) with ease.exit, opposite direction */
+.row[data-phase='exit'][data-dir='rtl'] .swapBlock {
+  animation: swapLtr var(--discipline-exit-ms, 420ms) var(--discipline-exit-ease, ease-in) forwards;
+}
+
+.row[data-phase='exit'][data-dir='ltr'] .swapBlock {
+  animation: swapRtl var(--discipline-exit-ms, 420ms) var(--discipline-exit-ease, ease-in) forwards;
+}
+
+.row[data-phase='exit'] .mediaWrap {
+  animation: mediaOut var(--discipline-exit-ms, 420ms) linear forwards;
+}
+
+@keyframes swapRtl {
+  0% {
+    transform: translate3d(100%, 0, 0);
+  }
+  44% {
+    transform: translate3d(0%, 0, 0);
+  }
+  56% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+@keyframes swapLtr {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  44% {
+    transform: translate3d(0%, 0, 0);
+  }
+  56% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes mediaIn {
+  0%,
+  49.9% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes mediaOut {
+  0%,
+  49.9% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ── Row Content (Layer 2) ───────────────────────────────────────────────── */
+
 .rowInner {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -92,13 +214,6 @@
   height: 100%;
   padding: clamp(1.75rem, 5vw, 3rem) clamp(1.25rem, 4vw, 3.5rem);
   will-change: transform;
-}
-
-.nameWrap {
-  position: relative;
-  display: inline-block;
-  width: fit-content;
-  max-width: 100%;
 }
 
 .name {
@@ -110,6 +225,7 @@
   font-weight: 700;
   line-height: 0.95;
   letter-spacing: -0.03em;
+  transition: color 180ms var(--discipline-exit-ease, ease-in) 120ms;
 }
 
 .description {
@@ -119,292 +235,13 @@
   font-size: clamp(0.9rem, 1.1vw, 1.0625rem);
   line-height: 1.5;
   max-width: 34ch;
+  transition: color 180ms var(--discipline-exit-ease, ease-in) 120ms;
 }
 
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* ── 1. Developer: Inspect Element Boxes + Tag ───────────────────────────── */
-
-.devChars {
-  display: inline-flex;
-  align-items: baseline;
-}
-
-.devSpace {
-  display: inline-block;
-}
-
-.devChar {
-  position: relative;
-  display: inline-block;
-}
-
-.devBox {
-  position: absolute;
-  inset: -0.05em -0.015em;
-  border: 1px solid color-mix(in srgb, var(--color-accent-text) 85%, transparent);
-  background-color: color-mix(in srgb, var(--color-accent) 9%, transparent);
-  opacity: 0;
-  transform: scale(0.92);
-  pointer-events: none;
-  transition:
-    opacity var(--discipline-exit-ms, 180ms) var(--discipline-exit-ease, ease-in),
-    transform var(--discipline-exit-ms, 180ms) var(--discipline-exit-ease, ease-in);
-  transition-delay: 0ms;
-}
-
-.row[data-active='true'] .devBox {
-  opacity: 1;
-  transform: scale(1);
-  transition:
-    opacity var(--discipline-enter-ms, 200ms) var(--discipline-enter-ease, ease-out),
-    transform var(--discipline-enter-ms, 200ms) var(--discipline-enter-ease, ease-out);
-  transition-delay: calc(var(--char-i, 0) * 18ms);
-}
-
-.devTag {
-  position: absolute;
-  top: -1.35rem;
-  left: 0;
-  padding: 0.1rem 0.35rem;
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: 0.04em;
-  color: var(--color-text-primary);
-  background-color: var(--color-accent);
-  opacity: 0;
-  transform: translateY(4px);
-  pointer-events: none;
-  transition:
-    opacity var(--discipline-exit-ms, 180ms) var(--discipline-exit-ease, ease-in),
-    transform var(--discipline-exit-ms, 180ms) var(--discipline-exit-ease, ease-in);
-}
-
-.row[data-active='true'] .devTag {
-  opacity: 1;
-  transform: translateY(0);
-  transition:
-    opacity var(--discipline-enter-ms, 200ms) var(--discipline-enter-ease, ease-out),
-    transform var(--discipline-enter-ms, 200ms) var(--discipline-enter-ease, ease-out);
-}
-
-/* ── 2. 3D: Stacked Extrusion + Pointer Tilt ─────────────────────────────── */
-
-.threeDStage {
-  position: relative;
-  display: inline-block;
-  transform-style: preserve-3d;
-  transform-origin: center center;
-  transform: perspective(700px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-  transition: transform var(--discipline-exit-ms, 180ms) var(--discipline-exit-ease, ease-in);
-  will-change: transform;
-}
-
-.row[data-active='true'] .threeDStage {
-  transition: transform var(--discipline-enter-ms, 200ms) var(--discipline-enter-ease, ease-out);
-}
-
-.threeDFront {
-  position: relative;
-  z-index: 2;
-}
-
-.threeDLayer {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: clamp(2.25rem, 10vw, 3.75rem);
-  font-weight: 700;
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-  color: color-mix(
-    in srgb,
-    var(--color-accent-text) calc(90% - var(--layer, 1) * 18%),
-    var(--color-border-strong)
-  );
-  opacity: 0;
-  transform: translate3d(0, 0, 0);
-  pointer-events: none;
-  user-select: none;
-  transition:
-    opacity var(--discipline-exit-ms, 180ms) var(--discipline-exit-ease, ease-in),
-    transform var(--discipline-exit-ms, 180ms) var(--discipline-exit-ease, ease-in);
-}
-
-.row[data-active='true'] .threeDLayer {
-  opacity: calc(0.88 - var(--layer, 1) * 0.16);
-  transform: translate3d(
-    calc(var(--layer, 1) * -2.25px),
-    calc(var(--layer, 1) * 1.75px),
-    calc(var(--layer, 1) * -10px)
-  );
-  transition:
-    opacity var(--discipline-enter-ms, 200ms) var(--discipline-enter-ease, ease-out),
-    transform var(--discipline-enter-ms, 200ms) var(--discipline-enter-ease, ease-out);
-}
-
-/* ── 3. Illustration: Hand-drawn Loop SVG Clip-Path Reveal ───────────────── */
-
-.sketchSvg {
-  position: absolute;
-  inset: -0.3em -0.55em;
-  width: calc(100% + 1.1em);
-  height: calc(100% + 0.6em);
-  overflow: visible;
-  pointer-events: none;
-  opacity: 0;
-  clip-path: inset(0 100% 0 0);
-  transition:
-    clip-path var(--discipline-exit-ms, 180ms) var(--discipline-exit-ease, ease-in),
-    opacity var(--discipline-exit-ms, 180ms) var(--discipline-exit-ease, ease-in);
-}
-
-.row[data-active='true'] .sketchSvg {
-  opacity: 1;
-  clip-path: inset(0 0% 0 0);
-  transition:
-    clip-path var(--discipline-enter-ms, 200ms) var(--discipline-enter-ease, ease-out),
-    opacity var(--discipline-enter-ms, 200ms) var(--discipline-enter-ease, ease-out);
-}
-
-.sketchPathPrimary {
-  fill: none;
-  stroke: var(--color-accent-text);
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.sketchPathSecondary {
-  fill: none;
-  stroke: var(--color-accent-soft);
-  stroke-width: 1;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.65;
-}
-
-/* ── 4. Graphic Design: Guides + Selection Box ───────────────────────────── */
-
-.gdOverlay {
-  position: absolute;
-  inset: -0.22em -0.32em;
-  pointer-events: none;
-  opacity: 0;
-  transform: scale(0.985);
-  transition:
-    opacity var(--discipline-exit-ms, 180ms) var(--discipline-exit-ease, ease-in),
-    transform var(--discipline-exit-ms, 180ms) var(--discipline-exit-ease, ease-in);
-}
-
-.row[data-active='true'] .gdOverlay {
-  opacity: 1;
-  transform: scale(1);
-  transition:
-    opacity var(--discipline-enter-ms, 200ms) var(--discipline-enter-ease, ease-out),
-    transform var(--discipline-enter-ms, 200ms) var(--discipline-enter-ease, ease-out);
-}
-
-.gdGuide {
-  position: absolute;
-  left: -1.5rem;
-  right: -1.5rem;
-  height: 1px;
-  background-color: color-mix(in srgb, var(--color-accent-soft) 45%, transparent);
-  transform-origin: left center;
-  transform: scaleX(0);
-  transition: transform var(--discipline-exit-ms, 180ms) var(--discipline-exit-ease, ease-in);
-}
-
-.row[data-active='true'] .gdGuide {
-  transform: scaleX(1);
-  transition: transform var(--discipline-enter-ms, 200ms) var(--discipline-enter-ease, ease-out);
-}
-
-.gdGuideCap {
-  top: 22%;
-}
-
-.gdGuideX {
-  top: 40%;
-  background-color: color-mix(in srgb, var(--color-atmosphere) 40%, transparent);
-}
-
-.gdGuideBase {
-  bottom: 20%;
-  background-color: color-mix(in srgb, var(--color-accent-text) 65%, transparent);
-}
-
-.gdGuideV {
-  position: absolute;
-  top: -0.85rem;
-  bottom: -0.85rem;
-  width: 1px;
-  background-color: color-mix(in srgb, var(--color-accent-soft) 45%, transparent);
-  transform-origin: center top;
-  transform: scaleY(0);
-  transition: transform var(--discipline-exit-ms, 180ms) var(--discipline-exit-ease, ease-in);
-}
-
-.row[data-active='true'] .gdGuideV {
-  transform: scaleY(1);
-  transition: transform var(--discipline-enter-ms, 200ms) var(--discipline-enter-ease, ease-out);
-}
-
-.gdGuideLeft {
-  left: 0;
-}
-
-.gdGuideRight {
-  right: 0;
-}
-
-.gdSelection {
-  position: absolute;
-  inset: 0;
-  border: 1px solid var(--color-accent-text);
-}
-
-.gdHandle {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  background-color: var(--color-bg-canvas);
-  border: 1px solid var(--color-accent-text);
-}
-
-.gdHandleTl {
-  top: -3.5px;
-  left: -3.5px;
-}
-
-.gdHandleTr {
-  top: -3.5px;
-  right: -3.5px;
-}
-
-.gdHandleBl {
-  bottom: -3.5px;
-  left: -3.5px;
-}
-
-.gdHandleBr {
-  bottom: -3.5px;
-  right: -3.5px;
+.row[data-active='true'] .name,
+.row[data-active='true'] .description {
+  color: var(--color-bg-canvas);
+  transition: color 240ms var(--discipline-enter-ease, ease-out) 220ms;
 }
 
 @media (max-width: 639px) {
@@ -444,8 +281,7 @@
     padding: 0 clamp(1.5rem, 4vw, 3.5rem);
   }
 
-  .name,
-  .threeDLayer {
+  .name {
     font-size: clamp(2.25rem, min(6.2vw, 9.5dvh), 5.5rem);
     white-space: nowrap;
   }
@@ -470,31 +306,31 @@
   }
 
   .stageInner,
-  .rowInner,
-  .threeDStage {
+  .rowInner {
     will-change: auto;
     transform: none;
   }
 
-  .devBox,
-  .devTag,
-  .threeDStage,
-  .threeDLayer,
-  .sketchSvg,
-  .gdOverlay,
-  .gdGuide,
-  .gdGuideV {
-    transition: none;
-    transition-delay: 0ms;
+  .swapBlock {
+    display: none;
+    animation: none;
   }
 
-  .row[data-active='true'] .devBox,
-  .row[data-active='true'] .devTag,
-  .row[data-active='true'] .sketchSvg,
-  .row[data-active='true'] .gdOverlay,
-  .row[data-active='true'] .gdGuide,
-  .row[data-active='true'] .gdGuideV {
+  .mediaWrap,
+  .row[data-phase='enter'] .mediaWrap,
+  .row[data-phase='exit'] .mediaWrap {
+    animation: none;
+    opacity: 0;
+  }
+
+  .row[data-active='true'] .mediaWrap {
+    opacity: 1;
+  }
+
+  .name,
+  .description,
+  .row[data-active='true'] .name,
+  .row[data-active='true'] .description {
     transition: none;
-    transition-delay: 0ms;
   }
 }

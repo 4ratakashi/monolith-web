@@ -581,16 +581,12 @@ Use consistent row height, typographic weight, and copy depth for all four disci
 
 ### Interaction
 
-- **Phase 2 (implemented):** Single active row controlled via `data-active="true"` and `[data-discipline]` hook in `DisciplineTitle.tsx` / `DisciplinesStage.tsx`:
-  - Desktop: activates on pointer hover and keyboard `:focus-visible` (`tabIndex={0}`, not a link/button so `CustomCursor` interactive brackets do not conflict); `Escape` clears active state.
-  - Touch: tap activates the row; tapping again or tapping another row deactivates it.
-  - Transitions: enter `200ms` (`ease.snappyEntrance`), exit `180ms` (`ease.exit`) injected directly from `Aether/lib/motion.ts`. Animates only `transform`, `opacity`, and `clip-path`.
-  - **Developer:** per-character inspect boxes revealed left-to-right via staggered delay + monospace `<h3>` tag label.
-  - **3D:** 4 stacked token-tinted depth layers behind the title with subtle pointer tilt (`±8°`); `pointermove` listener attaches only while the `three_d` row is active (no new RAF loop).
-  - **Illustration:** hand-drawn looping SVG paths revealed left-to-right via `clip-path`.
-  - **Graphic Design:** baseline, x-height, cap-height, and vertical margin guide lines plus selection box with 4 corner handles.
-  - All decorative layers are `aria-hidden="true"` and `pointer-events: none`; row height and description stay unchanged.
-  - `prefers-reduced-motion: reduce`: effects appear statically with no transition, no letter stagger, and no tilt/pointer tracking.
+- **Phase 2 (implemented — hover gambar + block swap):** Satu baris aktif via `data-active="true"`, `data-dir="rtl" | "ltr"`, dan `data-phase="idle" | "enter" | "exit"` di `DisciplinesStage.tsx` (`DisciplineTitle.tsx` dihapus):
+  - Hover, keyboard `:focus-visible` (`tabIndex={0}`, bukan link, `Escape` tutup), dan tap sentuh (toggle / pindah baris) menampilkan gambar penuh (`object-fit: cover`) di balik *scrim* `60%` `--color-text-primary` (kontras ≥ `6.1:1` terhadap `--color-bg-canvas`).
+  - *Block swap* `--color-accent` (`transform: translate3d` + `opacity` media): `developer`/`illustration` masuk kanan→kiri, `three_d`/`graphic_design` kiri→kanan; keluar berlawanan arah. Durasi masuk `0.6s` (`ease.bootReveal`), keluar `0.42s` (`ease.exit`) dari `Aether/lib/motion.ts`.
+  - Teks `h3.name` & `p.description` berubah halus ke `--color-bg-canvas` sinkron saat blok melewati baris.
+  - Aset saat ini `PLACEHOLDER` bergantian dari `Packages/assets/placeholder/{development,creativity}.png` (hanya tersedia 2 gambar).
+  - `prefers-reduced-motion: reduce`: gambar dan warna teks langsung berganti tanpa blok maupun transisi.
 
 ---
 
