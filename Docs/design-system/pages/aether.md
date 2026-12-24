@@ -616,7 +616,7 @@ Oracle is the place for technical articles, problem-solving write-ups, and docum
 
 ### Interaction constraint — explicit decision
 
-The Oracle previews on the Aether Home page must **not be clickable and must not expose interactive article actions**. They are visual/content previews, not navigation cards. Do not add article links, hover affordances implying clickability, or click handlers to these preview items.
+The Oracle previews on the Aether Home page can **be clickable but limited to expose interactive article actions**. They are visual/content previews and navigation cards. Do not add article links in deep of article card, hover affordances implying clickability, or click handlers to these preview items.
 
 If a future decision changes this, update this specification first.
 
