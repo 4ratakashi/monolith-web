@@ -1,0 +1,11 @@
+.cover {
+  position: relative;
+  width: 100%;
+  z-index: var(--stack-z, 2);
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .cover {
+    margin-top: calc(-1 * (100dvh - 60px));
+  }
+}

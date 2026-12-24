@@ -1,15 +1,16 @@
 .section {
   position: relative;
+  z-index: 1;
   width: 100%;
   background-color: var(--color-bg-deep);
   border-top: 1px solid var(--color-border);
 }
 
-/* ── Desktop Sticky Stage (400vh wrapper, position: sticky) ── */
+/* ── Desktop Sticky Stage (500vh wrapper, position: sticky) ── */
 .stageTrack {
   position: relative;
   width: 100%;
-  height: 400vh;
+  height: 500vh;
 }
 
 .stage {

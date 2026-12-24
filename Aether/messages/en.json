@@ -139,22 +139,22 @@
         "developer": {
           "index": "01",
           "title": "Developer",
-          "description": "Web applications, interactive interfaces, and structured frontend systems designed for speed and clarity."
+          "description": "Interfaces and systems built to work."
         },
         "three_d": {
           "index": "02",
           "title": "3D",
-          "description": "Spatial scenes, digital objects, and atmospheric studies shaped through light, form, and silhouette."
+          "description": "Form, light, and depth."
         },
         "illustration": {
           "index": "03",
           "title": "Illustration",
-          "description": "Expressive visual storytelling built with deliberate composition, contrast, and graphic character."
+          "description": "Ideas drawn by hand."
         },
         "graphic_design": {
           "index": "04",
           "title": "Graphic Design",
-          "description": "Editorial layouts, typographic hierarchy, and cohesive identity systems grounded in grid discipline."
+          "description": "Type and composition with intent."
         }
       }
     },

@@ -548,11 +548,11 @@ Present four featured placeholder projects as a curated, scroll-driven exhibitio
 
 ## 9. Home / Section 04 — Disciplines
 
-**Status:** `[NOT YET IMPLEMENTED]`
+**Status:** `[PHASE 1 IMPLEMENTED — Typography Rows + StackCover Transitions 2026-12-24; hover effects deferred to Phase 2]`
 
 ### Purpose
 
-Show the four creative disciplines with equal visual importance.
+Show the four creative disciplines with equal visual importance using restrained monumental typography instead of cards or representative imagery.
 
 ### Disciplines
 
@@ -561,20 +561,28 @@ Show the four creative disciplines with equal visual importance.
 3. Illustration
 4. Graphic Design
 
-Use consistent content depth and visual weight for all four disciplines. Do not imply a hierarchy by giving one discipline a significantly larger card unless this is explicitly revisited as a design decision.
+Use consistent row height, typographic weight, and copy depth for all four disciplines. Do not imply a hierarchy by giving one discipline a larger row unless this is explicitly revisited as a design decision.
 
 ### Layout
 
-- Four balanced modules/cards or a responsive editorial grid.
-- Each module includes a discipline label, concise explanation, and representative visual/detail.
-- Reuse existing project imagery or actual work where available.
-- Avoid generic stock visuals when original portfolio material exists.
+- Desktop (`>= 1024px`, `prefers-reduced-motion: no-preference`): single solid token frame (`--color-bg-canvas`) sized `calc(100dvh - 60px)` inside a `260vh` sticky wrapper, sharp corners (`border-radius: 0`), top hairline edge (`--color-border-strong`).
+- Four equal-height full-width rows separated by hairlines (`grid-template-rows: repeat(4, minmax(0, 1fr))`), without cards, images, or icons.
+- Each row places a monumental discipline name (`--font-display`) on the left and a single always-visible sentence (`--font-body`) on the right as separate elements.
+- Each row exposes `data-discipline` (`developer`, `three_d`, `illustration`, `graphic_design`) as the stable hook for Phase 2 hover effects.
+- Mobile (`< 1024px`) and `prefers-reduced-motion: reduce`: normal document flow with height following content, name stacked above description, without sticky stacking, dim/scale transitions, or parallax.
+- Localized copy lives in `Aether/messages/{en,id}.json` under `home.disciplines`.
+
+### Scroll Transitions
+
+- Uses a reusable `StackCover` component (`Aether/components/motion/stack-cover/StackCover.tsx`) driven by existing Lenis + GSAP `ScrollTrigger` (no new RAF loop; animates `transform` and `opacity` only).
+- **Entry (`refreshPriority: -3`):** Section 04 rises from the bottom over Section 03 (`start: 'top bottom'`, `end: 'top 60px'`). Simultaneously, Section 03 (`[data-stack-target="selected-work"]`) stays pinned while scaling `1 → 0.94` and dimming `1 → 0.4`. The four rows settle with light top-to-bottom staggered vertical parallax (`y`).
+- **Hold:** Brief reading pause (~`60vh`) once docked at `top: 60px` so all four rows stay legible.
+- **Exit (`refreshPriority: -4`):** Section 05 placeholder (`OraclePreviewPlaceholder`) rises over Section 04 using the same `StackCover`, simultaneously scaling and dimming Section 04 (`[data-stack-target="disciplines"]`).
 
 ### Interaction
 
-- Controlled hover response (image movement, border emphasis, or text transition).
-- Optional pointer parallax only if it remains subtle and does not impair reading.
-- On mobile, use tap-safe presentation without hover-dependent content.
+- **Phase 1:** No hover effects implemented yet.
+- **Phase 2 (planned):** Controlled hover response targeted via `[data-discipline]` with separate name and description elements; mobile remains tap-safe without hover-dependent content.
 
 ---
 

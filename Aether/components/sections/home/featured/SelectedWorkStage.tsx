@@ -66,8 +66,8 @@ export function SelectedWorkStage({ projects, copy }: SelectedWorkStageProps) {
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
   const maxXRef = useRef(0);
   const chapterStopsRef = useRef<{ development: number; creative: number }>({
-    development: 0.42,
-    creative: 0.68,
+    development: 0.34,
+    creative: 0.54,
   });
   const loadedImagesRef = useRef(0);
 
@@ -116,7 +116,7 @@ export function SelectedWorkStage({ projects, copy }: SelectedWorkStageProps) {
     const targetOffset = itemLeftInTrack - (viewport.clientWidth - itemRect.width) / 2;
     const clampedOffset = Math.max(0, Math.min(maxX, targetOffset));
     const horizontalRatio = clampedOffset / maxX;
-    const targetProgress = 0.4 + horizontalRatio * 0.5;
+    const targetProgress = 0.32 + horizontalRatio * 0.36;
     const targetY = st.start + (st.end - st.start) * targetProgress;
 
     const lenis = getLenis();
@@ -197,22 +197,22 @@ export function SelectedWorkStage({ projects, copy }: SelectedWorkStageProps) {
           const dividerOffset = divider.offsetLeft - galleryViewport.clientWidth * 0.25;
           const ratio = Math.max(0.05, Math.min(0.95, dividerOffset / maxX));
           chapterStopsRef.current = {
-            development: 0.42,
-            creative: 0.4 + ratio * 0.5,
+            development: 0.34,
+            creative: 0.32 + ratio * 0.36,
           };
         } else {
-          chapterStopsRef.current = { development: 0.42, creative: 0.68 };
+          chapterStopsRef.current = { development: 0.34, creative: 0.54 };
         }
       };
 
       const applyMasterProgress = (p: number) => {
-        // 0.00 - 0.10: frame kecil + judul kecil di tengah
-        // 0.10 - 0.30: scroll expand ke satu layar penuh
-        const expandP = p <= 0.1 ? 0 : Math.min(1, (p - 0.1) / 0.2);
+        // 0.00 - 0.08: frame kecil + judul kecil di tengah
+        // 0.08 - 0.24: scroll expand ke satu layar penuh
+        const expandP = p <= 0.08 ? 0 : Math.min(1, (p - 0.08) / 0.16);
         expandRef.current?.applyProgress(expandP);
 
-        // 0.30 - 0.40: judul naik jadi header, expand meredup, galeri masuk
-        const revealP = p <= 0.3 ? 0 : Math.min(1, (p - 0.3) / 0.1);
+        // 0.24 - 0.32: judul naik jadi header, expand meredup, galeri masuk
+        const revealP = p <= 0.24 ? 0 : Math.min(1, (p - 0.24) / 0.08);
         const easedReveal = 1 - Math.pow(1 - revealP, 3);
 
         gsap.set(expandLayer, {
@@ -229,8 +229,10 @@ export function SelectedWorkStage({ projects, copy }: SelectedWorkStageProps) {
           y: 26 * (1 - easedReveal),
         });
 
-        // 0.40 - 0.90: galeri bergeser horizontal
-        const hP = p <= 0.4 ? 0 : Math.min(1, (p - 0.4) / 0.5);
+        // 0.32 - 0.68: galeri bergeser horizontal
+        // 0.68 - 0.76: jeda baca kartu "View all projects" sebelum tertimpa Section 04
+        // 0.76 - 1.00: redup & scale-down dikendalikan StackCover milik Section 04
+        const hP = p <= 0.32 ? 0 : Math.min(1, (p - 0.32) / 0.36);
         const maxX = maxXRef.current;
         const currentX = -maxX * hP;
         gsap.set(galleryTrack, { x: currentX });
@@ -242,7 +244,7 @@ export function SelectedWorkStage({ projects, copy }: SelectedWorkStageProps) {
         // Card muncul satu per satu sepanjang jalur horizontal
         cardEls.forEach((card, idx) => {
           const threshold = idx * 0.14;
-          const local = p < 0.3 ? 0 : Math.min(1, Math.max(0, (hP - threshold + 0.22) / 0.28));
+          const local = p < 0.24 ? 0 : Math.min(1, Math.max(0, (hP - threshold + 0.22) / 0.28));
           const cardEase = 1 - Math.pow(1 - local, 3);
           gsap.set(card, {
             opacity: 0.25 + 0.75 * cardEase,
@@ -272,13 +274,6 @@ export function SelectedWorkStage({ projects, copy }: SelectedWorkStageProps) {
           lastIndex = nextIndex;
           setActiveIndex(nextIndex);
         }
-
-        // 0.90 - 1.00: mengecil sedikit dan meredup sebelum ditimpa Section 04
-        const exitP = p <= 0.9 ? 0 : Math.min(1, (p - 0.9) / 0.1);
-        gsap.set(stageInner, {
-          scale: 1 - 0.06 * exitP,
-          opacity: 1 - 0.6 * exitP,
-        });
       };
 
       measureTrack();
@@ -431,7 +426,11 @@ export function SelectedWorkStage({ projects, copy }: SelectedWorkStageProps) {
     >
       <div ref={trackWrapperRef} className={styles.stageTrack}>
         <div ref={stageRef} className={styles.stage}>
-          <div ref={stageInnerRef} className={styles.stageInner}>
+          <div
+            ref={stageInnerRef}
+            className={styles.stageInner}
+            data-stack-target="selected-work"
+          >
             {/* Crossfade Background Layers */}
             <div
               className={`${styles.bgLayer} ${activeChapter === 'development' ? styles.bgLayerActive : ''}`}

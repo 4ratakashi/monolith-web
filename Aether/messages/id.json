@@ -139,22 +139,22 @@
         "developer": {
           "index": "01",
           "title": "Developer",
-          "description": "Aplikasi web, antarmuka interaktif, dan sistem frontend terstruktur yang dirancang untuk kecepatan dan kejelasan."
+          "description": "Antarmuka dan sistem yang dibangun untuk bekerja."
         },
         "three_d": {
           "index": "02",
           "title": "3D",
-          "description": "Adegan spasial, objek digital, dan studi atmosfer yang dibentuk melalui cahaya, volume, dan siluet."
+          "description": "Bentuk, cahaya, dan kedalaman."
         },
         "illustration": {
           "index": "03",
           "title": "Ilustrasi",
-          "description": "Penceritaan visual ekspresif dengan komposisi terarah, kontras, dan karakter grafis yang kuat."
+          "description": "Gagasan yang digambar dengan tangan."
         },
         "graphic_design": {
           "index": "04",
           "title": "Desain Grafis",
-          "description": "Tata letak editorial, hierarki tipografi, dan sistem identitas visual yang berlandaskan disiplin grid."
+          "description": "Tipografi dan komposisi dengan tujuan."
         }
       }
     },

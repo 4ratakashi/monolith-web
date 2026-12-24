@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Hero } from '@/components/sections/home/hero/Hero';
@@ -6,10 +5,7 @@ import { HeroIntroBridge } from '@/components/sections/home/hero-intro/HeroIntro
 import { Introduction } from '@/components/sections/home/introduction/Introduction';
 import { SelectedWork } from '@/components/sections/home/featured/SelectedWork';
 import { Disciplines } from '@/components/sections/home/disciplines/Disciplines';
-import {
-  OraclePreview,
-  OraclePreviewSkeleton,
-} from '@/components/sections/home/oracle-preview/OraclePreview';
+import { OraclePreviewPlaceholder } from '@/components/sections/home/oracle-preview/OraclePreviewPlaceholder';
 import { ContactCta } from '@/components/sections/home/contact-cta/ContactCta';
 import { AetherFooter } from '@/components/layout/footer/Footer';
 
@@ -64,17 +60,11 @@ export default async function HomePage() {
         />
         <SelectedWork />
         <Disciplines />
-        <Suspense
-          fallback={
-            <OraclePreviewSkeleton
-              index={tOraclePreview('index')}
-              label={tOraclePreview('label')}
-              title={tOraclePreview('title')}
-            />
-          }
-        >
-          <OraclePreview />
-        </Suspense>
+        <OraclePreviewPlaceholder
+          index={tOraclePreview('index')}
+          label={tOraclePreview('label')}
+          title={tOraclePreview('title')}
+        />
         <ContactCta />
       </main>
       <AetherFooter />
