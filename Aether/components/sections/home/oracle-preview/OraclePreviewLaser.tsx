@@ -18,12 +18,14 @@ export interface OraclePreviewLaserProps {
   surfaceRef: RefObject<HTMLElement | null>;
   controlRef: RefObject<LaserFlowHandle | null>;
   className?: string;
+  onReady?: () => void;
 }
 
 export function OraclePreviewLaser({
   surfaceRef,
   controlRef,
   className,
+  onReady,
 }: OraclePreviewLaserProps) {
   const [tokenColor, setTokenColor] = useState<string | null>(null);
   const [unavailable, setUnavailable] = useState(false);
@@ -45,6 +47,12 @@ export function OraclePreviewLaser({
     setUnavailable(true);
   }, []);
 
+  useEffect(() => {
+    if (!unavailable && tokenColor) {
+      onReady?.();
+    }
+  }, [unavailable, tokenColor, onReady]);
+
   if (unavailable || !tokenColor) {
     return null;
   }
@@ -61,17 +69,17 @@ export function OraclePreviewLaser({
       intro={false}
       mouseInteraction={false}
       dpr={2}
-      intensity={1.35}
-      beamWidth={1.15}
-      flare={1.25}
-      spread={1.1}
-      spill={0.45}
-      fog={0.14}
-      dust={0.7}
-      streaks={0.8}
-      dots={0.5}
-      pulse={0.6}
-      speed={1.2}
+      intensity={1.25}
+      beamWidth={1.1}
+      flare={1.35}
+      spread={1.4}
+      spill={0.65}
+      fog={0.18}
+      dust={0.55}
+      streaks={0.65}
+      dots={0.35}
+      pulse={0.5}
+      speed={1.15}
       theme="dark"
     />
   );

@@ -51,6 +51,7 @@ export function OraclePreviewStage({
   const cardRef = useRef<HTMLDivElement>(null);
   const descriptionControlRef = useRef<OraclePreviewDescriptionHandle | null>(null);
   const laserControlRef = useRef<LaserFlowHandle | null>(null);
+  const stageProgressRef = useRef(0);
 
   const revealTlRef = useRef<gsap.core.Timeline | null>(null);
   const hasRevealedRef = useRef(false);
@@ -86,14 +87,17 @@ export function OraclePreviewStage({
   }, []);
 
   const applyPhase2 = useCallback((progress: number) => {
+    stageProgressRef.current = progress;
     const descAndDrop = clamp01((progress - PHASE2_START) / (PHASE2_IMPACT - PHASE2_START));
     const impactRaw = clamp01((progress - PHASE2_IMPACT) / (PHASE2_GLOW_PEAK - PHASE2_IMPACT));
     const settleRaw = clamp01((progress - PHASE2_GLOW_PEAK) / (1 - PHASE2_GLOW_PEAK));
 
-    const bloom = progress < PHASE2_IMPACT ? 0 : Math.min(1, impactRaw * 1.15);
+    const cardOpacity = clamp01(descAndDrop / 0.18);
+    const bloomPeak = progress < PHASE2_IMPACT ? 0 : Math.min(1, impactRaw * 1.15);
+    const bloom = bloomPeak * (1 - settleRaw * 0.82);
     const flash = impactRaw > 0 && impactRaw < 1 ? Math.sin(impactRaw * Math.PI) : 0;
-    const beam = 1 - settleRaw * 0.92;
-    const edgeGlow = impactRaw < 1 ? impactRaw : 1 - settleRaw * 0.55;
+    const beam = 1 - settleRaw * 0.96;
+    const edgeGlow = impactRaw < 1 ? impactRaw : 1 - settleRaw * 0.78;
 
     descriptionControlRef.current?.setProgress(descAndDrop);
     laserControlRef.current?.setScrollState({
@@ -102,7 +106,10 @@ export function OraclePreviewStage({
       flash,
       beam,
     });
-    cardRef.current?.style.setProperty('--oracle-edge-glow', edgeGlow.toFixed(3));
+    if (cardRef.current) {
+      cardRef.current.style.opacity = cardOpacity.toFixed(3);
+      cardRef.current.style.setProperty('--oracle-edge-glow', edgeGlow.toFixed(3));
+    }
   }, []);
 
   const triggerReveal = useCallback(() => {
@@ -189,6 +196,11 @@ export function OraclePreviewStage({
     delete stageEl.dataset.measuring;
   }, []);
 
+  const syncLaserToCurrentScroll = useCallback(() => {
+    if (useStaticRef.current) return;
+    applyPhase2(stageProgressRef.current);
+  }, [applyPhase2]);
+
   const handleCoverProgress = useCallback(
     (progress: number) => {
       if (useStaticRef.current) return;
@@ -219,7 +231,10 @@ export function OraclePreviewStage({
         stageEl.dataset.docked = 'true';
         gsap.set([w1Reveal, w2Reveal, logoReveal], { clearProps: 'transform,opacity,clipPath' });
         descriptionControlRef.current?.setProgress(1);
-        cardRef.current?.style.setProperty('--oracle-edge-glow', '0');
+        if (cardRef.current) {
+          cardRef.current.style.opacity = '1';
+          cardRef.current.style.setProperty('--oracle-edge-glow', '0');
+        }
         measureCenterOffsets();
         return;
       }
@@ -409,6 +424,7 @@ export function OraclePreviewStage({
                     <OraclePreviewLaser
                       surfaceRef={cardRef}
                       controlRef={laserControlRef}
+                      onReady={syncLaserToCurrentScroll}
                     />
                   </div>
                 )}
