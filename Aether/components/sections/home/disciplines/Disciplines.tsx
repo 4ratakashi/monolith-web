@@ -17,5 +17,11 @@ export async function Disciplines() {
     description: t(`items.${id}.description`),
   }));
 
-  return <DisciplinesStage title={t('title')} items={items} />;
+  return (
+    <DisciplinesStage
+      title={t('title')}
+      subtitle={t('subtitle')}
+      items={items}
+    />
+  );
 }

@@ -134,7 +134,8 @@
     "disciplines": {
       "index": "04",
       "label": "DISIPLIN",
-      "title": "Empat Bidang Kreatif",
+      "title": "Disiplin",
+      "subtitle": "Empat cara berkarya.",
       "items": {
         "developer": {
           "index": "01",

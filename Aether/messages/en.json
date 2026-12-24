@@ -134,7 +134,8 @@
     "disciplines": {
       "index": "04",
       "label": "DISCIPLINES",
-      "title": "Four Creative Fields",
+      "title": "Disciplines",
+      "subtitle": "Four ways of making.",
       "items": {
         "developer": {
           "index": "01",

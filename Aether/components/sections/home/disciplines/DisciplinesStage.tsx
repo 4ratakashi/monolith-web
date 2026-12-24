@@ -13,10 +13,11 @@ export interface DisciplineItem {
 
 interface DisciplinesStageProps {
   title: string;
+  subtitle: string;
   items: DisciplineItem[];
 }
 
-export function DisciplinesStage({ title, items }: DisciplinesStageProps) {
+export function DisciplinesStage({ title, subtitle, items }: DisciplinesStageProps) {
   const rowRefs = useRef<Array<HTMLDivElement | null>>([]);
 
   const handleCoverProgress = useCallback((p: number) => {
@@ -47,9 +48,12 @@ export function DisciplinesStage({ title, items }: DisciplinesStageProps) {
         <div className={styles.stageTrack}>
           <div className={styles.stage}>
             <div className={styles.stageInner} data-stack-target="disciplines">
-              <h2 id="disciplines-heading" className={styles.srOnly}>
-                {title}
-              </h2>
+              <header className={styles.header}>
+                <h2 id="disciplines-heading" className={styles.headerTitle}>
+                  {title}
+                </h2>
+                <p className={styles.headerSubtitle}>{subtitle}</p>
+              </header>
 
               <div className={styles.rows}>
                 {items.map((item, idx) => (
