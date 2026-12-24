@@ -25,12 +25,39 @@ const LOGO_CENTER_SCALE = 1.45;
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
+export interface OraclePreviewArticle {
+  id: string;
+  title: string;
+  excerpt: string;
+  href: string | null;
+  dateLabel: string | null;
+  dateTime: string | null;
+  categoryLabel: string | null;
+}
+
+export type OraclePreviewArticlesState =
+  | { status: 'ok'; items: OraclePreviewArticle[] }
+  | { status: 'empty' }
+  | { status: 'error' };
+
+export interface OraclePreviewCopy {
+  articlesRegionLabel: string;
+  emptyTitle: string;
+  emptyHint: string;
+  errorTitle: string;
+  errorHint: string;
+  readAll: string;
+}
+
 export interface OraclePreviewStageProps {
   index: string;
   label: string;
   word1: string;
   word2: string;
   description: string;
+  articlesState: OraclePreviewArticlesState;
+  readAllHref: string | null;
+  copy: OraclePreviewCopy;
 }
 
 export function OraclePreviewStage({
@@ -39,6 +66,9 @@ export function OraclePreviewStage({
   word1,
   word2,
   description,
+  articlesState,
+  readAllHref,
+  copy,
 }: OraclePreviewStageProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -57,8 +87,16 @@ export function OraclePreviewStage({
   const hasRevealedRef = useRef(false);
   const dockedRef = useRef(false);
   const useStaticRef = useRef(false);
+  const postsRevealedRef = useRef(false);
 
   const [useStaticLayout, setUseStaticLayout] = useState(false);
+  const [postsRevealed, setPostsRevealed] = useState(false);
+
+  const setPostsRevealedState = useCallback((next: boolean) => {
+    if (postsRevealedRef.current === next) return;
+    postsRevealedRef.current = next;
+    setPostsRevealed(next);
+  }, []);
 
   useEffect(() => {
     const mqDesktop = window.matchMedia('(min-width: 1024px)');
@@ -112,7 +150,8 @@ export function OraclePreviewStage({
       cardRef.current.style.opacity = cardOpacity.toFixed(3);
       cardRef.current.style.setProperty('--oracle-edge-glow', edgeGlow.toFixed(3));
     }
-  }, []);
+    setPostsRevealedState(progress >= PHASE2_IMPACT);
+  }, [setPostsRevealedState]);
 
   const triggerReveal = useCallback(() => {
     if (useStaticRef.current || hasRevealedRef.current) return;
@@ -237,6 +276,7 @@ export function OraclePreviewStage({
           cardRef.current.style.opacity = '1';
           cardRef.current.style.setProperty('--oracle-edge-glow', '0');
         }
+        setPostsRevealedState(true);
         measureCenterOffsets();
         return;
       }
@@ -350,10 +390,36 @@ export function OraclePreviewStage({
       };
     },
     {
-      dependencies: [useStaticLayout, word1, word2, measureCenterOffsets, setDocked, applyPhase2],
+      dependencies: [
+        useStaticLayout,
+        word1,
+        word2,
+        measureCenterOffsets,
+        setDocked,
+        applyPhase2,
+        setPostsRevealedState,
+      ],
       revertOnUpdate: true,
     },
   );
+
+  const showPosts = useStaticLayout || postsRevealed;
+
+  // Pastikan fokus keyboard tidak melewati section saat artikel belum reveal.
+  const handleCardFocus = useCallback(() => {
+    if (useStaticRef.current || postsRevealedRef.current) return;
+    const st = ScrollTrigger.getById('aether-oracle-preview-stage');
+    if (st) {
+      const targetY = st.start + (st.end - st.start) * (PHASE2_IMPACT + 0.02);
+      window.scrollTo({ top: targetY, behavior: 'auto' });
+      st.update();
+    }
+    setPostsRevealedState(true);
+    requestAnimationFrame(() => {
+      const firstLink = cardRef.current?.querySelector<HTMLAnchorElement>('a[href]');
+      firstLink?.focus({ preventScroll: true });
+    });
+  }, [setPostsRevealedState]);
 
   return (
     <StackCover
@@ -430,7 +496,90 @@ export function OraclePreviewStage({
                     />
                   </div>
                 )}
-                <div ref={cardRef} className={styles.oracleCard} aria-hidden="true" />
+                <div
+                  ref={cardRef}
+                  className={styles.oracleCard}
+                  role="region"
+                  aria-label={copy.articlesRegionLabel}
+                  data-posts-revealed={showPosts ? 'true' : 'false'}
+                  tabIndex={!useStaticLayout && !showPosts ? 0 : undefined}
+                  onFocus={handleCardFocus}
+                >
+                  <div className={styles.cardContent} inert={!showPosts ? true : undefined}>
+                    {articlesState.status === 'ok' ? (
+                      <ul className={styles.articleList}>
+                        {articlesState.items.map((article, idx) => {
+                          const body = (
+                            <>
+                              {(article.categoryLabel || article.dateLabel) && (
+                                <span className={styles.articleMeta}>
+                                  {article.categoryLabel && (
+                                    <span className={styles.articleCategory}>
+                                      {article.categoryLabel}
+                                    </span>
+                                  )}
+                                  {article.dateLabel && (
+                                    <time
+                                      dateTime={article.dateTime ?? undefined}
+                                      className={styles.articleDate}
+                                    >
+                                      {article.dateLabel}
+                                    </time>
+                                  )}
+                                </span>
+                              )}
+                              <span className={styles.articleTitleRow}>
+                                <span className={styles.articleTitle}>{article.title}</span>
+                                {article.href && (
+                                  <span className={styles.articleArrow} aria-hidden="true">
+                                    →
+                                  </span>
+                                )}
+                              </span>
+                              <span className={styles.articleExcerpt}>{article.excerpt}</span>
+                            </>
+                          );
+
+                          return (
+                            <li
+                              key={article.id}
+                              className={styles.articleItem}
+                              style={{ '--item-index': idx } as React.CSSProperties}
+                            >
+                              {article.href ? (
+                                <a href={article.href} className={styles.articleLink}>
+                                  {body}
+                                </a>
+                              ) : (
+                                <div className={styles.articleStatic}>{body}</div>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : (
+                      <div className={styles.cardState} role="status">
+                        <p className={styles.cardStateTitle}>
+                          {articlesState.status === 'error' ? copy.errorTitle : copy.emptyTitle}
+                        </p>
+                        <p className={styles.cardStateHint}>
+                          {articlesState.status === 'error' ? copy.errorHint : copy.emptyHint}
+                        </p>
+                      </div>
+                    )}
+
+                    {readAllHref && (
+                      <div className={styles.cardFooter}>
+                        <a href={readAllHref} className={styles.readAllLink}>
+                          <span>{copy.readAll}</span>
+                          <span className={styles.readAllArrow} aria-hidden="true">
+                            →
+                          </span>
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
           </div>

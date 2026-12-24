@@ -173,7 +173,9 @@
       "error_hint": "Sumber publikasi sementara tidak dapat dijangkau.",
       "category_development": "Development",
       "category_creativity": "Creativity",
-      "category_default": "Artikel"
+      "category_default": "Artikel",
+      "read_all": "Baca semua di Oracle",
+      "articles_region_label": "Artikel terbaru Oracle"
     },
     "contact_cta": {
       "index": "06",

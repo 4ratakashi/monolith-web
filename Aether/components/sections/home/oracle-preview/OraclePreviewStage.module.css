@@ -161,11 +161,207 @@
 .oracleCard {
   position: relative;
   width: 100%;
-  min-height: 14rem;
+  display: flex;
+  flex-direction: column;
   background-color: var(--color-bg-surface);
   border: 1px solid var(--color-border-strong);
   border-radius: 0;
   z-index: 1;
+  overflow: hidden;
+}
+
+.oracleCard:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+
+.cardContent {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.articleList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+.articleItem {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.articleItem:last-child {
+  border-bottom: none;
+}
+
+.articleLink,
+.articleStatic {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35rem;
+  width: 100%;
+  padding: clamp(0.85rem, 2dvh, 1.25rem) clamp(1rem, 2vw, 1.5rem);
+  color: inherit;
+  text-decoration: none;
+}
+
+.articleLink {
+  transition: background-color 150ms ease-out;
+}
+
+.articleLink:hover {
+  background-color: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
+}
+
+.articleLink:hover .articleTitle {
+  color: var(--color-accent-text);
+}
+
+.articleLink:hover .articleArrow {
+  color: var(--color-accent-text);
+  transform: translate3d(3px, 0, 0);
+}
+
+.articleLink:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+  background-color: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
+}
+
+.articleMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+}
+
+.articleCategory {
+  color: var(--color-accent-text);
+  text-transform: uppercase;
+}
+
+.articleDate {
+  color: var(--color-text-muted);
+  margin-left: auto;
+}
+
+.articleTitleRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.articleTitle {
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: clamp(0.95rem, 1.2vw, 1.125rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color 150ms ease-out;
+}
+
+.articleArrow {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1;
+  transition: transform 150ms ease-out, color 150ms ease-out;
+}
+
+.articleExcerpt {
+  color: var(--color-text-secondary);
+  font-family: var(--font-display);
+  font-size: clamp(0.8125rem, 0.95vw, 0.875rem);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cardState {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.45rem;
+  flex: 1 1 auto;
+  padding: clamp(1.5rem, 3vw, 2.25rem) clamp(1rem, 2vw, 1.5rem);
+}
+
+.cardStateTitle {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: clamp(0.95rem, 1.15vw, 1.0625rem);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.cardStateHint {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.cardFooter {
+  border-top: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.readAllLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: clamp(0.75rem, 1.6dvh, 1rem) clamp(1rem, 2vw, 1.5rem);
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+.readAllLink:hover {
+  background-color: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
+  color: var(--color-accent-text);
+}
+
+.readAllLink:hover .readAllArrow {
+  transform: translate3d(3px, 0, 0);
+}
+
+.readAllLink:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+  color: var(--color-accent-text);
+}
+
+.readAllArrow {
+  transition: transform 150ms ease-out;
 }
 
 .oracleCard::before {
@@ -290,10 +486,41 @@
   }
 
   .oracleCard {
-    min-height: 0;
-    height: min(56%, 28rem);
+    height: auto;
+    min-height: min(56%, 22rem);
+    max-height: min(82%, 34rem);
     opacity: 0;
     will-change: opacity;
+  }
+
+  .oracleCard[data-posts-revealed='false'] .cardContent {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .oracleCard[data-posts-revealed='false'] .articleItem,
+  .oracleCard[data-posts-revealed='false'] .cardState,
+  .oracleCard[data-posts-revealed='false'] .cardFooter {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+
+  .oracleCard[data-posts-revealed='true'] .articleItem,
+  .oracleCard[data-posts-revealed='true'] .cardState,
+  .oracleCard[data-posts-revealed='true'] .cardFooter {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity 420ms cubic-bezier(0.76, 0, 0.24, 1),
+      transform 480ms cubic-bezier(0.76, 0, 0.24, 1);
+  }
+
+  .oracleCard[data-posts-revealed='true'] .articleItem {
+    transition-delay: calc(var(--item-index, 0) * 90ms);
+  }
+
+  .oracleCard[data-posts-revealed='true'] .cardFooter {
+    transition-delay: 270ms;
   }
 }
 
@@ -349,8 +576,37 @@
   .oracleCard {
     height: auto;
     min-height: 14rem;
+    max-height: none;
     opacity: 1;
     will-change: auto;
+  }
+
+  .oracleCard[data-posts-revealed='false'] .cardContent,
+  .oracleCard[data-posts-revealed='true'] .cardContent {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .articleItem,
+  .cardState,
+  .cardFooter,
+  .oracleCard[data-posts-revealed='false'] .articleItem,
+  .oracleCard[data-posts-revealed='true'] .articleItem,
+  .oracleCard[data-posts-revealed='false'] .cardState,
+  .oracleCard[data-posts-revealed='true'] .cardState,
+  .oracleCard[data-posts-revealed='false'] .cardFooter,
+  .oracleCard[data-posts-revealed='true'] .cardFooter {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .articleLink,
+  .articleTitle,
+  .articleArrow,
+  .readAllLink,
+  .readAllArrow {
+    transition: none;
   }
 
   .oracleCard::before {

@@ -599,7 +599,7 @@ Use consistent row height, typographic weight, and copy depth for all four disci
 
 ## 10. Home / Section 05 — Oracle Preview
 
-**Status:** `[PHASE 1 & 2 IMPLEMENTED — Foundation, Title FLIP, Scroll Description & LaserFlow 2026-12-24]` (Fase 3 artikel)
+**Status:** `[PHASE 1, 2 & 3 IMPLEMENTED — Foundation, Title FLIP, Scroll Description, LaserFlow & Live Article Previews 2026-12-24]`
 
 ### Purpose
 
@@ -629,18 +629,24 @@ Oracle is the place for technical articles, problem-solving write-ups, and docum
   - `0.86–1.00`: Laser beam dims (`beam → 0.08`) leaving a soft top-edge glow ready for Phase 3 article previews.
 - **Fallback & performance:** DPR capped at 2, pauses offscreen/hidden tab, disposes WebGL on unmount. On mobile `< 1024px`, `prefers-reduced-motion: reduce`, or WebGL2 failure, no moving laser mounts, description renders at full opacity, and the sharp-cornered empty card (`--color-bg-surface`, hairline `--color-border-strong`) remains visible.
 
+### Phase 3 — Articles & Finishing (Implemented)
+
+- **Data source:** `OraclePreviewIntro.tsx` (Server Component) fetches `getLatestOraclePosts(3)` from `Aether/lib/server-api.ts` (`GET /posts?page=1&limit=3&sortBy=publishedAt&sortOrder=desc`, `revalidate: 300`, tag `posts`). Backend `postsService.findAllPublic()` filters `PUBLIC_STATUSES` (`ACTIVE`, `ONGOING`, `RESOLVED`).
+- **Oracle base URL:** configured via `NEXT_PUBLIC_ORACLE_URL` (template added to `Aether/.env.example`, dev port `3001` matching `docker-compose.yml`). When unset, articles render without links, `"Read all on Oracle"` is omitted, and a warning is logged on the server.
+- **UI inside `.oracleCard`:** three hairline-separated vertical rows (optional category + date, title clamped to 2 lines, excerpt clamped to 2 lines) + `"Read all on Oracle"` / `"Baca semua di Oracle"` footer link (`/articles`). Clicking any row navigates to `${NEXT_PUBLIC_ORACLE_URL}/articles/${slug}` in the same tab with clear token hover and `:focus-visible` states.
+- **Empty & error states:** concise localized message (`empty_*` / `error_*`) plus link to Oracle when configured.
+- **Reveal & keyboard focus:** articles stagger in via CSS (`opacity` + `translate3d`, `90ms` step) after laser impact (`progress >= 0.72`). Hidden content uses `inert` + `visibility: hidden` so it cannot be clicked/focused early; `.oracleCard` temporarily holds `tabIndex={0}` before impact and scrolls to `PHASE2_IMPACT` on focus so keyboard navigation never skips this section.
+- **Mobile & reduced motion:** vertical stack, all content visible immediately without laser or scroll-hidden states; colors and typography strictly from tokens, no internal card scroll.
+
 ### Content
 
 - Display the **three latest Oracle articles**.
-- Content should be retrieved automatically from Oracle through the monorepo's supported data/API layer.
-- Show preview information only: title, short excerpt/summary, date, and optional category if the source provides it.
-- The three entries are informational previews only.
+- Content is retrieved automatically from Oracle through `Aether/lib/server-api.ts` (`Server` REST API; never direct DB access).
+- Show preview information only: title, short excerpt/summary (max 2 lines), date, and optional category if the source provides it.
 
-### Interaction constraint — explicit decision
+### Interaction constraint — updated decision (Phase 3)
 
-The Oracle previews on the Aether Home page can **be clickable but limited to expose interactive article actions**. They are visual/content previews and navigation cards. Do not add article links in deep of article card, hover affordances implying clickability, or click handlers to these preview items.
-
-If a future decision changes this, update this specification first.
+Each article row is clickable in the same tab to its Oracle article page (`/articles/[slug]`), paired with a `"Read all on Oracle"` link (`/articles`). Deep inline actions inside rows remain excluded.
 
 ### Integration requirements
 

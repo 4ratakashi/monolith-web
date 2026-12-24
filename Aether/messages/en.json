@@ -173,7 +173,9 @@
       "error_hint": "The publication feed is temporarily unreachable.",
       "category_development": "Development",
       "category_creativity": "Creativity",
-      "category_default": "Article"
+      "category_default": "Article",
+      "read_all": "Read all on Oracle",
+      "articles_region_label": "Latest Oracle articles"
     },
     "contact_cta": {
       "index": "06",
