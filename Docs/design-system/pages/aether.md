@@ -548,7 +548,7 @@ Present four featured placeholder projects as a curated, scroll-driven exhibitio
 
 ## 9. Home / Section 04 — Disciplines
 
-**Status:** `[PHASE 1 IMPLEMENTED — Typography Rows + StackCover Transitions 2026-12-24; hover effects deferred to Phase 2]`
+**Status:** `[PHASE 1 & 2 IMPLEMENTED — Typography Rows + StackCover Transitions + Per-Row Hover Effects 2026-12-24]`
 
 ### Purpose
 
@@ -581,8 +581,16 @@ Use consistent row height, typographic weight, and copy depth for all four disci
 
 ### Interaction
 
-- **Phase 1:** No hover effects implemented yet.
-- **Phase 2 (planned):** Controlled hover response targeted via `[data-discipline]` with separate name and description elements; mobile remains tap-safe without hover-dependent content.
+- **Phase 2 (implemented):** Single active row controlled via `data-active="true"` and `[data-discipline]` hook in `DisciplineTitle.tsx` / `DisciplinesStage.tsx`:
+  - Desktop: activates on pointer hover and keyboard `:focus-visible` (`tabIndex={0}`, not a link/button so `CustomCursor` interactive brackets do not conflict); `Escape` clears active state.
+  - Touch: tap activates the row; tapping again or tapping another row deactivates it.
+  - Transitions: enter `200ms` (`ease.snappyEntrance`), exit `180ms` (`ease.exit`) injected directly from `Aether/lib/motion.ts`. Animates only `transform`, `opacity`, and `clip-path`.
+  - **Developer:** per-character inspect boxes revealed left-to-right via staggered delay + monospace `<h3>` tag label.
+  - **3D:** 4 stacked token-tinted depth layers behind the title with subtle pointer tilt (`±8°`); `pointermove` listener attaches only while the `three_d` row is active (no new RAF loop).
+  - **Illustration:** hand-drawn looping SVG paths revealed left-to-right via `clip-path`.
+  - **Graphic Design:** baseline, x-height, cap-height, and vertical margin guide lines plus selection box with 4 corner handles.
+  - All decorative layers are `aria-hidden="true"` and `pointer-events: none`; row height and description stay unchanged.
+  - `prefers-reduced-motion: reduce`: effects appear statically with no transition, no letter stagger, and no tilt/pointer tracking.
 
 ---
 
