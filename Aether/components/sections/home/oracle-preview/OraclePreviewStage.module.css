@@ -1,0 +1,232 @@
+.section {
+  position: relative;
+  width: 100%;
+  background-color: var(--color-bg-subtle);
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.stageTrack {
+  position: relative;
+  width: 100%;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  min-height: calc(100dvh - 60px);
+  display: flex;
+  background-color: var(--color-bg-subtle);
+}
+
+.grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(2.5rem, 6vw, 4rem) clamp(1.25rem, 4vw, 3.5rem);
+}
+
+.leftCol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: opacity 320ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.headline {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.06em;
+  color: var(--color-text-primary);
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 11vw, 3.75rem);
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+}
+
+.lineTop {
+  display: flex;
+  align-items: baseline;
+}
+
+.lineBottom {
+  display: flex;
+  align-items: center;
+  gap: 0.28em;
+}
+
+.wordBox {
+  display: inline-block;
+  transform-origin: center center;
+}
+
+.wordMask {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.wordInner {
+  display: inline-block;
+  will-change: transform, opacity, clip-path;
+}
+
+.logoBox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.2em;
+  height: 1.2em;
+  flex-shrink: 0;
+  transform-origin: center center;
+}
+
+.logoImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  will-change: transform, opacity;
+}
+
+.descriptionSlot {
+  display: none;
+}
+
+.rightCol {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .stageTrack {
+    height: 220vh;
+  }
+
+  .stage {
+    position: sticky;
+    top: 60px;
+    height: calc(100dvh - 60px);
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(2rem, 4vw, 4rem);
+    height: 100%;
+    padding: clamp(2.5rem, 5dvh, 4rem) clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  .leftCol {
+    justify-content: center;
+    padding-right: clamp(0.5rem, 2vw, 2rem);
+  }
+
+  .headline {
+    font-size: clamp(2.75rem, min(5.4vw, 9dvh), 5.25rem);
+  }
+
+  .wordBox,
+  .logoBox {
+    will-change: transform;
+    transition: transform 600ms cubic-bezier(0.76, 0, 0.24, 1);
+  }
+
+  .stage[data-measuring='true'] .wordBox,
+  .stage[data-measuring='true'] .logoBox,
+  .stage[data-measuring='true'] .eyebrow {
+    transition: none;
+  }
+
+  .stage[data-docked='false'] .eyebrow {
+    opacity: 0;
+  }
+
+  .stage[data-docked='true'] .eyebrow {
+    opacity: 1;
+    transition-delay: 220ms;
+  }
+
+  .stage[data-docked='false'] .lineTop .wordBox {
+    transform: translate3d(var(--o-w1-x, 0px), var(--o-w1-y, 0px), 0);
+  }
+
+  .stage[data-docked='false'] .lineBottom .wordBox {
+    transform: translate3d(var(--o-w2-x, 0px), var(--o-w2-y, 0px), 0);
+  }
+
+  .stage[data-docked='false'] .logoBox {
+    transform: translate3d(var(--o-logo-x, 0px), var(--o-logo-y, 0px), 0)
+      scale(var(--o-logo-s, 1));
+  }
+
+  .stage[data-docked='true'] .wordBox,
+  .stage[data-docked='true'] .logoBox {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  .descriptionSlot {
+    display: block;
+    min-height: 5rem;
+    width: 100%;
+  }
+
+  .rightCol {
+    display: block;
+    min-width: 0;
+    height: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stageTrack {
+    height: auto;
+  }
+
+  .stage {
+    position: relative;
+    top: 0;
+    height: auto;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .eyebrow,
+  .stage[data-docked='false'] .eyebrow,
+  .stage[data-docked='true'] .eyebrow {
+    opacity: 1;
+    transition: none;
+  }
+
+  .wordBox,
+  .logoBox,
+  .stage[data-docked='false'] .lineTop .wordBox,
+  .stage[data-docked='false'] .lineBottom .wordBox,
+  .stage[data-docked='false'] .logoBox,
+  .stage[data-docked='true'] .wordBox,
+  .stage[data-docked='true'] .logoBox {
+    transform: none;
+    transition: none;
+    will-change: auto;
+  }
+
+  .wordInner,
+  .logoImg {
+    will-change: auto;
+  }
+}

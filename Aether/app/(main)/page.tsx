@@ -5,7 +5,7 @@ import { HeroIntroBridge } from '@/components/sections/home/hero-intro/HeroIntro
 import { Introduction } from '@/components/sections/home/introduction/Introduction';
 import { SelectedWork } from '@/components/sections/home/featured/SelectedWork';
 import { Disciplines } from '@/components/sections/home/disciplines/Disciplines';
-import { OraclePreviewPlaceholder } from '@/components/sections/home/oracle-preview/OraclePreviewPlaceholder';
+import { OraclePreviewIntro } from '@/components/sections/home/oracle-preview/OraclePreviewIntro';
 import { ContactCta } from '@/components/sections/home/contact-cta/ContactCta';
 import { AetherFooter } from '@/components/layout/footer/Footer';
 
@@ -40,9 +40,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [tTransition, tOraclePreview, locale] = await Promise.all([
+  const [tTransition, locale] = await Promise.all([
     getTranslations('home.hero_intro_transition'),
-    getTranslations('home.oracle_preview'),
     getLocale(),
   ]);
 
@@ -60,11 +59,7 @@ export default async function HomePage() {
         />
         <SelectedWork />
         <Disciplines />
-        <OraclePreviewPlaceholder
-          index={tOraclePreview('index')}
-          label={tOraclePreview('label')}
-          title={tOraclePreview('title')}
-        />
+        <OraclePreviewIntro />
         <ContactCta />
       </main>
       <AetherFooter />

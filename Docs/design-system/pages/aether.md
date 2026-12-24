@@ -599,13 +599,24 @@ Use consistent row height, typographic weight, and copy depth for all four disci
 
 ## 10. Home / Section 05 — Oracle Preview
 
-**Status:** `[NOT YET IMPLEMENTED — DATA INTEGRATION REQUIRED]`
+**Status:** `[PHASE 1 IMPLEMENTED — Foundation, StackCover & Title FLIP 2026-12-24]` (Fase 2 deskripsi + laser, Fase 3 artikel)
 
 ### Purpose
 
 Show that Aether is connected to the wider creative/technical ecosystem while preserving Oracle's role as the dedicated publication.
 
 Oracle is the place for technical articles, problem-solving write-ups, and documented learning. Aether should not duplicate that content with a separate Labs or documentation section.
+
+### Phase 1 — Foundation & Title (Implemented)
+
+- Replaces `OraclePreviewPlaceholder` with `OraclePreviewIntro` (`Aether/components/sections/home/oracle-preview/{OraclePreviewIntro.tsx,OraclePreviewStage.tsx,OraclePreviewStage.module.css}`).
+- Uses `StackCover` (`targetSelector='[data-stack-target="disciplines"]'`, `refreshPriority: -4`, `zIndex: 3`) with a solid `--color-bg-subtle` frame sized `calc(100dvh - 60px)` and top hairline `--color-border-strong`.
+- Oracle icon copied from `Oracle/public/assets/logo/Oracle - Icon - Light.svg` to `Aether/public/assets/images/oracle/oracle-icon-light.svg` (`Packages/**` untouched).
+- Title `"Introducing Oracle"` localized identically in `en` and `id` via `home.oracle_preview.intro_word_1` and `intro_word_2`.
+- **Desktop (`>= 1024px`, `prefers-reduced-motion: no-preference`):** two-column grid (`220vh` sticky track, `ScrollTrigger` `id: 'aether-oracle-preview-stage'`, `refreshPriority: -5`); right column reserved empty for Phase 2 laser and Phase 3 cards.
+  - Entry reveal: centered icon fades/lifts in, followed by per-word bottom-to-top reveal (`clip-path` + `translate3d`).
+  - After a brief scroll pause (`progress >= 0.22`), a non-scrub CSS FLIP transition (`600ms cubic-bezier(0.76, 0, 0.24, 1)`) moves both words and the icon simultaneously to the final left-column stack (`"Introducing"` top row, `"Oracle"` + icon bottom row) without fading out/in. Scrolling up reverses smoothly; `ResizeObserver` and font-ready recompute offsets.
+- **Mobile (`< 1024px`) & `prefers-reduced-motion: reduce`:** static left-aligned final layout in normal document flow without sticky or transform offsets.
 
 ### Content
 

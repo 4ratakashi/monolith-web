@@ -163,6 +163,8 @@
       "index": "05",
       "label": "ORACLE PREVIEW",
       "title": "Latest Writing",
+      "intro_word_1": "Discover",
+      "intro_word_2": "Oracle",
       "subtitle": "Technical notes and published articles from Oracle, displayed here as read-only previews.",
       "empty_title": "No articles available right now.",
       "empty_hint": "Recent publications from Oracle will appear here once available.",

@@ -1,0 +1,365 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import ScrollTrigger from 'gsap/ScrollTrigger';
+import { StackCover } from '@/components/motion/stack-cover/StackCover';
+import styles from './OraclePreviewStage.module.css';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const ORACLE_ICON_SRC = '/assets/images/oracle/oracle-icon-light.svg';
+const DOCK_THRESHOLD = 0.22;
+const COVER_REVEAL_THRESHOLD = 0.85;
+const LOGO_CENTER_SCALE = 1.45;
+
+export interface OraclePreviewStageProps {
+  index: string;
+  label: string;
+  word1: string;
+  word2: string;
+}
+
+export function OraclePreviewStage({
+  index,
+  label,
+  word1,
+  word2,
+}: OraclePreviewStageProps) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const word1BoxRef = useRef<HTMLSpanElement>(null);
+  const word2BoxRef = useRef<HTMLSpanElement>(null);
+  const logoBoxRef = useRef<HTMLSpanElement>(null);
+  const word1RevealRef = useRef<HTMLSpanElement>(null);
+  const word2RevealRef = useRef<HTMLSpanElement>(null);
+  const logoRevealRef = useRef<HTMLImageElement>(null);
+
+  const revealTlRef = useRef<gsap.core.Timeline | null>(null);
+  const hasRevealedRef = useRef(false);
+  const dockedRef = useRef(false);
+  const useStaticRef = useRef(false);
+
+  const [useStaticLayout, setUseStaticLayout] = useState(false);
+
+  useEffect(() => {
+    const mqDesktop = window.matchMedia('(min-width: 1024px)');
+    const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const sync = () => {
+      const nextStatic = !mqDesktop.matches || mqReduce.matches;
+      useStaticRef.current = nextStatic;
+      setUseStaticLayout(nextStatic);
+    };
+
+    sync();
+    mqDesktop.addEventListener('change', sync);
+    mqReduce.addEventListener('change', sync);
+    return () => {
+      mqDesktop.removeEventListener('change', sync);
+      mqReduce.removeEventListener('change', sync);
+    };
+  }, []);
+
+  const setDocked = useCallback((nextDocked: boolean) => {
+    const stageEl = stageRef.current;
+    if (!stageEl || dockedRef.current === nextDocked) return;
+    dockedRef.current = nextDocked;
+    stageEl.dataset.docked = nextDocked ? 'true' : 'false';
+  }, []);
+
+  const triggerReveal = useCallback(() => {
+    if (useStaticRef.current || hasRevealedRef.current) return;
+    hasRevealedRef.current = true;
+    revealTlRef.current?.play();
+  }, []);
+
+  const resetReveal = useCallback(() => {
+    if (useStaticRef.current || !hasRevealedRef.current) return;
+    hasRevealedRef.current = false;
+    revealTlRef.current?.pause(0);
+  }, []);
+
+  // Hitung offset FLIP dari posisi akhir (kolom kiri) ke posisi awal (tengah frame).
+  const measureCenterOffsets = useCallback(() => {
+    const stageEl = stageRef.current;
+    const w1El = word1BoxRef.current;
+    const w2El = word2BoxRef.current;
+    const logoEl = logoBoxRef.current;
+    if (!stageEl || !w1El || !w2El || !logoEl) return;
+
+    if (useStaticRef.current) {
+      stageEl.style.removeProperty('--o-w1-x');
+      stageEl.style.removeProperty('--o-w1-y');
+      stageEl.style.removeProperty('--o-w2-x');
+      stageEl.style.removeProperty('--o-w2-y');
+      stageEl.style.removeProperty('--o-logo-x');
+      stageEl.style.removeProperty('--o-logo-y');
+      stageEl.style.removeProperty('--o-logo-s');
+      return;
+    }
+
+    const prevDocked = stageEl.dataset.docked;
+    stageEl.dataset.measuring = 'true';
+    stageEl.dataset.docked = 'true';
+
+    // Paksa reflow sekali agar getBoundingClientRect membaca posisi akhir asli.
+    void stageEl.offsetHeight;
+
+    const stageRect = stageEl.getBoundingClientRect();
+    const w1Rect = w1El.getBoundingClientRect();
+    const w2Rect = w2El.getBoundingClientRect();
+    const logoRect = logoEl.getBoundingClientRect();
+
+    const wordGap = Math.max(12, w1Rect.height * 0.24);
+    const totalWordsWidth = w1Rect.width + wordGap + w2Rect.width;
+    const wordsRowHeight = Math.max(w1Rect.height, w2Rect.height);
+
+    const scaledLogoHeight = logoRect.height * LOGO_CENTER_SCALE;
+    const logoToTitleGap = Math.max(20, wordsRowHeight * 0.42);
+    const totalGroupHeight = scaledLogoHeight + logoToTitleGap + wordsRowHeight;
+
+    const stageCenterX = stageRect.left + stageRect.width / 2;
+    const stageCenterY = stageRect.top + stageRect.height / 2;
+    const groupTop = stageCenterY - totalGroupHeight / 2;
+
+    const logoTargetCenterX = stageCenterX;
+    const logoTargetCenterY = groupTop + scaledLogoHeight / 2;
+
+    const wordsLeft = stageCenterX - totalWordsWidth / 2;
+    const wordsCenterY = groupTop + scaledLogoHeight + logoToTitleGap + wordsRowHeight / 2;
+
+    const w1TargetCenterX = wordsLeft + w1Rect.width / 2;
+    const w2TargetCenterX = wordsLeft + w1Rect.width + wordGap + w2Rect.width / 2;
+
+    const w1FinalCenterX = w1Rect.left + w1Rect.width / 2;
+    const w1FinalCenterY = w1Rect.top + w1Rect.height / 2;
+    const w2FinalCenterX = w2Rect.left + w2Rect.width / 2;
+    const w2FinalCenterY = w2Rect.top + w2Rect.height / 2;
+    const logoFinalCenterX = logoRect.left + logoRect.width / 2;
+    const logoFinalCenterY = logoRect.top + logoRect.height / 2;
+
+    stageEl.style.setProperty('--o-w1-x', `${(w1TargetCenterX - w1FinalCenterX).toFixed(2)}px`);
+    stageEl.style.setProperty('--o-w1-y', `${(wordsCenterY - w1FinalCenterY).toFixed(2)}px`);
+    stageEl.style.setProperty('--o-w2-x', `${(w2TargetCenterX - w2FinalCenterX).toFixed(2)}px`);
+    stageEl.style.setProperty('--o-w2-y', `${(wordsCenterY - w2FinalCenterY).toFixed(2)}px`);
+    stageEl.style.setProperty('--o-logo-x', `${(logoTargetCenterX - logoFinalCenterX).toFixed(2)}px`);
+    stageEl.style.setProperty('--o-logo-y', `${(logoTargetCenterY - logoFinalCenterY).toFixed(2)}px`);
+    stageEl.style.setProperty('--o-logo-s', `${LOGO_CENTER_SCALE}`);
+
+    stageEl.dataset.docked = prevDocked ?? (dockedRef.current ? 'true' : 'false');
+    void stageEl.offsetHeight;
+    delete stageEl.dataset.measuring;
+  }, []);
+
+  const handleCoverProgress = useCallback(
+    (progress: number) => {
+      if (useStaticRef.current) return;
+      if (progress >= COVER_REVEAL_THRESHOLD) {
+        triggerReveal();
+      } else if (progress <= 0.1 && !dockedRef.current) {
+        resetReveal();
+      }
+    },
+    [triggerReveal, resetReveal],
+  );
+
+  useGSAP(
+    () => {
+      const trackEl = trackRef.current;
+      const stageEl = stageRef.current;
+      const w1Reveal = word1RevealRef.current;
+      const w2Reveal = word2RevealRef.current;
+      const logoReveal = logoRevealRef.current;
+
+      if (!trackEl || !stageEl || !w1Reveal || !w2Reveal || !logoReveal) return;
+
+      if (useStaticLayout) {
+        revealTlRef.current?.kill();
+        revealTlRef.current = null;
+        hasRevealedRef.current = true;
+        dockedRef.current = true;
+        stageEl.dataset.docked = 'true';
+        gsap.set([w1Reveal, w2Reveal, logoReveal], { clearProps: 'transform,opacity,clipPath' });
+        measureCenterOffsets();
+        return;
+      }
+
+      hasRevealedRef.current = false;
+      dockedRef.current = false;
+      stageEl.dataset.docked = 'false';
+
+      gsap.set(logoReveal, { opacity: 0, y: 16 });
+      gsap.set([w1Reveal, w2Reveal], {
+        opacity: 0,
+        yPercent: 105,
+        clipPath: 'inset(0 0 100% 0)',
+      });
+
+      const revealTl = gsap.timeline({ paused: true });
+      revealTl
+        .to(logoReveal, {
+          opacity: 1,
+          y: 0,
+          duration: 0.45,
+          ease: 'power3.out',
+        })
+        .to(
+          w1Reveal,
+          {
+            opacity: 1,
+            yPercent: 0,
+            clipPath: 'inset(0 0 0% 0)',
+            duration: 0.55,
+            ease: 'power3.out',
+          },
+          '-=0.18',
+        )
+        .to(
+          w2Reveal,
+          {
+            opacity: 1,
+            yPercent: 0,
+            clipPath: 'inset(0 0 0% 0)',
+            duration: 0.55,
+            ease: 'power3.out',
+          },
+          '-=0.4',
+        );
+      revealTlRef.current = revealTl;
+
+      measureCenterOffsets();
+
+      const st = ScrollTrigger.create({
+        id: 'aether-oracle-preview-stage',
+        trigger: trackEl,
+        start: 'top 60px',
+        end: 'bottom bottom',
+        refreshPriority: -5,
+        invalidateOnRefresh: true,
+        onRefresh: (self) => {
+          measureCenterOffsets();
+          if (self.progress >= DOCK_THRESHOLD) {
+            hasRevealedRef.current = true;
+            revealTl.progress(1);
+            setDocked(true);
+          } else {
+            setDocked(false);
+          }
+        },
+        onUpdate: (self) => {
+          if (self.progress >= DOCK_THRESHOLD) {
+            if (!hasRevealedRef.current) {
+              hasRevealedRef.current = true;
+              revealTl.progress(1);
+            }
+            setDocked(true);
+          } else {
+            setDocked(false);
+          }
+        },
+        onLeaveBack: () => {
+          setDocked(false);
+        },
+      });
+
+      if (st.progress >= DOCK_THRESHOLD) {
+        hasRevealedRef.current = true;
+        revealTl.progress(1);
+        setDocked(true);
+      }
+
+      const resizeObserver = new ResizeObserver(() => {
+        measureCenterOffsets();
+      });
+      resizeObserver.observe(stageEl);
+
+      let cancelled = false;
+      document.fonts?.ready.then(() => {
+        if (!cancelled) {
+          measureCenterOffsets();
+        }
+      });
+
+      return () => {
+        cancelled = true;
+        resizeObserver.disconnect();
+        st.kill();
+        revealTl.kill();
+        revealTlRef.current = null;
+      };
+    },
+    {
+      dependencies: [useStaticLayout, word1, word2, measureCenterOffsets, setDocked],
+      revertOnUpdate: true,
+    },
+  );
+
+  return (
+    <StackCover
+      id="aether-oracle-preview-cover"
+      targetSelector='[data-stack-target="disciplines"]'
+      refreshPriority={-4}
+      zIndex={3}
+      onProgress={handleCoverProgress}
+    >
+      <section
+        id="oracle-preview"
+        className={styles.section}
+        aria-labelledby="oracle-preview-heading"
+      >
+        <div ref={trackRef} className={styles.stageTrack}>
+          <div ref={stageRef} className={styles.stage} data-docked="true">
+            <div className={styles.grid}>
+              <div className={styles.leftCol}>
+                <p className={styles.eyebrow}>
+                  {index} — {label}
+                </p>
+
+                <h2
+                  id="oracle-preview-heading"
+                  className={styles.headline}
+                  aria-label={`${word1} ${word2}`}
+                >
+                  <span className={styles.lineTop}>
+                    <span ref={word1BoxRef} className={styles.wordBox}>
+                      <span className={styles.wordMask}>
+                        <span ref={word1RevealRef} className={styles.wordInner}>
+                          {word1}
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+
+                  <span className={styles.lineBottom}>
+                    <span ref={word2BoxRef} className={styles.wordBox}>
+                      <span className={styles.wordMask}>
+                        <span ref={word2RevealRef} className={styles.wordInner}>
+                          {word2}
+                        </span>
+                      </span>
+                    </span>
+
+                    <span ref={logoBoxRef} className={styles.logoBox} aria-hidden="true">
+                      <img
+                        ref={logoRevealRef}
+                        src={ORACLE_ICON_SRC}
+                        alt=""
+                        className={styles.logoImg}
+                      />
+                    </span>
+                  </span>
+                </h2>
+
+                <div className={styles.descriptionSlot} aria-hidden="true" />
+              </div>
+
+              <div className={styles.rightCol} aria-hidden="true" />
+            </div>
+          </div>
+        </div>
+      </section>
+    </StackCover>
+  );
+}
