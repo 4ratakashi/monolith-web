@@ -5,7 +5,8 @@
   border-top: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
   background-color: var(--color-bg-subtle);
   color: var(--color-text-primary);
-  padding: clamp(2.5rem, 5vw, 4rem) clamp(1.25rem, 6vw, 5.5rem) 1.75rem;
+  padding: clamp(1.5rem, 3dvh, 2.25rem) 0 clamp(1rem, 2dvh, 1.35rem);
+  overflow-x: clip;
 }
 
 .footer[data-sticky='true'] {
@@ -18,22 +19,22 @@
   width: 100%;
   max-width: var(--spacing-content, 1440px);
   margin-inline: auto;
+  padding-inline: clamp(1.25rem, 6vw, 5.5rem);
   display: flex;
   flex-direction: column;
-  gap: clamp(1.75rem, 3.5vw, 2.75rem);
 }
 
 .topRow {
   display: grid;
   grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
-  gap: clamp(2rem, 4vw, 3.5rem);
+  gap: clamp(1.25rem, 3vw, 2.5rem);
 }
 
 .brandCol {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 1rem;
+  gap: 0.65rem;
 }
 
 .brandLink {
@@ -49,7 +50,7 @@
 }
 
 .logo {
-  height: 22px;
+  height: 48px;
   width: auto;
   color: var(--color-text-primary);
 }
@@ -65,7 +66,7 @@
 .linkCol {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 0.45rem;
 }
 
 .colHeading {
@@ -80,7 +81,7 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.2rem;
 }
 
 .link,
@@ -88,7 +89,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  min-height: 36px;
+  min-height: 30px;
   color: var(--color-text-secondary);
   font-family: var(--font-display);
   font-size: 0.875rem;
@@ -109,25 +110,24 @@
 
 .wordmarkWrap {
   width: 100%;
+  margin-top: clamp(0.9rem, 2.2dvh, 1.5rem);
   overflow: hidden;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-top: clamp(0.25rem, 1dvh, 0.75rem);
   user-select: none;
+  pointer-events: none;
 }
 
-.wordmark {
+.wordmarkSvg {
   display: block;
   width: 100%;
-  text-align: center;
+  height: auto;
+}
+
+.wordmarkText {
   font-family: var(--font-display);
-  font-size: clamp(3.5rem, min(18vw, 24dvh), 16rem);
-  font-weight: 700;
-  line-height: 0.82;
-  letter-spacing: 0.08em;
+  font-size: 192px;
+  font-weight: 900;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+  fill: color-mix(in srgb, var(--color-text-primary) 26%, transparent);
 }
 
 .bottomBar {
@@ -135,8 +135,9 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding-top: 1.25rem;
+  gap: 0.75rem;
+  margin-top: clamp(0.65rem, 1.6dvh, 1rem);
+  padding-top: clamp(0.65rem, 1.6dvh, 1rem);
   border-top: 1px solid color-mix(in srgb, var(--color-text-primary) 10%, transparent);
 }
 

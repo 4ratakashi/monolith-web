@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { HeroParticleIcon } from '@/components/sections/home/hero/HeroParticleIcon';
+import { useParticleConfig } from '@/components/sections/home/hero/ParticleConfigProvider';
 import styles from './ContactCta.module.css';
 
 interface ContactConstellationProps {
@@ -13,8 +15,6 @@ const VIEW_SIZE = 320;
 const CENTER = VIEW_SIZE / 2;
 const INNER_ORBIT_R = 62;
 const OUTER_ORBIT_R = 112;
-const ICON_WIDTH = 56;
-const ICON_HEIGHT = 31;
 
 interface StarNode {
   id: string;
@@ -48,15 +48,36 @@ export function ContactConstellation({
   disabled = false,
 }: ContactConstellationProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const { config } = useParticleConfig();
   const [inView, setInView] = useState(true);
+  const [nearViewport, setNearViewport] = useState(false);
   const [tabVisible, setTabVisible] = useState(true);
 
   const stars = useMemo(() => buildStarNodes(channelIds), [channelIds]);
 
   useEffect(() => {
-    if (disabled) return;
     const el = wrapperRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setNearViewport(true);
+      return;
+    }
+
+    const nearIo = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setNearViewport(entry.isIntersecting);
+        }
+      },
+      { rootMargin: '300px 0px', threshold: 0 },
+    );
+    nearIo.observe(el);
+
+    if (disabled) {
+      return () => {
+        nearIo.disconnect();
+      };
+    }
 
     const io = new IntersectionObserver(
       (entries) => {
@@ -74,6 +95,7 @@ export function ContactConstellation({
     document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
+      nearIo.disconnect();
       io.disconnect();
       document.removeEventListener('visibilitychange', handleVisibility);
     };
@@ -147,17 +169,18 @@ export function ContactConstellation({
             );
           })}
         </g>
-
-        <image
-          href="/assets/images/hero/aether-icon.svg"
-          x={CENTER - ICON_WIDTH / 2}
-          y={CENTER - ICON_HEIGHT / 2}
-          width={ICON_WIDTH}
-          height={ICON_HEIGHT}
-          className={styles.constellationCenterIcon}
-          preserveAspectRatio="xMidYMid meet"
-        />
       </svg>
+
+      {nearViewport ? (
+        <div className={styles.constellationParticleLayer}>
+          <HeroParticleIcon
+            active
+            config={config}
+            className={styles.constellationParticleHost}
+            canvasClassName={styles.constellationParticleCanvas}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

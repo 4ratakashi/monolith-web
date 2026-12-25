@@ -20,13 +20,14 @@ const DOCK_THRESHOLD = 0.18;
 const PHASE2_START = 0.24;
 const PHASE2_IMPACT = 0.56;
 const PHASE2_GLOW_PEAK = 0.68;
-const PHASE2_SETTLE = 0.78;
-const OUTRO_START = 0.88;
-const OUTRO_INERT_THRESHOLD = 0.06;
+const PHASE2_SETTLE = 0.72;
+const OUTRO_START = 0.78;
+const OUTRO_INERT_THRESHOLD = 0.05;
 const COVER_REVEAL_THRESHOLD = 0.85;
 const LOGO_CENTER_SCALE = 1.45;
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+const smoothstep = (t: number) => t * t * (3 - 2 * t);
 
 export interface OraclePreviewArticle {
   id: string;
@@ -83,7 +84,10 @@ export function OraclePreviewStage({
   const logoRevealRef = useRef<HTMLImageElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const leftColRef = useRef<HTMLDivElement>(null);
-  const outroLineRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const apertureRef = useRef<HTMLDivElement>(null);
+  const outroIconRef = useRef<HTMLDivElement>(null);
+  const outroSeamRef = useRef<HTMLDivElement>(null);
   const descriptionControlRef = useRef<OraclePreviewDescriptionHandle | null>(null);
   const laserControlRef = useRef<LaserFlowHandle | null>(null);
   const stageProgressRef = useRef(0);
@@ -144,13 +148,18 @@ export function OraclePreviewStage({
     const settleRaw = clamp01((progress - PHASE2_GLOW_PEAK) / (PHASE2_SETTLE - PHASE2_GLOW_PEAK));
     const outroRaw = clamp01((progress - OUTRO_START) / (1 - OUTRO_START));
 
-    const contentOpacity = 1 - outroRaw * 0.92;
-    const cardOpacity = clamp01(descAndDrop / 0.18) * (1 - outroRaw * 0.92);
+    // Kebalikan ScrollExpand: bingkai gelap menutup → isi redup & ikon muncul → pipih ke garis tengah.
+    const closeBox = smoothstep(clamp01(outroRaw / 0.48));
+    const dimToIcon = smoothstep(clamp01((outroRaw - 0.36) / 0.28));
+    const flatten = smoothstep(clamp01((outroRaw - 0.68) / 0.32));
+
+    const contentOpacity = 1 - dimToIcon;
+    const cardOpacity = clamp01(descAndDrop / 0.18) * (1 - dimToIcon);
     const bloomPeak = progress < PHASE2_IMPACT ? 0 : Math.min(1, impactRaw * 1.15);
-    const bloom = bloomPeak * (1 - settleRaw * 0.82) * (1 - outroRaw);
+    const bloom = bloomPeak * (1 - settleRaw * 0.82) * (1 - closeBox);
     const flash = impactRaw > 0 && impactRaw < 1 ? Math.sin(impactRaw * Math.PI) : 0;
-    const beam = (1 - settleRaw * 0.96) * (1 - outroRaw);
-    const edgeGlow = (impactRaw < 1 ? impactRaw : 1 - settleRaw * 0.78) * (1 - outroRaw * 0.6);
+    const beam = (1 - settleRaw * 0.96) * (1 - closeBox);
+    const edgeGlow = (impactRaw < 1 ? impactRaw : 1 - settleRaw * 0.78) * (1 - dimToIcon);
     const settled = progress < PHASE2_START || progress >= PHASE2_SETTLE;
 
     descriptionControlRef.current?.setProgress(descAndDrop);
@@ -168,10 +177,28 @@ export function OraclePreviewStage({
       cardRef.current.style.opacity = cardOpacity.toFixed(3);
       cardRef.current.style.setProperty('--oracle-edge-glow', edgeGlow.toFixed(3));
     }
-    if (outroLineRef.current) {
-      const lineScale = Math.max(0, Math.min(1, outroRaw));
-      outroLineRef.current.style.opacity = outroRaw > 0 ? Math.min(1, outroRaw * 3).toFixed(3) : '0';
-      outroLineRef.current.style.transform = `translate3d(0, 0, 0) scaleX(${lineScale.toFixed(4)})`;
+    if (apertureRef.current) {
+      if (outroRaw <= 0) {
+        apertureRef.current.style.clipPath = 'inset(0% 0% 0% 0%)';
+        apertureRef.current.style.opacity = '1';
+      } else {
+        const insetY = 28 * closeBox + (50 - 28) * flatten;
+        const insetX = 36 * closeBox * (1 - flatten);
+        apertureRef.current.style.clipPath = `inset(${insetY.toFixed(2)}% ${insetX.toFixed(2)}% ${insetY.toFixed(2)}% ${insetX.toFixed(2)}%)`;
+        apertureRef.current.style.opacity = (1 - Math.max(0, flatten - 0.82) / 0.18).toFixed(3);
+      }
+    }
+    if (outroIconRef.current) {
+      const iconOpacity = dimToIcon * (1 - clamp01(flatten / 0.55));
+      const iconScale = 0.88 + 0.12 * dimToIcon - 0.25 * flatten;
+      outroIconRef.current.style.opacity = iconOpacity.toFixed(3);
+      outroIconRef.current.style.transform = `translate3d(-50%, -50%, 0) scale(${iconScale.toFixed(3)})`;
+    }
+    if (outroSeamRef.current) {
+      const seamOpacity = smoothstep(clamp01((flatten - 0.4) / 0.6));
+      const seamScaleX = 0.28 + 0.72 * flatten;
+      outroSeamRef.current.style.opacity = seamOpacity.toFixed(3);
+      outroSeamRef.current.style.transform = `translate3d(0, -50%, 0) scaleX(${seamScaleX.toFixed(4)})`;
     }
     setPostsRevealedState(progress >= PHASE2_IMPACT);
     setOutroActiveState(outroRaw >= OUTRO_INERT_THRESHOLD);
@@ -259,11 +286,6 @@ export function OraclePreviewStage({
     stageEl.dataset.docked = prevDocked ?? (dockedRef.current ? 'true' : 'false');
     void stageEl.offsetHeight;
     delete stageEl.dataset.measuring;
-
-    if (cardRef.current) {
-      const cardTop = cardRef.current.getBoundingClientRect().top - stageRect.top;
-      stageEl.style.setProperty('--oracle-outro-line-y', `${cardTop.toFixed(1)}px`);
-    }
   }, []);
 
   const syncLaserToCurrentScroll = useCallback(() => {
@@ -308,9 +330,16 @@ export function OraclePreviewStage({
           cardRef.current.style.opacity = '1';
           cardRef.current.style.setProperty('--oracle-edge-glow', '0');
         }
-        if (outroLineRef.current) {
-          outroLineRef.current.style.opacity = '0';
-          outroLineRef.current.style.transform = 'translate3d(0, 0, 0) scaleX(0)';
+        if (apertureRef.current) {
+          apertureRef.current.style.clipPath = 'none';
+          apertureRef.current.style.opacity = '1';
+        }
+        if (outroIconRef.current) {
+          outroIconRef.current.style.opacity = '0';
+        }
+        if (outroSeamRef.current) {
+          outroSeamRef.current.style.opacity = '0';
+          outroSeamRef.current.style.transform = 'translate3d(0, -50%, 0) scaleX(0)';
         }
         setPostsRevealedState(true);
         setOutroActiveState(false);
@@ -474,9 +503,13 @@ export function OraclePreviewStage({
       >
         <div ref={trackRef} className={styles.stageTrack}>
           <div ref={stageRef} className={styles.stage} data-docked="true" data-outro={isOutroInert ? 'true' : 'false'}>
-            <div ref={outroLineRef} className={styles.outroLine} aria-hidden="true" />
-            <div className={styles.grid}>
-              <div ref={leftColRef} className={styles.leftCol} inert={isOutroInert ? true : undefined}>
+            <div ref={outroSeamRef} className={styles.outroSeam} aria-hidden="true" />
+            <div ref={apertureRef} className={styles.stageAperture}>
+              <div ref={outroIconRef} className={styles.outroIconWrap} aria-hidden="true">
+                <img src={ORACLE_ICON_SRC} alt="" className={styles.outroIcon} />
+              </div>
+              <div ref={gridRef} className={styles.grid} inert={isOutroInert ? true : undefined}>
+              <div ref={leftColRef} className={styles.leftCol}>
                 <p className={styles.eyebrow}>
                   {index} — {label}
                 </p>
@@ -620,6 +653,7 @@ export function OraclePreviewStage({
                   </div>
                 </div>
               </div>
+            </div>
             </div>
           </div>
         </div>

@@ -210,10 +210,14 @@ export function HeroParticleIcon({
   active = true,
   config = DEFAULT_PARTICLE_CONFIG,
   exitProgressRef,
+  className,
+  canvasClassName,
 }: {
   active?: boolean;
   config?: ParticleConfig;
   exitProgressRef?: RefObject<number> | null;
+  className?: string;
+  canvasClassName?: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef(active);
@@ -246,7 +250,7 @@ export function HeroParticleIcon({
     let awake = true;
 
     const canvas = document.createElement('canvas');
-    canvas.className = styles.canvas;
+    canvas.className = canvasClassName ?? styles.canvas;
     container.appendChild(canvas);
 
     let renderer: THREE.WebGLRenderer | null = null;
@@ -934,7 +938,13 @@ export function HeroParticleIcon({
     image.src = HERO_SVG_SRC;
 
     return dispose;
-  }, []);
+  }, [canvasClassName]);
 
-  return <div ref={containerRef} className={styles.icon} aria-hidden="true" />;
+  return (
+    <div
+      ref={containerRef}
+      className={className ?? styles.icon}
+      aria-hidden="true"
+    />
+  );
 }

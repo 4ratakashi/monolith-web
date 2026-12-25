@@ -15,7 +15,19 @@
   width: 100%;
   min-height: calc(100dvh - 60px);
   display: flex;
+  background-color: var(--color-bg-deep);
+}
+
+.stageAperture {
+  position: relative;
+  width: 100%;
+  display: flex;
   background-color: var(--color-bg-subtle);
+}
+
+.outroIconWrap,
+.outroSeam {
+  display: none;
 }
 
 .grid {
@@ -155,10 +167,6 @@
 }
 
 .laserLayer {
-  display: none;
-}
-
-.outroLine {
   display: none;
 }
 
@@ -389,7 +397,7 @@
 
 @media (min-width: 1024px) {
   .stageTrack {
-    height: 410vh;
+    height: 460vh;
   }
 
   .stage {
@@ -400,12 +408,42 @@
     overflow: hidden;
   }
 
-  .outroLine {
+  .stageAperture {
+    position: absolute;
+    inset: 0;
+    will-change: clip-path, opacity;
+  }
+
+  .outroIconWrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: clamp(3.5rem, 6vw, 5.25rem);
+    height: clamp(3.5rem, 6vw, 5.25rem);
+    transform: translate3d(-50%, -50%, 0) scale(0.88);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 6;
+    will-change: transform, opacity;
+  }
+
+  .outroIcon {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: brightness(1.15);
+  }
+
+  .outroSeam {
     display: block;
     position: absolute;
     left: 0;
     right: 0;
-    top: var(--oracle-outro-line-y, 20%);
+    top: 50%;
     height: 1px;
     background: linear-gradient(
       90deg,
@@ -414,10 +452,10 @@
       var(--color-border-strong) 100%
     );
     transform-origin: center center;
-    transform: translate3d(0, 0, 0) scaleX(0);
+    transform: translate3d(0, -50%, 0) scaleX(0);
     opacity: 0;
     pointer-events: none;
-    z-index: 4;
+    z-index: 7;
     will-change: transform, opacity;
   }
 
@@ -600,8 +638,17 @@
   }
 
   .laserLayer,
-  .outroLine {
+  .outroIconWrap,
+  .outroSeam {
     display: none;
+  }
+
+  .stageAperture {
+    position: relative;
+    inset: auto;
+    clip-path: none !important;
+    opacity: 1 !important;
+    will-change: auto;
   }
 
   .oracleCard {

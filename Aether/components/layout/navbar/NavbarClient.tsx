@@ -6,7 +6,7 @@ import type { LanguageOption, NavItem, SocialItem } from "@kairoshi/ui";
 import styles from "./Navbar.module.css";
 
 const AETHER_SOCIAL_ITEMS: SocialItem[] = [
-  { label: "GitHub", icon: Github, href: "https://github.com/kairoshiki" },
+  { label: "GitHub", icon: Github, href: "https://github.com/4ratakashi" },
 ];
 
 const AETHER_LANGUAGE_OPTIONS: LanguageOption[] = [

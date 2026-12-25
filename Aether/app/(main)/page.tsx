@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Hero } from '@/components/sections/home/hero/Hero';
+import { ParticleConfigProvider } from '@/components/sections/home/hero/ParticleConfigProvider';
 import { HeroIntroBridge } from '@/components/sections/home/hero-intro/HeroIntroBridge';
 import { Introduction } from '@/components/sections/home/introduction/Introduction';
 import { SelectedWork } from '@/components/sections/home/featured/SelectedWork';
@@ -48,19 +49,21 @@ export default async function HomePage() {
   return (
     <>
       <main className="relative z-[1] w-full bg-[var(--color-bg-deep)]">
-        <HeroIntroBridge
-          hero={<Hero />}
-          introduction={<Introduction />}
-          copy={{
-            heading: tTransition('heading'),
-            description: tTransition('description'),
-          }}
-          locale={locale === 'id' ? 'id' : 'en'}
-        />
-        <SelectedWork />
-        <Disciplines />
-        <OraclePreviewIntro />
-        <ContactCta />
+        <ParticleConfigProvider>
+          <HeroIntroBridge
+            hero={<Hero />}
+            introduction={<Introduction />}
+            copy={{
+              heading: tTransition('heading'),
+              description: tTransition('description'),
+            }}
+            locale={locale === 'id' ? 'id' : 'en'}
+          />
+          <SelectedWork />
+          <Disciplines />
+          <OraclePreviewIntro />
+          <ContactCta />
+        </ParticleConfigProvider>
       </main>
       <AetherFooter />
     </>

@@ -605,14 +605,14 @@ Use consistent row height, typographic weight, and copy depth for all four disci
 
 Show that Aether is connected to the wider creative/technical ecosystem while preserving Oracle's role as the dedicated publication.
 
-Oracle is the place for technical articles, problem-solving write-ups, and documented learning. Aether should not duplicate that content with a separate Labs or documentation section.
+Oracle is the place for technical articles, problem-solving write-ups, and documented learning. Note: `/labs` tetap ada di navbar sebagai placeholder untuk halaman Labs yang akan dibangun nanti.
 
 ### Phase 1 — Foundation & Title (Implemented)
 
 - Replaces `OraclePreviewPlaceholder` with `OraclePreviewIntro` (`Aether/components/sections/home/oracle-preview/{OraclePreviewIntro.tsx,OraclePreviewStage.tsx,OraclePreviewStage.module.css}`).
 - Uses `StackCover` (`targetSelector='[data-stack-target="disciplines"]'`, `refreshPriority: -4`, `zIndex: 3`) with a solid `--color-bg-subtle` frame sized `calc(100dvh - 60px)` and top hairline `--color-border-strong`.
 - Oracle icon copied from `Oracle/public/assets/logo/Oracle - Icon - Light.svg` to `Aether/public/assets/images/oracle/oracle-icon-light.svg` (`Packages/**` untouched).
-- Title `"Introducing Oracle"` localized identically in `en` and `id` via `home.oracle_preview.intro_word_1` and `intro_word_2`.
+- Title `"Discover Oracle"` (sebelumnya dicatat `"Introducing Oracle"`) localized identically in `en` and `id` via `home.oracle_preview.intro_word_1` and `intro_word_2`.
 - **Desktop (`>= 1024px`, `prefers-reduced-motion: no-preference`):** two-column grid (`220vh` sticky track, `ScrollTrigger` `id: 'aether-oracle-preview-stage'`, `refreshPriority: -5`); right column reserved empty for Phase 2 laser and Phase 3 cards.
   - Entry reveal: centered icon fades/lifts in, followed by per-word bottom-to-top reveal (`clip-path` + `translate3d`).
   - After a brief scroll pause (`progress >= 0.22`), a non-scrub CSS FLIP transition (`600ms cubic-bezier(0.76, 0, 0.24, 1)`) moves both words and the icon simultaneously to the final left-column stack (`"Introducing"` top row, `"Oracle"` + icon bottom row) without fading out/in. Scrolling up reverses smoothly; `ResizeObserver` and font-ready recompute offsets.
@@ -638,10 +638,14 @@ Oracle is the place for technical articles, problem-solving write-ups, and docum
 - **Reveal & keyboard focus:** articles stagger in via CSS (`opacity` + `translate3d`, `90ms` step) after laser impact (`progress >= 0.72`). Hidden content uses `inert` + `visibility: hidden` so it cannot be clicked/focused early; `.oracleCard` temporarily holds `tabIndex={0}` before impact and scrolls to `PHASE2_IMPACT` on focus so keyboard navigation never skips this section.
 - **Mobile & reduced motion:** vertical stack, all content visible immediately without laser or scroll-hidden states; colors and typography strictly from tokens, no internal card scroll.
 
-### Outro (Implemented 2026-12-25)
+### Outro — Aperture Menutup (Updated 2026-12-25)
 
-- `.stageTrack` diperpanjang menjadi `410vh` (`PHASE2_START: 0.24`, `PHASE2_IMPACT: 0.56`, `PHASE2_GLOW_PEAK: 0.68`, `PHASE2_SETTLE: 0.78`, `OUTRO_START: 0.88`).
-- Setelah jeda baca, garis `.outroLine` memanjang dari tengah selebar layar (`scaleX: 0 → 1`, `transform-origin: center`), sementara konten Oracle (`.leftCol` dan `.cardContent`) meredup dan menjadi `inert` agar tidak bisa diklik/hover/fokus. Reversible penuh saat scroll ke atas; mobile & `prefers-reduced-motion` tetap statis.
+- `.stageTrack` diperpanjang menjadi `460vh` (`PHASE2_START: 0.24`, `PHASE2_IMPACT: 0.56`, `PHASE2_GLOW_PEAK: 0.68`, `PHASE2_SETTLE: 0.72`, `OUTRO_START: 0.78`).
+- Animasi garis dari tengah card (`.outroLine`) dihapus dan diganti kebalikan `ScrollExpand`:
+  1. Setelah jeda baca, `.stageAperture` tertutup bingkai solid `--color-bg-deep` dari tepi ke tengah (`clip-path: inset(...)`) sampai tersisa kotak di tengah.
+  2. Isi di dalam kotak meredup (`opacity → 0`), lalu ikon Oracle (`.outroIconWrap`, di luar elemen yang meredup) muncul terang di tengah kotak.
+  3. Kotak memipih menjadi satu garis horizontal tipis (`.outroSeam`), lalu section Contact terbuka dari garis tersebut ke atas dan ke bawah.
+- Konten yang tertutup diberi `inert` saat `outroRaw >= 0.05`. Reversible penuh saat scroll ke atas; mobile `< 1024px` & `prefers-reduced-motion: reduce` tetap statis tanpa aperture.
 
 ### Content
 
@@ -684,31 +688,34 @@ Provide a clear final invitation to start a conversation or collaboration.
 - Kanan: dekorasi konstelasi SVG di atas daftar kanal kontak berupa baris hairline di bawah.
 - Kanal aktif dari konfigurasi: GitHub (`SITE.socials.github`) dan Oracle (`NEXT_PUBLIC_ORACLE_URL` bila diset). Placeholder siap diisi user: Email, Instagram, dan Behance (`href: null`).
 
-### Scroll & Entrance Animation (Phase 1)
+### Scroll & Entrance Animation (Updated 2026-12-25)
 
-- `ContactStage.tsx` memakai `ScrollTrigger` (`id: 'aether-contact-stage'`, `refreshPriority: -6`, tanpa pin GSAP, tanpa library/RAF loop baru).
-- Garis tepi atas tersambung dengan Outro Oracle; isi Contact tersingkap ke bawah via `clip-path` sambil wrapper terluar tetap solid.
-- Headline muncul dengan block swap per baris (`--color-accent`, masuk `0.6s` `cubic-bezier(0.76, 0, 0.24, 1)`, keluar `0.42s` `cubic-bezier(0.4, 0, 1, 1)` sesuai §3.4), lalu hairline kanal tergambar berurutan (`scaleX`, stagger `0.08s`).
-- Reversible penuh saat scroll ke atas; mobile `< 1024px` dan `prefers-reduced-motion: reduce` tampil statis tanpa `clip-path` atau block swap.
+- `ContactStage.tsx` memakai dua `ScrollTrigger` (`refreshPriority: -6`, tanpa pin GSAP, tanpa library/RAF loop baru):
+  - `aether-contact-stage`: membuka `revealClip` dari garis horizontal tengah ke atas dan ke bawah (`clip-path: inset(half% 0% half% 0%)`), mengikuti scroll dan reversible.
+  - `aether-contact-headline`: memutar ulang block swap headline per baris (`--color-accent`, masuk `0.6s` `cubic-bezier(0.76, 0, 0.24, 1)`, keluar `0.42s` `cubic-bezier(0.4, 0, 1, 1)` sesuai §3.4). Reset hanya saat user scroll ke atas hingga section keluar dari bawah viewport (`onLeaveBack`); naik kembali dari footer tidak memicu ulang.
+- Mobile `< 1024px` dan `prefers-reduced-motion: reduce` tampil statis tanpa `clip-path` atau block swap.
 
-### Constellation, Channel Hover & Copy Email (Phase 2)
+### Constellation, Shared Particle Config & Channel Hover (Updated 2026-12-25)
 
-- **Konstelasi (`ContactConstellation.tsx`):** SVG ringan murni (`aria-hidden="true"`, `pointer-events: none`, tanpa WebGL/canvas/RAF loop) dengan pusat `aether-icon.svg`, orbit tipis `1px` berbasis token border, dan satu bintang ✦ per kanal mengikuti `channels.length`. Saat baris kanal di-hover/fokus, bintang menyala (`--color-atmosphere`) dan garis ke pusat (`--color-accent-text`) muncul via `transform`/`opacity`. Rotasi idle pelan (`28s`/`42s` linear) otomatis berhenti via `IntersectionObserver` dan `visibilitychange`. Disembunyikan di mobile `< 1024px` dan statis pada `prefers-reduced-motion: reduce`.
+- **Konstelasi (`ContactConstellation.tsx`):** diperbesar ±1,5× (`min(28.5rem, 100%, 42dvh)`) dengan padding `.rightCol` dirapatkan agar tidak menabrak daftar kanal di tinggi `700px`. Orbit SVG tetap `pointer-events: none`; bintang ✦ dan garis ke pusat saat hover/fokus kanal dipertahankan.
+- **Pusat partikel (`HeroParticleIcon` + `ParticleConfigProvider.tsx`):** ikon pusat diganti renderer `HeroParticleIcon` lengkap dengan animasi assembly. Pengaturan editor hero (warna solid/gradasi, density, size, repulsion, glow) disimpan di satu context bersama (`ParticleConfigProvider` di `Aether/app/(main)/page.tsx`) sehingga tampilan dan `Reset` di Hero langsung berlaku di Contact (tanpa panel editor di Contact).
+- **Siklus hidup & pointer:** mount `HeroParticleIcon` hanya saat dekat viewport (`IntersectionObserver`, `rootMargin: 300px 0px`), pause otomatis saat offscreen/tab hidden, dispose saat unmount. Container partikel menerima pointer (`pointer-events: auto`), sedangkan orbit tetap `pointer-events: none`. Disembunyikan di mobile `< 1024px` dan statis pada `prefers-reduced-motion: reduce`.
 - **Hover kanal (`ContactStage.tsx`, `ContactCta.module.css`):** block swap `--color-accent` dari kiri ke kanan (masuk `0.6s` `ease.bootReveal`, keluar `0.42s` `ease.exit` dari `Aether/lib/motion.ts`), teks kontras tinggi (`--color-text-primary`), dan panah bergeser `translate3d(3px, -3px, 0)`. Mendukung hover pointer, fokus keyboard `:focus-visible`, dan tap sentuh tanpa menghalangi link terbuka. Pada `prefers-reduced-motion: reduce`, warna langsung berganti tanpa blok maupun transisi.
-- **Salin email:** tombol salin terpisah sebagai sibling dari link email (tidak bersarang), punya `aria-label`, menampilkan `"Copied"` / `"Tersalin"` selama 2 detik dengan `aria-live="polite"`, dan membiarkan alamat tetap terlihat/bisa diblok manual bila clipboard gagal. **Status saat ini:** kanal `email` masih placeholder (`isPlaceholder: true`, `href: null`), sehingga tombol salin dilewati otomatis sampai alamat email asli diisi user.
+- **Salin email:** tombol salin terpisah sebagai sibling dari link email (tidak bersarang), punya `aria-label`, menampilkan `"Copied"` / `"Tersalin"` selama 2 detik dengan `aria-live="polite"`, dan membiarkan alamat tetap terlihat/bisa diblok manual bila clipboard gagal. **Status saat ini:** kanal `email`, `instagram`, dan `behance` masih placeholder (`isPlaceholder: true`, `href: null`).
 
 ---
 
 ## 12. Home / Section 07 — Footer
 
-**Status:** `[IMPLEMENTED — Internal Aether Footer Reveal & Wordmark 2026-12-25]`
+**Status:** `[IMPLEMENTED — Internal Aether Footer Reveal & Full-Bleed SVG Wordmark 2026-12-25]`
 
 ### Content
 
 - Aether identity/logo + tagline.
-- Existing primary navigation (`Home`, `Projects`, `About`, `Contact`).
-- Relevant social/ecosystem destinations (`GitHub` dari `SITE.socials.github`, `Oracle` bila `NEXT_PUBLIC_ORACLE_URL` diset).
-- Wordmark `AETHER` besar di bagian bawah footer.
+- Existing primary navigation (`Home`, `Projects`, `About`, `Contact`). Note: `Labs` (`/labs`) di navbar akan dibangun nanti dan belum masuk footer.
+- Relevant social/ecosystem destinations (`GitHub` `4ratakashi` dari `SITE.socials.github`, `Oracle` bila `NEXT_PUBLIC_ORACLE_URL` diset).
+- Wordmark SVG `AETHER` selebar 100% viewport (edge-to-edge, di luar container `max-width: 1440px`), bobot paling tebal (`900`), warna token `--color-text-primary` (`26%`), tanpa huruf terpotong dan tanpa scroll horizontal.
+- Area navigasi & padding dirapatkan supaya tinggi footer muat di `calc(100dvh - 60px)` pada viewport `700px` dan footer reveal tetap aktif.
 - Copyright/year treatment + `BackToTopButton`.
 
 ### Behavior

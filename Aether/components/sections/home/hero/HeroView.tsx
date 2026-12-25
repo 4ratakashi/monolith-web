@@ -9,12 +9,8 @@ import {
   useHeroExitProgress,
   useIntroBridgeControl,
 } from '@/components/sections/home/hero-intro/HeroIntroBridge';
-import {
-  DEFAULT_PARTICLE_CONFIG,
-  HeroParticleIcon,
-  resolveTokenHex,
-  type ParticleConfig,
-} from './HeroParticleIcon';
+import { HeroParticleIcon } from './HeroParticleIcon';
+import { useParticleConfig } from './ParticleConfigProvider';
 import { HeroEditorSlot, type HeroEditorCopy } from './HeroEditorSlot';
 import styles from './Hero.module.css';
 
@@ -42,41 +38,22 @@ export interface HeroCopy {
 export function HeroView({ copy }: { copy: HeroCopy }) {
   const [topoColor, setTopoColor] = useState<string | null>(null);
   const [shapeAnchor, setShapeAnchor] = useState<{ x: number; y: number } | null>(null);
-  const [particleConfig, setParticleConfig] =
-    useState<ParticleConfig>(DEFAULT_PARTICLE_CONFIG);
+  const {
+    config: particleConfig,
+    updateConfig: handleParticleChange,
+    resetConfig: handleParticleReset,
+  } = useParticleConfig();
   const heroRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const revealStarted = useIntroReveal();
   const exitProgressRef = useHeroExitProgress();
   const bridge = useIntroBridgeControl();
 
-  const handleParticleChange = (patch: Partial<ParticleConfig>) => {
-    setParticleConfig((prev) => ({ ...prev, ...patch }));
-  };
-
-  const handleParticleReset = () => {
-    setParticleConfig({
-      ...DEFAULT_PARTICLE_CONFIG,
-      customColor: resolveTokenHex('--color-text-primary'),
-      gradientEnd: resolveTokenHex('--color-accent-text'),
-    });
-  };
-
   useEffect(() => {
     const value = getComputedStyle(document.documentElement)
       .getPropertyValue('--color-accent-text')
       .trim();
     if (value) setTopoColor(value);
-
-    const primaryHex = resolveTokenHex('--color-text-primary');
-    const accentHex = resolveTokenHex('--color-accent-text');
-    if (primaryHex || accentHex) {
-      setParticleConfig((prev) => ({
-        ...prev,
-        customColor: prev.customColor || primaryHex,
-        gradientEnd: prev.gradientEnd || accentHex,
-      }));
-    }
   }, []);
 
   useEffect(() => {

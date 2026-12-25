@@ -20,8 +20,7 @@ import styles from './ContactCta.module.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const REVEAL_ENTER_THRESHOLD = 0.28;
-const REVEAL_EXIT_THRESHOLD = 0.12;
+const REVEAL_ENTER_PROGRESS = 0.14;
 const CHANNEL_SWAP_ENTER_MS = 600;
 const CHANNEL_SWAP_EXIT_MS = 420;
 const COPY_FEEDBACK_MS = 2000;
@@ -215,14 +214,8 @@ export function ContactStage({
 
       const applyProgress = (progress: number) => {
         const clamped = Math.max(0, Math.min(1, progress));
-        const bottomInset = (1 - clamped) * 100;
-        clipEl.style.clipPath = `inset(0 0 ${bottomInset.toFixed(2)}% 0)`;
-
-        if (clamped >= REVEAL_ENTER_THRESHOLD) {
-          setRevealedState(true);
-        } else if (clamped <= REVEAL_EXIT_THRESHOLD) {
-          setRevealedState(false);
-        }
+        const halfInset = (1 - clamped) * 50;
+        clipEl.style.clipPath = `inset(${halfInset.toFixed(2)}% 0% ${halfInset.toFixed(2)}% 0%)`;
       };
 
       const st = ScrollTrigger.create({
@@ -239,9 +232,36 @@ export function ContactStage({
         onLeave: () => applyProgress(1),
       });
 
+      // Reset hanya saat scroll ke atas keluar dari bawah viewport; naik dari footer tidak memicu ulang.
+      const headlineSt = ScrollTrigger.create({
+        id: 'aether-contact-headline',
+        trigger: sectionEl,
+        start: 'top bottom',
+        end: 'bottom top',
+        invalidateOnRefresh: true,
+        refreshPriority: -6,
+        onRefresh: (self) => {
+          if (self.progress >= REVEAL_ENTER_PROGRESS && self.progress < 1) {
+            setRevealedState(true);
+          } else if (self.progress <= 0) {
+            setRevealedState(false);
+          }
+        },
+        onUpdate: (self) => {
+          if (self.direction > 0 && self.progress >= REVEAL_ENTER_PROGRESS) {
+            setRevealedState(true);
+          }
+        },
+        onLeaveBack: () => setRevealedState(false),
+      });
+
       applyProgress(st.progress);
+      if (headlineSt.progress >= REVEAL_ENTER_PROGRESS && headlineSt.progress < 1) {
+        setRevealedState(true);
+      }
 
       return () => {
+        headlineSt.kill();
         st.kill();
       };
     },

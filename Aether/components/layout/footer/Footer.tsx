@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, Github } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
-import { AetherLogoFull } from '@kairoshi/ui';
+import { AetherLogoIcon } from '@kairoshi/ui';
 import { SITE } from '@/constants/design-tokens';
 import { BackToTopButton } from './BackToTopButton';
 import { FooterReveal } from './FooterReveal';
@@ -18,6 +18,7 @@ export async function AetherFooter() {
   const primaryLinks = [
     { label: tNav('home'), href: '/' },
     { label: tNav('projects'), href: '/projects' },
+    { label: tNav('labs'), href: '/labs' },
     { label: tNav('about'), href: '/about' },
     { label: tNav('contact'), href: '/contact' },
   ];
@@ -28,7 +29,7 @@ export async function AetherFooter() {
         <div className={styles.topRow}>
           <div className={styles.brandCol}>
             <Link href="/" className={styles.brandLink} aria-label="AETHER Home">
-              <AetherLogoFull className={styles.logo} aria-label="AETHER" />
+              <AetherLogoIcon className={styles.logo} aria-label="AETHER" />
             </Link>
             <p className={styles.tagline}>{tFooter('tagline')}</p>
           </div>
@@ -73,11 +74,29 @@ export async function AetherFooter() {
             </ul>
           </div>
         </div>
+      </div>
 
-        <div className={styles.wordmarkWrap} aria-hidden="true">
-          <span className={styles.wordmark}>AETHER</span>
-        </div>
+      <div className={styles.wordmarkWrap} aria-hidden="true">
+        <svg
+          className={styles.wordmarkSvg}
+          viewBox="0 0 1000 180"
+          preserveAspectRatio="xMidYMid meet"
+          focusable="false"
+        >
+          <text
+            x="500"
+            y="156"
+            textAnchor="middle"
+            textLength="992"
+            lengthAdjust="spacingAndGlyphs"
+            className={styles.wordmarkText}
+          >
+            AETHER
+          </text>
+        </svg>
+      </div>
 
+      <div className={styles.inner}>
         <div className={styles.bottomBar}>
           <p className={styles.copyright}>
             &copy; {year} <strong>AETHER</strong>. {tFooter('rights')}

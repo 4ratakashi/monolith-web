@@ -116,7 +116,7 @@ export const SITE = {
   locale: "id_ID",
   timezone: "Asia/Jakarta",
   socials: {
-    github: "https://github.com/kairoshiki",
+    github: "https://github.com/4ratakashi",
   },
 } as const;
 
