@@ -707,16 +707,16 @@ Provide a clear final invitation to start a conversation or collaboration.
 
 ## 12. Home / Section 07 — Footer
 
-**Status:** `[IMPLEMENTED — Internal Aether Footer Reveal & Full-Bleed SVG Wordmark 2026-12-25]`
+**Status:** `[IMPLEMENTED — Internal Aether Footer Reveal, Polish & Wordmark Reveal 2026-12-25]`
 
 ### Content
 
-- Aether identity/logo + tagline.
-- Existing primary navigation (`Home`, `Projects`, `About`, `Contact`). Note: `Labs` (`/labs`) di navbar akan dibangun nanti dan belum masuk footer.
-- Relevant social/ecosystem destinations (`GitHub` `4ratakashi` dari `SITE.socials.github`, `Oracle` bila `NEXT_PUBLIC_ORACLE_URL` diset).
-- Wordmark SVG `AETHER` selebar 100% viewport (edge-to-edge, di luar container `max-width: 1440px`), bobot paling tebal (`900`), warna token `--color-text-primary` (`26%`), tanpa huruf terpotong dan tanpa scroll horizontal.
+- Aether identity/logo + tagline + blok `Supported By` berisi logo full **Atlas** (`AtlasLogoFull`) dan **Oracle** (`oracle-logo-light.svg`).
+- Primary navigation (`Home`, `Projects`, `Labs`, `About`, `Contact`) dengan `RollingText` (`Aether/components/typography/rolling-text/RollingText.tsx`). Note: `Labs` (`/labs`) adalah halaman yang akan dibangun nanti.
+- Kolom `External` dalam grid 2 kolom: `GitHub` (`4ratakashi` dari `SITE.socials.github`), `Instagram`, `Behance`, `Pinterest` (URL menyusul, placeholder non-link), dan `Oracle` (memakai ikon internal `oracle-icon-light.svg`, aktif bila `NEXT_PUBLIC_ORACLE_URL` diset).
+- Wordmark SVG `AETHER` (`FooterWordmark.tsx`) selebar 100% viewport (edge-to-edge, di luar container `max-width: 1440px`), bobot paling tebal (`900`), warna token `--color-text-primary` (`26%`), dengan animasi reveal per huruf dari bawah ke atas sebelum footer tampil penuh.
+- Bar copyright berisi 6 ikon stack monokrom (`Next.js`, `TypeScript`, `React`, `GSAP`, `NestJS`, `PostgreSQL`) dan `BackToTopButton` dengan efek hover huruf naik → panah atas masuk dari bawah (`min-width` terkunci).
 - Area navigasi & padding dirapatkan supaya tinggi footer muat di `calc(100dvh - 60px)` pada viewport `700px` dan footer reveal tetap aktif.
-- Copyright/year treatment + `BackToTopButton`.
 
 ### Behavior
 

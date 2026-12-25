@@ -191,13 +191,13 @@
       "email_copy_failed": "Gagal menyalin",
       "channels": {
         "email": "Email",
-        "email_value": "email@placeholder.com",
+        "email_value": "4ratakashiiyamizu@gmail.com",
         "github": "GitHub",
         "github_value": "github.com/4ratakashi",
         "instagram": "Instagram",
-        "instagram_value": "@placeholder",
+        "instagram_value": "instagram.com/4ratakashi",
         "behance": "Behance",
-        "behance_value": "behance.net/placeholder",
+        "behance_value": "behance.net/Kairoshi",
         "oracle": "Oracle",
         "oracle_value": "Artikel & catatan"
       }
@@ -282,9 +282,12 @@
     "status": "ONLINE",
     "location": "Jakarta, GMT+7",
     "tagline": "Portofolio Cosmic Editorial & Swiss Modern lintas development, 3D, ilustrasi, dan desain grafis.",
+    "supported_by": "Didukung oleh",
     "nav_heading": "Navigasi",
     "social_heading": "Eksternal",
     "external_note": "Tautan eksternal",
+    "placeholder_note": "URL menyusul",
+    "stack_label": "Dibangun dengan",
     "back_to_top": "Kembali ke atas",
     "rights": "Hak cipta dilindungi."
   },

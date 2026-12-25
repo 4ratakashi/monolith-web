@@ -191,13 +191,13 @@
       "email_copy_failed": "Copy failed",
       "channels": {
         "email": "Email",
-        "email_value": "email@placeholder.com",
+        "email_value": "4ratakashiiyamizu@gmail.com",
         "github": "GitHub",
         "github_value": "github.com/4ratakashi",
         "instagram": "Instagram",
-        "instagram_value": "@placeholder",
+        "instagram_value": "instagram.com/4ratakashi",
         "behance": "Behance",
-        "behance_value": "behance.net/placeholder",
+        "behance_value": "behance.net/Kairoshi",
         "oracle": "Oracle",
         "oracle_value": "Articles & notes"
       }
@@ -282,9 +282,12 @@
     "status": "ONLINE",
     "location": "Jakarta, GMT+7",
     "tagline": "Cosmic Editorial & Swiss Modern portfolio across development, 3D, illustration, and graphic design.",
+    "supported_by": "Supported by",
     "nav_heading": "Navigation",
     "social_heading": "External",
     "external_note": "External link",
+    "placeholder_note": "URL coming soon",
+    "stack_label": "Built with",
     "back_to_top": "Back to top",
     "rights": "All rights reserved."
   },

@@ -12,8 +12,8 @@ export async function ContactCta() {
       id: 'email',
       label: t('channels.email'),
       value: t('channels.email_value'),
-      href: null,
-      isPlaceholder: true,
+      href: 'mailto:4ratakashiiyamizu@gmail.com',
+      external: true,
     },
     {
       id: 'github',
@@ -26,15 +26,15 @@ export async function ContactCta() {
       id: 'instagram',
       label: t('channels.instagram'),
       value: t('channels.instagram_value'),
-      href: null,
-      isPlaceholder: true,
+      href: SITE.socials.instagram,
+      external: true,
     },
     {
       id: 'behance',
       label: t('channels.behance'),
       value: t('channels.behance_value'),
-      href: null,
-      isPlaceholder: true,
+      href: SITE.socials.behance,
+      external: true,
     },
     ...(oracleBaseUrl
       ? [
