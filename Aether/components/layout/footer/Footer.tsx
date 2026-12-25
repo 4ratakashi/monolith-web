@@ -154,13 +154,16 @@ export async function AetherFooter() {
             &copy; {year} <strong>AETHER</strong>. {tFooter('rights')}
           </p>
 
-          <ul className={styles.stackList} aria-label={tFooter('stack_label')}>
-            {STACK_ICONS.map(({ id, label, Icon }) => (
-              <li key={id} className={styles.stackItem} title={label}>
-                <Icon size={14} aria-label={label} />
-              </li>
-            ))}
-          </ul>
+          <div className={styles.stackGroup} aria-label={tFooter('stack_label')}>
+            <span className={styles.stackLabel}>{tFooter('powered_by')}</span>
+            <ul className={styles.stackList}>
+              {STACK_ICONS.map(({ id, label, Icon }) => (
+                <li key={id} className={styles.stackItem} title={label}>
+                  <Icon size={14} aria-label={label} />
+                </li>
+              ))}
+            </ul>
+          </div>
 
           <BackToTopButton label={tFooter('back_to_top')} />
         </div>
