@@ -158,6 +158,10 @@
   display: none;
 }
 
+.outroLine {
+  display: none;
+}
+
 .oracleCard {
   position: relative;
   width: 100%;
@@ -385,7 +389,7 @@
 
 @media (min-width: 1024px) {
   .stageTrack {
-    height: 340vh;
+    height: 410vh;
   }
 
   .stage {
@@ -394,6 +398,32 @@
     height: calc(100dvh - 60px);
     min-height: 0;
     overflow: hidden;
+  }
+
+  .outroLine {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--oracle-outro-line-y, 20%);
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      var(--color-border-strong) 0%,
+      var(--color-accent-text) 50%,
+      var(--color-border-strong) 100%
+    );
+    transform-origin: center center;
+    transform: translate3d(0, 0, 0) scaleX(0);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 4;
+    will-change: transform, opacity;
+  }
+
+  .stage[data-outro='true'] .leftCol,
+  .stage[data-outro='true'] .oracleCard {
+    pointer-events: none;
   }
 
   .grid {
@@ -569,7 +599,8 @@
     transition: none;
   }
 
-  .laserLayer {
+  .laserLayer,
+  .outroLine {
     display: none;
   }
 

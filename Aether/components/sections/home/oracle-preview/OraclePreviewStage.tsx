@@ -16,10 +16,13 @@ import styles from './OraclePreviewStage.module.css';
 gsap.registerPlugin(ScrollTrigger);
 
 const ORACLE_ICON_SRC = '/assets/images/oracle/oracle-icon-light.svg';
-const DOCK_THRESHOLD = 0.22;
-const PHASE2_START = 0.3;
-const PHASE2_IMPACT = 0.72;
-const PHASE2_GLOW_PEAK = 0.86;
+const DOCK_THRESHOLD = 0.18;
+const PHASE2_START = 0.24;
+const PHASE2_IMPACT = 0.56;
+const PHASE2_GLOW_PEAK = 0.68;
+const PHASE2_SETTLE = 0.78;
+const OUTRO_START = 0.88;
+const OUTRO_INERT_THRESHOLD = 0.06;
 const COVER_REVEAL_THRESHOLD = 0.85;
 const LOGO_CENTER_SCALE = 1.45;
 
@@ -79,6 +82,8 @@ export function OraclePreviewStage({
   const word2RevealRef = useRef<HTMLSpanElement>(null);
   const logoRevealRef = useRef<HTMLImageElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const leftColRef = useRef<HTMLDivElement>(null);
+  const outroLineRef = useRef<HTMLDivElement>(null);
   const descriptionControlRef = useRef<OraclePreviewDescriptionHandle | null>(null);
   const laserControlRef = useRef<LaserFlowHandle | null>(null);
   const stageProgressRef = useRef(0);
@@ -88,14 +93,22 @@ export function OraclePreviewStage({
   const dockedRef = useRef(false);
   const useStaticRef = useRef(false);
   const postsRevealedRef = useRef(false);
+  const outroActiveRef = useRef(false);
 
   const [useStaticLayout, setUseStaticLayout] = useState(false);
   const [postsRevealed, setPostsRevealed] = useState(false);
+  const [outroActive, setOutroActive] = useState(false);
 
   const setPostsRevealedState = useCallback((next: boolean) => {
     if (postsRevealedRef.current === next) return;
     postsRevealedRef.current = next;
     setPostsRevealed(next);
+  }, []);
+
+  const setOutroActiveState = useCallback((next: boolean) => {
+    if (outroActiveRef.current === next) return;
+    outroActiveRef.current = next;
+    setOutroActive(next);
   }, []);
 
   useEffect(() => {
@@ -128,15 +141,17 @@ export function OraclePreviewStage({
     stageProgressRef.current = progress;
     const descAndDrop = clamp01((progress - PHASE2_START) / (PHASE2_IMPACT - PHASE2_START));
     const impactRaw = clamp01((progress - PHASE2_IMPACT) / (PHASE2_GLOW_PEAK - PHASE2_IMPACT));
-    const settleRaw = clamp01((progress - PHASE2_GLOW_PEAK) / (1 - PHASE2_GLOW_PEAK));
+    const settleRaw = clamp01((progress - PHASE2_GLOW_PEAK) / (PHASE2_SETTLE - PHASE2_GLOW_PEAK));
+    const outroRaw = clamp01((progress - OUTRO_START) / (1 - OUTRO_START));
 
-    const cardOpacity = clamp01(descAndDrop / 0.18);
+    const contentOpacity = 1 - outroRaw * 0.92;
+    const cardOpacity = clamp01(descAndDrop / 0.18) * (1 - outroRaw * 0.92);
     const bloomPeak = progress < PHASE2_IMPACT ? 0 : Math.min(1, impactRaw * 1.15);
-    const bloom = bloomPeak * (1 - settleRaw * 0.82);
+    const bloom = bloomPeak * (1 - settleRaw * 0.82) * (1 - outroRaw);
     const flash = impactRaw > 0 && impactRaw < 1 ? Math.sin(impactRaw * Math.PI) : 0;
-    const beam = 1 - settleRaw * 0.96;
-    const edgeGlow = impactRaw < 1 ? impactRaw : 1 - settleRaw * 0.78;
-    const settled = progress < PHASE2_START || progress >= 0.99;
+    const beam = (1 - settleRaw * 0.96) * (1 - outroRaw);
+    const edgeGlow = (impactRaw < 1 ? impactRaw : 1 - settleRaw * 0.78) * (1 - outroRaw * 0.6);
+    const settled = progress < PHASE2_START || progress >= PHASE2_SETTLE;
 
     descriptionControlRef.current?.setProgress(descAndDrop);
     laserControlRef.current?.setScrollState({
@@ -146,12 +161,21 @@ export function OraclePreviewStage({
       beam,
       settled,
     });
+    if (leftColRef.current) {
+      leftColRef.current.style.opacity = contentOpacity.toFixed(3);
+    }
     if (cardRef.current) {
       cardRef.current.style.opacity = cardOpacity.toFixed(3);
       cardRef.current.style.setProperty('--oracle-edge-glow', edgeGlow.toFixed(3));
     }
+    if (outroLineRef.current) {
+      const lineScale = Math.max(0, Math.min(1, outroRaw));
+      outroLineRef.current.style.opacity = outroRaw > 0 ? Math.min(1, outroRaw * 3).toFixed(3) : '0';
+      outroLineRef.current.style.transform = `translate3d(0, 0, 0) scaleX(${lineScale.toFixed(4)})`;
+    }
     setPostsRevealedState(progress >= PHASE2_IMPACT);
-  }, [setPostsRevealedState]);
+    setOutroActiveState(outroRaw >= OUTRO_INERT_THRESHOLD);
+  }, [setPostsRevealedState, setOutroActiveState]);
 
   const triggerReveal = useCallback(() => {
     if (useStaticRef.current || hasRevealedRef.current) return;
@@ -235,6 +259,11 @@ export function OraclePreviewStage({
     stageEl.dataset.docked = prevDocked ?? (dockedRef.current ? 'true' : 'false');
     void stageEl.offsetHeight;
     delete stageEl.dataset.measuring;
+
+    if (cardRef.current) {
+      const cardTop = cardRef.current.getBoundingClientRect().top - stageRect.top;
+      stageEl.style.setProperty('--oracle-outro-line-y', `${cardTop.toFixed(1)}px`);
+    }
   }, []);
 
   const syncLaserToCurrentScroll = useCallback(() => {
@@ -272,11 +301,19 @@ export function OraclePreviewStage({
         stageEl.dataset.docked = 'true';
         gsap.set([w1Reveal, w2Reveal, logoReveal], { clearProps: 'transform,opacity,clipPath' });
         descriptionControlRef.current?.setProgress(1);
+        if (leftColRef.current) {
+          leftColRef.current.style.opacity = '1';
+        }
         if (cardRef.current) {
           cardRef.current.style.opacity = '1';
           cardRef.current.style.setProperty('--oracle-edge-glow', '0');
         }
+        if (outroLineRef.current) {
+          outroLineRef.current.style.opacity = '0';
+          outroLineRef.current.style.transform = 'translate3d(0, 0, 0) scaleX(0)';
+        }
         setPostsRevealedState(true);
+        setOutroActiveState(false);
         measureCenterOffsets();
         return;
       }
@@ -404,6 +441,7 @@ export function OraclePreviewStage({
   );
 
   const showPosts = useStaticLayout || postsRevealed;
+  const isOutroInert = !useStaticLayout && outroActive;
 
   // Pastikan fokus keyboard tidak melewati section saat artikel belum reveal.
   const handleCardFocus = useCallback(() => {
@@ -435,9 +473,10 @@ export function OraclePreviewStage({
         aria-labelledby="oracle-preview-heading"
       >
         <div ref={trackRef} className={styles.stageTrack}>
-          <div ref={stageRef} className={styles.stage} data-docked="true">
+          <div ref={stageRef} className={styles.stage} data-docked="true" data-outro={isOutroInert ? 'true' : 'false'}>
+            <div ref={outroLineRef} className={styles.outroLine} aria-hidden="true" />
             <div className={styles.grid}>
-              <div className={styles.leftCol}>
+              <div ref={leftColRef} className={styles.leftCol} inert={isOutroInert ? true : undefined}>
                 <p className={styles.eyebrow}>
                   {index} — {label}
                 </p>
@@ -505,7 +544,7 @@ export function OraclePreviewStage({
                   tabIndex={!useStaticLayout && !showPosts ? 0 : undefined}
                   onFocus={handleCardFocus}
                 >
-                  <div className={styles.cardContent} inert={!showPosts ? true : undefined}>
+                  <div className={styles.cardContent} inert={!showPosts || isOutroInert ? true : undefined}>
                     {articlesState.status === 'ok' ? (
                       <ul className={styles.articleList}>
                         {articlesState.items.map((article, idx) => {

@@ -47,7 +47,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <main className="w-full bg-[var(--color-bg-deep)]">
+      <main className="relative z-[1] w-full bg-[var(--color-bg-deep)]">
         <HeroIntroBridge
           hero={<Hero />}
           introduction={<Introduction />}

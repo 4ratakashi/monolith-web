@@ -638,6 +638,11 @@ Oracle is the place for technical articles, problem-solving write-ups, and docum
 - **Reveal & keyboard focus:** articles stagger in via CSS (`opacity` + `translate3d`, `90ms` step) after laser impact (`progress >= 0.72`). Hidden content uses `inert` + `visibility: hidden` so it cannot be clicked/focused early; `.oracleCard` temporarily holds `tabIndex={0}` before impact and scrolls to `PHASE2_IMPACT` on focus so keyboard navigation never skips this section.
 - **Mobile & reduced motion:** vertical stack, all content visible immediately without laser or scroll-hidden states; colors and typography strictly from tokens, no internal card scroll.
 
+### Outro (Implemented 2026-12-25)
+
+- `.stageTrack` diperpanjang menjadi `410vh` (`PHASE2_START: 0.24`, `PHASE2_IMPACT: 0.56`, `PHASE2_GLOW_PEAK: 0.68`, `PHASE2_SETTLE: 0.78`, `OUTRO_START: 0.88`).
+- Setelah jeda baca, garis `.outroLine` memanjang dari tengah selebar layar (`scaleX: 0 → 1`, `transform-origin: center`), sementara konten Oracle (`.leftCol` dan `.cardContent`) meredup dan menjadi `inert` agar tidak bisa diklik/hover/fokus. Reversible penuh saat scroll ke atas; mobile & `prefers-reduced-motion` tetap statis.
+
 ### Content
 
 - Display the **three latest Oracle articles**.
@@ -666,43 +671,52 @@ Each article row is clickable in the same tab to its Oracle article page (`/arti
 
 ## 11. Home / Section 06 — Contact CTA
 
-**Status:** `[NOT YET IMPLEMENTED]`
+**Status:** `[PHASE 1 & 2 IMPLEMENTED — Full-Bleed Layout, Block Swap Entrance, Constellation & Channel Interactions 2026-12-25]`
 
 ### Purpose
 
 Provide a clear final invitation to start a conversation or collaboration.
 
-### Content
+### Layout & Visuals (Phase 1)
 
-- Short, distinctive invitation.
-- One primary CTA to the existing Contact route.
-- Optional availability or response context only if accurate and maintained.
+- Desktop (`>= 1024px`, `prefers-reduced-motion: no-preference`): full-bleed tanpa kotak melayang, tinggi `calc(100dvh - 60px)`, latar solid `--color-bg-deep` agar footer di belakang tidak pernah tembus.
+- Kiri: eyebrow `06 — CONTACT`, headline `Instrument Serif` diperbesar, deskripsi, satu CTA utama `Get in touch` menuju `/contact`, ditambah satu aurora statis berbasis token (`--color-accent` & `--color-atmosphere`) di belakang headline.
+- Kanan: dekorasi konstelasi SVG di atas daftar kanal kontak berupa baris hairline di bawah.
+- Kanal aktif dari konfigurasi: GitHub (`SITE.socials.github`) dan Oracle (`NEXT_PUBLIC_ORACLE_URL` bila diset). Placeholder siap diisi user: Email, Instagram, dan Behance (`href: null`).
 
-### Interaction
+### Scroll & Entrance Animation (Phase 1)
 
-- Clear hover/focus feedback.
-- Restrained entrance animation.
-- No artificial urgency or fabricated availability status.
+- `ContactStage.tsx` memakai `ScrollTrigger` (`id: 'aether-contact-stage'`, `refreshPriority: -6`, tanpa pin GSAP, tanpa library/RAF loop baru).
+- Garis tepi atas tersambung dengan Outro Oracle; isi Contact tersingkap ke bawah via `clip-path` sambil wrapper terluar tetap solid.
+- Headline muncul dengan block swap per baris (`--color-accent`, masuk `0.6s` `cubic-bezier(0.76, 0, 0.24, 1)`, keluar `0.42s` `cubic-bezier(0.4, 0, 1, 1)` sesuai §3.4), lalu hairline kanal tergambar berurutan (`scaleX`, stagger `0.08s`).
+- Reversible penuh saat scroll ke atas; mobile `< 1024px` dan `prefers-reduced-motion: reduce` tampil statis tanpa `clip-path` atau block swap.
+
+### Constellation, Channel Hover & Copy Email (Phase 2)
+
+- **Konstelasi (`ContactConstellation.tsx`):** SVG ringan murni (`aria-hidden="true"`, `pointer-events: none`, tanpa WebGL/canvas/RAF loop) dengan pusat `aether-icon.svg`, orbit tipis `1px` berbasis token border, dan satu bintang ✦ per kanal mengikuti `channels.length`. Saat baris kanal di-hover/fokus, bintang menyala (`--color-atmosphere`) dan garis ke pusat (`--color-accent-text`) muncul via `transform`/`opacity`. Rotasi idle pelan (`28s`/`42s` linear) otomatis berhenti via `IntersectionObserver` dan `visibilitychange`. Disembunyikan di mobile `< 1024px` dan statis pada `prefers-reduced-motion: reduce`.
+- **Hover kanal (`ContactStage.tsx`, `ContactCta.module.css`):** block swap `--color-accent` dari kiri ke kanan (masuk `0.6s` `ease.bootReveal`, keluar `0.42s` `ease.exit` dari `Aether/lib/motion.ts`), teks kontras tinggi (`--color-text-primary`), dan panah bergeser `translate3d(3px, -3px, 0)`. Mendukung hover pointer, fokus keyboard `:focus-visible`, dan tap sentuh tanpa menghalangi link terbuka. Pada `prefers-reduced-motion: reduce`, warna langsung berganti tanpa blok maupun transisi.
+- **Salin email:** tombol salin terpisah sebagai sibling dari link email (tidak bersarang), punya `aria-label`, menampilkan `"Copied"` / `"Tersalin"` selama 2 detik dengan `aria-live="polite"`, dan membiarkan alamat tetap terlihat/bisa diblok manual bila clipboard gagal. **Status saat ini:** kanal `email` masih placeholder (`isPlaceholder: true`, `href: null`), sehingga tombol salin dilewati otomatis sampai alamat email asli diisi user.
 
 ---
 
 ## 12. Home / Section 07 — Footer
 
-**Status:** `[NOT YET IMPLEMENTED]`
+**Status:** `[IMPLEMENTED — Internal Aether Footer Reveal & Wordmark 2026-12-25]`
 
 ### Content
 
-- Aether identity/wordmark.
-- Existing primary navigation.
-- Relevant social destinations, using verified URLs from project configuration.
-- Copyright/year treatment.
-- Optional back-to-top control.
+- Aether identity/logo + tagline.
+- Existing primary navigation (`Home`, `Projects`, `About`, `Contact`).
+- Relevant social/ecosystem destinations (`GitHub` dari `SITE.socials.github`, `Oracle` bila `NEXT_PUBLIC_ORACLE_URL` diset).
+- Wordmark `AETHER` besar di bagian bawah footer.
+- Copyright/year treatment + `BackToTopButton`.
 
 ### Behavior
 
-- Back-to-top must be keyboard accessible.
-- External links should be clearly identified where appropriate.
-- Avoid duplicating the entire navbar unnecessarily.
+- `<main>` di `Aether/app/(main)/page.tsx` memakai `relative z-[1]` dengan latar solid; footer internal (`Aether/components/layout/footer/{Footer.tsx,Footer.module.css,FooterReveal.tsx}`) memakai `position: sticky; bottom: 0; z-index: 0` di desktop (`>= 1024px`) saat `prefers-reduced-motion: no-preference`.
+- `FooterReveal` otomatis fallback ke alur normal (`position: relative`) melalui `ResizeObserver` bila tinggi footer melebihi `100dvh - 60px`.
+- Saat elemen di dalam footer menerima fokus keyboard sementara masih tertutup `<main>`, halaman otomatis digulir sampai elemen terlihat.
+- Back-to-top tetap keyboard accessible dan menghormati `prefers-reduced-motion`.
 
 ---
 

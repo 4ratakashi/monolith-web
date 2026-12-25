@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { AetherLogoFull } from '@kairoshi/ui';
 import { SITE } from '@/constants/design-tokens';
 import { BackToTopButton } from './BackToTopButton';
+import { FooterReveal } from './FooterReveal';
 import styles from './Footer.module.css';
 
 export async function AetherFooter() {
@@ -12,6 +13,7 @@ export async function AetherFooter() {
     getTranslations('nav'),
   ]);
   const year = new Date().getFullYear();
+  const oracleBaseUrl = process.env.NEXT_PUBLIC_ORACLE_URL?.trim().replace(/\/$/, '') || null;
 
   const primaryLinks = [
     { label: tNav('home'), href: '/' },
@@ -21,7 +23,7 @@ export async function AetherFooter() {
   ];
 
   return (
-    <footer className={styles.footer} aria-label="Site footer">
+    <FooterReveal>
       <div className={styles.inner}>
         <div className={styles.topRow}>
           <div className={styles.brandCol}>
@@ -60,8 +62,20 @@ export async function AetherFooter() {
                   <ArrowUpRight size={13} aria-hidden="true" />
                 </a>
               </li>
+              {oracleBaseUrl && (
+                <li>
+                  <a href={oracleBaseUrl} className={styles.externalLink}>
+                    <span>Oracle</span>
+                    <ArrowUpRight size={13} aria-hidden="true" />
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
+        </div>
+
+        <div className={styles.wordmarkWrap} aria-hidden="true">
+          <span className={styles.wordmark}>AETHER</span>
         </div>
 
         <div className={styles.bottomBar}>
@@ -71,6 +85,6 @@ export async function AetherFooter() {
           <BackToTopButton label={tFooter('back_to_top')} />
         </div>
       </div>
-    </footer>
+    </FooterReveal>
   );
 }

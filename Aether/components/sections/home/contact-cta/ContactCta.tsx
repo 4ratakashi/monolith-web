@@ -1,39 +1,70 @@
-import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
-import { FadeUp } from '@/components/motion/fade/FadeUp';
-import shared from '../shared/HomeSection.module.css';
-import styles from './ContactCta.module.css';
+import { SITE } from '@/constants/design-tokens';
+import { ContactStage, type ContactChannelItem } from './ContactStage';
 
 export async function ContactCta() {
   const t = await getTranslations('home.contact_cta');
+  const oracleBaseUrl = process.env.NEXT_PUBLIC_ORACLE_URL?.trim().replace(/\/$/, '') || null;
+
+  // Isi href & value untuk email, instagram, dan behance saat URL sudah tersedia.
+  const channels: ContactChannelItem[] = [
+    {
+      id: 'email',
+      label: t('channels.email'),
+      value: t('channels.email_value'),
+      href: null,
+      isPlaceholder: true,
+    },
+    {
+      id: 'github',
+      label: t('channels.github'),
+      value: t('channels.github_value'),
+      href: SITE.socials.github,
+      external: true,
+    },
+    {
+      id: 'instagram',
+      label: t('channels.instagram'),
+      value: t('channels.instagram_value'),
+      href: null,
+      isPlaceholder: true,
+    },
+    {
+      id: 'behance',
+      label: t('channels.behance'),
+      value: t('channels.behance_value'),
+      href: null,
+      isPlaceholder: true,
+    },
+    ...(oracleBaseUrl
+      ? [
+          {
+            id: 'oracle',
+            label: t('channels.oracle'),
+            value: t('channels.oracle_value'),
+            href: oracleBaseUrl,
+            external: false,
+          },
+        ]
+      : []),
+  ];
 
   return (
-    <section
-      id="contact-cta"
-      className={shared.section}
-      aria-labelledby="contact-cta-heading"
-    >
-      <div className={shared.inner}>
-        <FadeUp className={styles.wrap}>
-          <div className={shared.eyebrow}>
-            <span className={shared.eyebrowIndex}>{t('index')}</span>
-            <span className={shared.eyebrowLine} aria-hidden="true" />
-            <span>{t('label')}</span>
-          </div>
-
-          <h2 id="contact-cta-heading" className={styles.title}>
-            {t('title')}
-          </h2>
-
-          <p className={styles.description}>{t('description')}</p>
-
-          <Link href="/contact" className={styles.ctaButton}>
-            <span>{t('button')}</span>
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </Link>
-        </FadeUp>
-      </div>
-    </section>
+    <ContactStage
+      index={t('index')}
+      label={t('label')}
+      title={t('title')}
+      description={t('description')}
+      buttonLabel={t('button')}
+      channelsLabel={t('channels_label')}
+      placeholderNote={t('placeholder_note')}
+      copyLabels={{
+        copy: t('copy_email'),
+        copyAria: t('copy_email_aria'),
+        copied: t('email_copied'),
+        failed: t('email_copy_failed'),
+      }}
+      channels={channels}
+    />
   );
 }

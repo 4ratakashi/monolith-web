@@ -182,7 +182,25 @@
       "label": "CONTACT",
       "title": "Let's build something thoughtful together.",
       "description": "Open a conversation about collaborations, creative commissions, or technical projects.",
-      "button": "Get in Touch"
+      "button": "Get in touch",
+      "channels_label": "Direct channels",
+      "placeholder_note": "Placeholder — URL pending",
+      "copy_email": "Copy",
+      "copy_email_aria": "Copy email address",
+      "email_copied": "Copied",
+      "email_copy_failed": "Copy failed",
+      "channels": {
+        "email": "Email",
+        "email_value": "email@placeholder.com",
+        "github": "GitHub",
+        "github_value": "github.com/kairoshiki",
+        "instagram": "Instagram",
+        "instagram_value": "@placeholder",
+        "behance": "Behance",
+        "behance_value": "behance.net/placeholder",
+        "oracle": "Oracle",
+        "oracle_value": "Articles & notes"
+      }
     },
     "tagline": "Developer & Designer building precision systems with tactical aesthetics.",
     "cta_projects": "VIEW PROJECTS",

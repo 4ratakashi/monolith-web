@@ -182,7 +182,25 @@
       "label": "KONTAK",
       "title": "Mari wujudkan karya yang bermakna bersama.",
       "description": "Mulai percakapan untuk kolaborasi, komisi kreatif, atau proyek teknis.",
-      "button": "Hubungi"
+      "button": "Get in touch",
+      "channels_label": "Kanal langsung",
+      "placeholder_note": "Placeholder — URL belum diisi",
+      "copy_email": "Salin",
+      "copy_email_aria": "Salin alamat email",
+      "email_copied": "Tersalin",
+      "email_copy_failed": "Gagal menyalin",
+      "channels": {
+        "email": "Email",
+        "email_value": "email@placeholder.com",
+        "github": "GitHub",
+        "github_value": "github.com/kairoshiki",
+        "instagram": "Instagram",
+        "instagram_value": "@placeholder",
+        "behance": "Behance",
+        "behance_value": "behance.net/placeholder",
+        "oracle": "Oracle",
+        "oracle_value": "Artikel & catatan"
+      }
     },
     "tagline": "Developer & Designer yang membangun sistem presisi dengan estetika taktis.",
     "cta_projects": "LIHAT PROYEK",
