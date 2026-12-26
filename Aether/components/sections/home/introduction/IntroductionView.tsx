@@ -98,6 +98,29 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
     rafId: 0,
   });
 
+  // Toggle desktop sticky stage separately so ScrollTrigger only mounts once the
+  // 300vh layout and floating wireframe ref are actually in the DOM.
+  useEffect(() => {
+    const mqDesktop = window.matchMedia('(min-width: 1024px)');
+    const mqMotion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+
+    const sync = () => {
+      const nextActive = mqDesktop.matches && mqMotion.matches;
+      setStageActive(nextActive);
+      if (!nextActive) {
+        setActiveIndex(0);
+      }
+    };
+
+    sync();
+    mqDesktop.addEventListener('change', sync);
+    mqMotion.addEventListener('change', sync);
+    return () => {
+      mqDesktop.removeEventListener('change', sync);
+      mqMotion.removeEventListener('change', sync);
+    };
+  }, []);
+
   const renderFrame = useCallback(() => {
     const mover = floatingMoverRef.current;
     const frame = stageFrameRef.current;
@@ -130,12 +153,12 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
 
       if (rawT < 0.5) {
         shape = s.fromShape;
-        opacity = 1 - easeBootReveal(rawT * 2);
+        opacity = 1 - easeBootReveal(rawT * 2) * 0.88;
         drawProgress = 1;
       } else {
         shape = s.toShape;
         opacity = 1;
-        drawProgress = easeBootReveal((rawT - 0.5) * 2);
+        drawProgress = 0.12 + easeBootReveal((rawT - 0.5) * 2) * 0.88;
       }
 
       if (rawT >= 1) {
@@ -194,7 +217,6 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
       const nextSide = getPanelSide(index);
       const direction = index > s.currentIndex ? 1 : -1;
 
-      // Keep the shape currently visible on screen as the fade-out source.
       const inFirstHalf =
         s.transitioning && performance.now() - s.startTime < TRANSITION_MS * 0.5;
       s.fromShape = inFirstHalf ? s.fromShape : s.toShape;
@@ -208,8 +230,9 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
       s.currentIndex = index;
 
       setActiveIndex(index);
+      renderFrame();
     },
-    [],
+    [renderFrame],
   );
 
   useEffect(() => {
@@ -225,154 +248,147 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
   useGSAP(
     () => {
       const section = sectionRef.current;
-      if (!section || stepCount === 0) return;
+      if (!stageActive || !section || stepCount === 0) return;
 
-      const mm = gsap.matchMedia();
+      const getBridgeEnd = () => {
+        const bridgeSt = ScrollTrigger.getAll().find(
+          (t) =>
+            Boolean(t.vars.pin) &&
+            t.trigger instanceof Node &&
+            t.trigger.contains(section),
+        );
+        if (bridgeSt) return bridgeSt.end;
+        return section.getBoundingClientRect().top + window.scrollY - 60;
+      };
 
-      mm.add('(max-width: 1023px), (prefers-reduced-motion: reduce)', () => {
-        triggerRef.current = null;
-        setStageActive(false);
-        setActiveIndex(0);
+      const st = ScrollTrigger.create({
+        id: 'aether-intro-stage',
+        trigger: section,
+        start: () => Math.max(0, getBridgeEnd()),
+        end: 'bottom bottom',
+        refreshPriority: -1,
+        invalidateOnRefresh: true,
+        onRefresh: (self) => {
+          snapToState(indexFromProgress(self.progress, stepCount));
+        },
+        onUpdate: (self) => {
+          transitionToState(indexFromProgress(self.progress, stepCount));
+        },
+        onLeave: () => transitionToState(lastIndex),
+        onLeaveBack: () => transitionToState(0),
+      });
+      triggerRef.current = st;
+
+      // Refresh after the 300vh layout commits so HeroIntroBridge and this trigger agree on heights.
+      const refreshRaf = window.requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+        snapToState(indexFromProgress(st.progress, stepCount));
       });
 
-      mm.add(
-        '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
-        () => {
-          setStageActive(true);
+      const s = animStateRef.current;
+      s.pageHidden = document.hidden;
+      s.lastFrameTs = 0;
 
-          const getBridgeEnd = () => {
-            const bridgeSt = ScrollTrigger.getAll().find(
-              (t) =>
-                Boolean(t.vars.pin) &&
-                t.trigger instanceof Node &&
-                t.trigger.contains(section),
-            );
-            if (bridgeSt) return bridgeSt.end;
-            return section.getBoundingClientRect().top + window.scrollY - 60;
-          };
+      const startLoop = () => {
+        if (s.rafId || !s.visible || s.pageHidden) return;
+        s.lastFrameTs = 0;
+        const tick = (ts: number) => {
+          if (!s.visible || s.pageHidden) {
+            s.rafId = 0;
+            return;
+          }
+          const dt = s.lastFrameTs
+            ? Math.min(0.05, (ts - s.lastFrameTs) / 1000)
+            : 0;
+          s.lastFrameTs = ts;
 
-          const st = ScrollTrigger.create({
-            id: 'aether-intro-stage',
-            trigger: section,
-            start: () => Math.max(0, getBridgeEnd()),
-            end: 'bottom bottom',
-            refreshPriority: -1,
-            invalidateOnRefresh: true,
-            onRefresh: (self) => {
-              snapToState(indexFromProgress(self.progress, stepCount));
-            },
-            onUpdate: (self) => {
-              transitionToState(indexFromProgress(self.progress, stepCount));
-            },
-            onLeave: () => transitionToState(lastIndex),
-            onLeaveBack: () => transitionToState(0),
-          });
-          triggerRef.current = st;
+          s.idleTime += dt;
+          s.idleAngle += dt * IDLE_SPIN_RAD_PER_SEC;
+          const lerp = 1 - Math.exp(-dt * 8);
+          s.pointerX += (s.pointerTargetX - s.pointerX) * lerp;
+          s.pointerY += (s.pointerTargetY - s.pointerY) * lerp;
 
-          requestAnimationFrame(() => {
-            snapToState(indexFromProgress(st.progress, stepCount));
-          });
+          renderFrame();
+          s.rafId = window.requestAnimationFrame(tick);
+        };
+        s.rafId = window.requestAnimationFrame(tick);
+      };
 
-          const s = animStateRef.current;
-          s.pageHidden = document.hidden;
-          s.lastFrameTs = 0;
+      const stopLoop = () => {
+        if (s.rafId) {
+          window.cancelAnimationFrame(s.rafId);
+          s.rafId = 0;
+        }
+      };
 
-          const startLoop = () => {
-            if (s.rafId || !s.visible || s.pageHidden) return;
-            s.lastFrameTs = 0;
-            const tick = (ts: number) => {
-              if (!s.visible || s.pageHidden) {
-                s.rafId = 0;
-                return;
-              }
-              const dt = s.lastFrameTs
-                ? Math.min(0.05, (ts - s.lastFrameTs) / 1000)
-                : 0;
-              s.lastFrameTs = ts;
-
-              s.idleTime += dt;
-              s.idleAngle += dt * IDLE_SPIN_RAD_PER_SEC;
-              const lerp = 1 - Math.exp(-dt * 8);
-              s.pointerX += (s.pointerTargetX - s.pointerX) * lerp;
-              s.pointerY += (s.pointerTargetY - s.pointerY) * lerp;
-
-              renderFrame();
-              s.rafId = window.requestAnimationFrame(tick);
-            };
-            s.rafId = window.requestAnimationFrame(tick);
-          };
-
-          const stopLoop = () => {
-            if (s.rafId) {
-              window.cancelAnimationFrame(s.rafId);
-              s.rafId = 0;
-            }
-          };
-
-          const io = new IntersectionObserver(
-            (entries) => {
-              s.visible = entries.some((entry) => entry.isIntersecting);
-              if (s.visible) {
-                startLoop();
-              } else {
-                stopLoop();
-              }
-            },
-            { threshold: 0.01 },
-          );
-          io.observe(section);
-
-          const onVisibilityChange = () => {
-            s.pageHidden = document.hidden;
-            if (s.pageHidden) {
-              stopLoop();
-            } else {
-              startLoop();
-            }
-          };
-          document.addEventListener('visibilitychange', onVisibilityChange);
-
-          const onPointerMove = (event: PointerEvent) => {
-            const frame = stageFrameRef.current;
-            if (!frame || event.pointerType !== 'mouse') return;
-            const rect = frame.getBoundingClientRect();
-            const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-            const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
-            s.pointerTargetX = Math.min(1, Math.max(-1, nx));
-            s.pointerTargetY = Math.min(1, Math.max(-1, ny));
-          };
-
-          const onPointerLeave = () => {
-            s.pointerTargetX = 0;
-            s.pointerTargetY = 0;
-          };
-
-          const onResize = () => renderFrame();
-
-          section.addEventListener('pointermove', onPointerMove);
-          section.addEventListener('pointerleave', onPointerLeave);
-          window.addEventListener('resize', onResize);
-
-          startLoop();
-
-          return () => {
+      const io = new IntersectionObserver(
+        (entries) => {
+          s.visible = entries.some((entry) => entry.isIntersecting);
+          if (s.visible) {
+            startLoop();
+          } else {
             stopLoop();
-            io.disconnect();
-            document.removeEventListener('visibilitychange', onVisibilityChange);
-            section.removeEventListener('pointermove', onPointerMove);
-            section.removeEventListener('pointerleave', onPointerLeave);
-            window.removeEventListener('resize', onResize);
-            triggerRef.current = null;
-            st.kill();
-          };
+          }
         },
+        { threshold: 0.01 },
       );
+      io.observe(section);
 
-      return () => mm.revert();
+      const onVisibilityChange = () => {
+        s.pageHidden = document.hidden;
+        if (s.pageHidden) {
+          stopLoop();
+        } else {
+          startLoop();
+        }
+      };
+      document.addEventListener('visibilitychange', onVisibilityChange);
+
+      const onPointerMove = (event: PointerEvent) => {
+        const frame = stageFrameRef.current;
+        if (!frame || event.pointerType !== 'mouse') return;
+        const rect = frame.getBoundingClientRect();
+        const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+        s.pointerTargetX = Math.min(1, Math.max(-1, nx));
+        s.pointerTargetY = Math.min(1, Math.max(-1, ny));
+      };
+
+      const onPointerLeave = () => {
+        s.pointerTargetX = 0;
+        s.pointerTargetY = 0;
+      };
+
+      const onResize = () => renderFrame();
+
+      section.addEventListener('pointermove', onPointerMove);
+      section.addEventListener('pointerleave', onPointerLeave);
+      window.addEventListener('resize', onResize);
+
+      startLoop();
+
+      return () => {
+        window.cancelAnimationFrame(refreshRaf);
+        stopLoop();
+        io.disconnect();
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        section.removeEventListener('pointermove', onPointerMove);
+        section.removeEventListener('pointerleave', onPointerLeave);
+        window.removeEventListener('resize', onResize);
+        triggerRef.current = null;
+        st.kill();
+      };
     },
     {
       scope: sectionRef,
-      dependencies: [lastIndex, renderFrame, snapToState, stepCount, transitionToState],
+      dependencies: [
+        lastIndex,
+        renderFrame,
+        snapToState,
+        stageActive,
+        stepCount,
+        transitionToState,
+      ],
       revertOnUpdate: true,
     },
   );
