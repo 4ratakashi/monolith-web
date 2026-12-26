@@ -57,7 +57,7 @@ export async function AetherFooter() {
 
   return (
     <FooterReveal>
-      <div className={styles.inner}>
+      <div className={styles.rail}>
         <div className={styles.topRow}>
           <div className={styles.brandCol}>
             <Link href="/" className={styles.brandLink} aria-label="AETHER Home">
@@ -144,28 +144,32 @@ export async function AetherFooter() {
             </ul>
           </div>
         </div>
-      </div>
 
-      <FooterWordmark />
+        <div className={styles.wordmarkBand}>
+          <FooterWordmark />
+        </div>
 
-      <div className={styles.inner}>
         <div className={styles.bottomBar}>
-          <p className={styles.copyright}>
-            &copy; {year} <strong>AETHER</strong>. {tFooter('rights')}
-          </p>
+          <div className={styles.bottomMeta}>
+            <p className={styles.copyright}>
+              &copy; {year} <strong>AETHER</strong>. {tFooter('rights')}
+            </p>
 
-          <div className={styles.stackGroup} aria-label={tFooter('stack_label')}>
-            <span className={styles.stackLabel}>{tFooter('powered_by')}</span>
-            <ul className={styles.stackList}>
-              {STACK_ICONS.map(({ id, label, Icon }) => (
-                <li key={id} className={styles.stackItem} title={label}>
-                  <Icon size={14} aria-label={label} />
-                </li>
-              ))}
-            </ul>
+            <div className={styles.stackGroup} aria-label={tFooter('stack_label')}>
+              <span className={styles.stackLabel}>{tFooter('powered_by')}</span>
+              <ul className={styles.stackList}>
+                {STACK_ICONS.map(({ id, label, Icon }) => (
+                  <li key={id} className={styles.stackItem} title={label}>
+                    <Icon size={14} aria-label={label} />
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
-          <BackToTopButton label={tFooter('back_to_top')} />
+          <div className={styles.bottomAction}>
+            <BackToTopButton label={tFooter('back_to_top')} />
+          </div>
         </div>
       </div>
     </FooterReveal>
