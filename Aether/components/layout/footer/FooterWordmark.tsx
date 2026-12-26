@@ -26,7 +26,7 @@ export function FooterWordmark() {
       const scrollHeight = document.documentElement.scrollHeight;
       const viewportBottom = window.scrollY + window.innerHeight;
       const remaining = scrollHeight - viewportBottom;
-      const triggerDistance = Math.max(420, window.innerHeight * 0.72);
+      const triggerDistance = 80;
       setRevealed(remaining <= triggerDistance);
     };
 
