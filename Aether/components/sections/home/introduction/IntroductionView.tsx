@@ -11,7 +11,6 @@ import {
   DEFAULT_WIREFRAME_ANGLES,
   WireframeShape,
   syncWireframeSvg,
-  type HighlightThird,
   type WireframeShapeKind,
 } from './WireframeShape';
 import type { IntroCopy } from './intro-types';
@@ -81,13 +80,6 @@ function getPanelSide(blockIndex: number): 1 | -1 {
   return blockIndex % 2 === 0 ? -1 : 1;
 }
 
-function toThird(taskIndex: number): HighlightThird {
-  if (taskIndex === 0 || taskIndex === 1 || taskIndex === 2) {
-    return taskIndex;
-  }
-  return null;
-}
-
 function revealDelay(index: number): CSSProperties {
   return { '--reveal-i': index } as CSSProperties;
 }
@@ -107,10 +99,6 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
     Array.from({ length: TOTAL_BLOCKS }, () => 'in'),
   );
   const [ctaReveal, setCtaReveal] = useState<RevealState>('in');
-  const [hoveredTask, setHoveredTask] = useState<{
-    step: number;
-    task: HighlightThird;
-  } | null>(null);
 
   const [authorName, authorRole] = copy.caption.split(' · ');
 
@@ -122,8 +110,6 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
     pointerTargetY: 0,
     pointerX: 0,
     pointerY: 0,
-    highlightThird: null as HighlightThird,
-    highlightWeights: [0, 0, 0] as [number, number, number],
     visible: true,
     pageHidden: false,
     lastFrameTs: 0,
@@ -141,7 +127,6 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
         setActiveState(0);
         setBlockReveals(Array.from({ length: TOTAL_BLOCKS }, () => 'in'));
         setCtaReveal('in');
-        setHoveredTask(null);
       }
     };
 
@@ -241,9 +226,6 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
 
     mover.style.transform = `translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px), 0)`;
 
-    const highlightMatches =
-      s.highlightThird !== null && (!crossfading || segT >= 0.5);
-
     syncWireframeSvg(incomingSvg, {
       shape: activeShape,
       rotationX: rx,
@@ -251,8 +233,6 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
       rotationZ: rz,
       drawProgress: inDraw,
       opacity: inOpacity,
-      highlightThird: highlightMatches ? s.highlightThird : null,
-      highlightWeights: highlightMatches ? s.highlightWeights : [0, 0, 0],
     });
 
     if (crossfading && outOpacity > 0.01) {
@@ -269,8 +249,6 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
         rotationZ: outBase.z,
         drawProgress: 1,
         opacity: outOpacity,
-        highlightThird: !highlightMatches ? s.highlightThird : null,
-        highlightWeights: !highlightMatches ? s.highlightWeights : [0, 0, 0],
       });
     } else {
       outgoingSvg.style.visibility = 'hidden';
@@ -345,17 +323,6 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
   );
 
   useEffect(() => {
-    const activeHighlight =
-      stageActive && hoveredTask && hoveredTask.step === activeState - 1
-        ? hoveredTask.task
-        : null;
-    animStateRef.current.highlightThird = activeHighlight;
-    if (stageActive) {
-      renderFrame();
-    }
-  }, [activeState, hoveredTask, renderFrame, stageActive]);
-
-  useEffect(() => {
     let active = true;
     document.fonts?.ready.then(() => {
       if (active) ScrollTrigger.refresh();
@@ -411,15 +378,6 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
           const lerp = 1 - Math.exp(-dt * 8);
           s.pointerX += (s.pointerTargetX - s.pointerX) * lerp;
           s.pointerY += (s.pointerTargetY - s.pointerY) * lerp;
-
-          for (let g = 0; g < 3; g += 1) {
-            const target = s.highlightThird === g ? 1 : 0;
-            const current = s.highlightWeights[g];
-            const rate = target > current ? 12 : 7.5;
-            const step = 1 - Math.exp(-dt * rate);
-            const next = current + (target - current) * step;
-            s.highlightWeights[g] = Math.abs(target - next) < 0.005 ? target : next;
-          }
 
           renderFrame();
           s.rafId = window.requestAnimationFrame(tick);
@@ -498,27 +456,6 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
     },
   );
 
-  const setTaskHighlight = (stepIndex: number, taskIndex: number) => {
-    setHoveredTask({ step: stepIndex, task: toThird(taskIndex) });
-  };
-
-  const clearTaskHighlight = (stepIndex: number, taskIndex: number) => {
-    setHoveredTask((prev) =>
-      prev && prev.step === stepIndex && prev.task === toThird(taskIndex)
-        ? null
-        : prev,
-    );
-  };
-
-  const toggleTaskHighlight = (stepIndex: number, taskIndex: number) => {
-    const third = toThird(taskIndex);
-    setHoveredTask((prev) =>
-      prev && prev.step === stepIndex && prev.task === third
-        ? null
-        : { step: stepIndex, task: third },
-    );
-  };
-
   return (
     <section
       ref={sectionRef}
@@ -528,242 +465,218 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
       aria-labelledby="introduction-heading"
     >
       <div className={styles.rail}>
-        {stageActive && (
-          <div ref={backdropRef} className={styles.stickyBackdrop} aria-hidden="true">
-            <div className={styles.patternStage}>
-              {STEP_PATTERNS.map((pattern, idx) => (
-                <div
-                  key={pattern}
-                  className={styles.patternLayer}
-                  data-active={activeState === idx + 1 ? 'true' : 'false'}
-                >
-                  <IntroPattern kind={pattern} className={styles.patternSvg} />
-                </div>
-              ))}
-              <div className={styles.patternOverlay} />
-            </div>
-
-            <div className={styles.floatingShapeLayer}>
-              <div ref={floatingMoverRef} className={styles.floatingShapeMover}>
-                <div className={styles.floatingShapeStack}>
-                  <WireframeShape
-                    shape="cube"
-                    className={`${styles.wireframe} ${styles.wireframeLayer}`}
-                    svgRef={outgoingSvgRef}
-                  />
-                  <WireframeShape
-                    shape="cube"
-                    className={`${styles.wireframe} ${styles.wireframeLayer}`}
-                    svgRef={incomingSvgRef}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <div className={styles.blocksFlow}>
-          <article
-            ref={(el) => {
-              blockRefs.current[0] = el;
-            }}
-            className={`${styles.part} ${styles.openerPart}`}
-            data-layout="text-left"
-            data-intro-part="00"
-            data-reveal={stageActive ? blockReveals[0] : undefined}
-          >
-            <div className={styles.textPanel}>
-              <div className={styles.openerContent}>
-                <div
-                  className={`${shared.eyebrow} ${styles.revealItem}`}
-                  style={revealDelay(0)}
-                >
-                  <span className={shared.eyebrowIndex}>{copy.index}</span>
-                  <span className={shared.eyebrowLine} aria-hidden="true" />
-                  <span>{copy.label}</span>
-                </div>
-
-                <div className={styles.identity}>
-                  <h2
-                    id="introduction-heading"
-                    className={`${styles.statement} ${styles.revealItem}`}
-                    style={revealDelay(1)}
+        <div className={styles.stickyZone}>
+          {stageActive && (
+            <div ref={backdropRef} className={styles.stickyBackdrop} aria-hidden="true">
+              <div className={styles.patternStage}>
+                {STEP_PATTERNS.map((pattern, idx) => (
+                  <div
+                    key={pattern}
+                    className={styles.patternLayer}
+                    data-active={activeState === idx + 1 ? 'true' : 'false'}
                   >
-                    {copy.header}
-                  </h2>
-                  <div className={styles.authorBlock}>
-                    <p
-                      className={`${styles.authorName} ${styles.revealItem}`}
-                      style={revealDelay(2)}
-                    >
-                      {authorName}
-                    </p>
-                    {authorRole && (
-                      <p
-                        className={`${styles.authorRole} ${styles.revealItem}`}
-                        style={revealDelay(3)}
-                      >
-                        {authorRole}
-                      </p>
-                    )}
+                    <IntroPattern kind={pattern} className={styles.patternSvg} />
+                  </div>
+                ))}
+                <div className={styles.patternOverlay} />
+              </div>
+
+              <div className={styles.floatingShapeLayer}>
+                <div ref={floatingMoverRef} className={styles.floatingShapeMover}>
+                  <div className={styles.floatingShapeStack}>
+                    <WireframeShape
+                      shape="cube"
+                      className={`${styles.wireframe} ${styles.wireframeLayer}`}
+                      svgRef={outgoingSvgRef}
+                    />
+                    <WireframeShape
+                      shape="cube"
+                      className={`${styles.wireframe} ${styles.wireframeLayer}`}
+                      svgRef={incomingSvgRef}
+                    />
                   </div>
                 </div>
               </div>
             </div>
+          )}
 
-            {!stageActive && (
-              <div className={styles.shapePanel}>
-                <WireframeShape shape="cube" className={styles.wireframe} />
-              </div>
-            )}
-          </article>
-
-          {copy.steps.map((step, index) => {
-            const shape = STEP_SHAPES[index] ?? 'cube';
-            const pattern = STEP_PATTERNS[index] ?? 'grid';
-            const isReversed = index % 2 === 1;
-            const localHighlight =
-              hoveredTask && hoveredTask.step === index ? hoveredTask.task : null;
-
-            return (
+          <div className={styles.blocksFlow}>
+            <div className={styles.openerTrack}>
               <article
-                key={step.index}
                 ref={(el) => {
-                  blockRefs.current[index + 1] = el;
+                  blockRefs.current[0] = el;
                 }}
-                className={styles.part}
-                data-layout={isReversed ? 'shape-left' : 'text-left'}
-                data-intro-part={step.index}
-                data-reveal={stageActive ? blockReveals[index + 1] : undefined}
+                className={`${styles.part} ${styles.openerPart}`}
+                data-layout="text-left"
+                data-intro-part="00"
+                data-reveal={stageActive ? blockReveals[0] : undefined}
               >
-                {!stageActive && (
-                  <div className={styles.staticPattern} aria-hidden="true">
-                    <IntroPattern kind={pattern} className={styles.patternSvg} />
-                    <div className={styles.patternOverlay} />
-                  </div>
-                )}
-
                 <div className={styles.textPanel}>
-                  <div className={styles.stepContent}>
-                    <span
-                      className={`${styles.stepWatermark} ${styles.revealItem}`}
+                  <div className={styles.openerContent}>
+                    <div
+                      className={`${shared.eyebrow} ${styles.revealItem}`}
                       style={revealDelay(0)}
-                      aria-hidden="true"
                     >
-                      {step.index}
-                    </span>
+                      <span className={shared.eyebrowIndex}>{copy.index}</span>
+                      <span className={shared.eyebrowLine} aria-hidden="true" />
+                      <span>{copy.label}</span>
+                    </div>
 
-                    <div className={styles.stepHeadingGroup}>
-                      <h3
-                        className={`${styles.stepTitle} ${styles.revealItem}`}
+                    <div className={styles.identity}>
+                      <h2
+                        id="introduction-heading"
+                        className={`${styles.statement} ${styles.revealItem}`}
                         style={revealDelay(1)}
                       >
-                        {step.title}
-                      </h3>
-                      <p
-                        className={`${styles.stepDescription} ${styles.revealItem}`}
-                        style={revealDelay(2)}
-                      >
-                        {step.description}
-                      </p>
-                    </div>
-
-                    <div
-                      className={`${styles.hairline} ${styles.revealItem}`}
-                      style={revealDelay(3)}
-                      aria-hidden="true"
-                    />
-
-                    <div className={styles.metaGroup}>
-                      <span
-                        className={`${styles.metaLabel} ${styles.revealItem}`}
-                        style={revealDelay(4)}
-                      >
-                        {copy.tasksLabel}
-                      </span>
-                      <ul className={styles.taskList}>
-                        {step.tasks.map((task, taskIdx) => {
-                          const isTaskActive = localHighlight === toThird(taskIdx);
-                          return (
-                            <li
-                              key={task}
-                              className={styles.revealItem}
-                              style={revealDelay(5 + taskIdx)}
-                            >
-                              <button
-                                type="button"
-                                className={styles.taskItem}
-                                data-active={isTaskActive ? 'true' : 'false'}
-                                onPointerEnter={(e) => {
-                                  if (e.pointerType === 'mouse') {
-                                    setTaskHighlight(index, taskIdx);
-                                  }
-                                }}
-                                onPointerLeave={(e) => {
-                                  if (e.pointerType === 'mouse') {
-                                    clearTaskHighlight(index, taskIdx);
-                                  }
-                                }}
-                                onFocus={() => setTaskHighlight(index, taskIdx)}
-                                onBlur={() => clearTaskHighlight(index, taskIdx)}
-                                onClick={() => toggleTaskHighlight(index, taskIdx)}
-                              >
-                                <span className={styles.taskDot} aria-hidden="true" />
-                                <span>{task}</span>
-                              </button>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-
-                    <div
-                      className={`${styles.outputRow} ${styles.revealItem}`}
-                      style={revealDelay(5 + step.tasks.length)}
-                    >
-                      <span className={styles.metaLabel}>{copy.outputLabel}</span>
-                      <span className={styles.outputValue}>{step.output}</span>
+                        {copy.header}
+                      </h2>
+                      <div className={styles.authorBlock}>
+                        <p
+                          className={`${styles.authorName} ${styles.revealItem}`}
+                          style={revealDelay(2)}
+                        >
+                          {authorName}
+                        </p>
+                        {authorRole && (
+                          <p
+                            className={`${styles.authorRole} ${styles.revealItem}`}
+                            style={revealDelay(3)}
+                          >
+                            {authorRole}
+                          </p>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
 
                 {!stageActive && (
                   <div className={styles.shapePanel}>
-                    <WireframeShape
-                      shape={shape}
-                      highlightThird={localHighlight}
-                      className={styles.wireframe}
-                    />
+                    <WireframeShape shape="cube" className={styles.wireframe} />
                   </div>
                 )}
               </article>
-            );
-          })}
+            </div>
 
-          <div
-            ref={ctaRef}
-            className={styles.ctaBar}
-            data-reveal={stageActive ? ctaReveal : undefined}
-          >
-            <Link
-              href="/projects"
-              className={`${styles.ctaButton} ${styles.ctaPrimary} ${styles.ctaFromLeft}`}
-              onFocus={() => {
-                if (stageActive) setCtaReveal('in');
-              }}
-            >
-              <RollingText text={copy.viewProjects} />
-            </Link>
-            <a
-              href="#oracle-preview"
-              className={`${styles.ctaButton} ${styles.ctaSecondary} ${styles.ctaFromRight}`}
-              onFocus={() => {
-                if (stageActive) setCtaReveal('in');
-              }}
-            >
-              <RollingText text={copy.readOracle} />
-            </a>
+            {copy.steps.map((step, index) => {
+              const shape = STEP_SHAPES[index] ?? 'cube';
+              const pattern = STEP_PATTERNS[index] ?? 'grid';
+              const isReversed = index % 2 === 1;
+
+              return (
+                <article
+                  key={step.index}
+                  ref={(el) => {
+                    blockRefs.current[index + 1] = el;
+                  }}
+                  className={styles.part}
+                  data-layout={isReversed ? 'shape-left' : 'text-left'}
+                  data-intro-part={step.index}
+                  data-reveal={stageActive ? blockReveals[index + 1] : undefined}
+                >
+                  {!stageActive && (
+                    <div className={styles.staticPattern} aria-hidden="true">
+                      <IntroPattern kind={pattern} className={styles.patternSvg} />
+                      <div className={styles.patternOverlay} />
+                    </div>
+                  )}
+
+                  <div className={styles.textPanel}>
+                    <div className={styles.stepContent}>
+                      <span
+                        className={`${styles.stepWatermark} ${styles.revealItem}`}
+                        style={revealDelay(0)}
+                        aria-hidden="true"
+                      >
+                        {step.index}
+                      </span>
+
+                      <div className={styles.stepHeadingGroup}>
+                        <h3
+                          className={`${styles.stepTitle} ${styles.revealItem}`}
+                          style={revealDelay(1)}
+                        >
+                          {step.title}
+                        </h3>
+                        <p
+                          className={`${styles.stepDescription} ${styles.revealItem}`}
+                          style={revealDelay(2)}
+                        >
+                          {step.description}
+                        </p>
+                      </div>
+
+                      <div
+                        className={`${styles.hairline} ${styles.revealItem}`}
+                        style={revealDelay(3)}
+                        aria-hidden="true"
+                      />
+
+                      <div className={styles.metaGroup}>
+                        <span
+                          className={`${styles.metaLabel} ${styles.revealItem}`}
+                          style={revealDelay(4)}
+                        >
+                          {copy.tasksLabel}
+                        </span>
+                        <ul className={styles.taskList}>
+                          {step.tasks.map((task, taskIdx) => (
+                            <li
+                              key={task}
+                              className={`${styles.taskItem} ${styles.revealItem}`}
+                              style={revealDelay(5 + taskIdx)}
+                            >
+                              <span className={styles.taskDot} aria-hidden="true" />
+                              <span>{task}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div
+                        className={`${styles.outputRow} ${styles.revealItem}`}
+                        style={revealDelay(5 + step.tasks.length)}
+                      >
+                        <span className={styles.metaLabel}>{copy.outputLabel}</span>
+                        <span className={styles.outputValue}>{step.output}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {!stageActive && (
+                    <div className={styles.shapePanel}>
+                      <WireframeShape shape={shape} className={styles.wireframe} />
+                    </div>
+                  )}
+                </article>
+              );
+            })}
           </div>
+        </div>
+
+        <div
+          ref={ctaRef}
+          className={styles.ctaBar}
+          data-reveal={stageActive ? ctaReveal : undefined}
+        >
+          <Link
+            href="/projects"
+            className={`${styles.ctaButton} ${styles.ctaPrimary} ${styles.ctaFromLeft}`}
+            onFocus={() => {
+              if (stageActive) setCtaReveal('in');
+            }}
+          >
+            <RollingText text={copy.viewProjects} />
+          </Link>
+          <a
+            href="#oracle-preview"
+            className={`${styles.ctaButton} ${styles.ctaSecondary} ${styles.ctaFromRight}`}
+            onFocus={() => {
+              if (stageActive) setCtaReveal('in');
+            }}
+          >
+            <RollingText text={copy.readOracle} />
+          </a>
         </div>
       </div>
     </section>
