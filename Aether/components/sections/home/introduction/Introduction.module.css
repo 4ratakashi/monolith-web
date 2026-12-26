@@ -13,6 +13,10 @@
   border-inline: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
 }
 
+.stageFrame {
+  position: relative;
+}
+
 .part {
   min-height: calc(100dvh - 60px);
   display: grid;
@@ -78,6 +82,7 @@
   line-height: 1.06;
   letter-spacing: -0.02em;
   max-width: 17ch;
+  text-wrap: balance;
 }
 
 .role {
@@ -182,6 +187,77 @@
 .ctaButton:focus-visible {
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
+}
+
+/* Active desktop sticky stage (only applied after matchMedia enables it) */
+.floatingShapeLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.floatingShapeMover {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(44%, clamp(16rem, 34vw, 26rem));
+  will-change: transform;
+}
+
+.floatingShapeMover .wireframe {
+  width: 100%;
+}
+
+.section[data-stage-active='true'] .rail {
+  height: 300vh;
+}
+
+.section[data-stage-active='true'] .stageFrame {
+  position: sticky;
+  top: 60px;
+  height: calc(100dvh - 60px);
+  overflow: hidden;
+}
+
+.section[data-stage-active='true'] .stageFrame::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background-color: color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+  pointer-events: none;
+}
+
+.section[data-stage-active='true'] .part {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  border-bottom: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.section[data-stage-active='true'] .part .textPanel {
+  border-right: 0;
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  pointer-events: none;
+  transition:
+    opacity 600ms cubic-bezier(0.76, 0, 0.24, 1),
+    transform 600ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.section[data-stage-active='true'] .part[data-active='true'] .textPanel {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+.section[data-stage-active='true'] .part[data-active='false'] .ctaButton {
+  pointer-events: none;
 }
 
 @media (max-width: 1023px) {

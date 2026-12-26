@@ -469,7 +469,7 @@ The SVG particle cloud asset is acceptable when:
 
 ## 7. Home / Section 02 — Introduction
 
-**Status:** `[STAGE 1/3 IN PROGRESS — 4-part foundation + static SVG WireframeShape; Stage 2 (scroll transitions) & Stage 3 (subtle line patterns + CTA entrance) pending]`
+**Status:** `[STAGE 2/3 IMPLEMENTED — 300vh sticky stage, single moving WireframeShape, non-scrub 600ms transitions, idle spin + pointer tilt; Stage 3 (subtle line patterns + CTA entrance) pending]`
 
 ### Concept (Full 3-Stage Spec)
 
@@ -487,13 +487,14 @@ Introduce Aether across four alternating editorial parts without photography. Na
 - **Content & rules:** no photo, no Three.js (pure calculated 3D→2D SVG projection), colors strictly from design tokens, all copy reused from `Aether/messages/{en,id}.json` (`home.intro.*`; `home.intro.statement` retained for SEO metadata in `page.tsx`/`layout.tsx`).
 - **Accessibility & responsiveness:** content visible by default without relying on `ScrollTrigger`. Mobile (`< 1024px`) stacks to a single column with a compact wireframe above each part's copy.
 
-### Stage 1 Implementation Scope
+### Stage 2 Implementation Scope
 
-- Four two-panel parts in normal document flow (`min-height: calc(100dvh - 60px)` each), no sticky stage or `ScrollTrigger`.
-- `WireframeShape` SVG component with self-computed vertices/edges and perspective 3D→2D projection for `cube`, `octahedron`, `dodecahedron`, and `icosahedron`. Static viewing angles in Stage 1; accepts rotation (`rotationX`, `rotationY`, `rotationZ`) and `drawProgress` props prepared for Stage 2.
-- Eyebrow `02 — INTRODUCTION`, large `Instrument Serif` statement (`copy.header`), name and role (`copy.caption`) rendered in part `01`.
-- Static CTAs in part `04` using `RollingText`.
-- Removed portrait photo (`portrait.png`), `intro-assets.ts`, `photo_alt`/`photoAlt`, and previous scroll-step/image logic.
+- Desktop (`>= 1024px`, `prefers-reduced-motion: no-preference`): `300vh` `.rail` wrapper with sticky `.stageFrame` (`top: 60px; height: calc(100dvh - 60px); overflow: hidden`), without GSAP pin.
+- Single active `WireframeShape` updated imperatively via `syncWireframeSvg` (zero React re-renders per frame). Moves diagonally downward along a quadratic Bézier arc while rotating; first half fades old shape out, second half draws new shape in (`stroke-dashoffset`), matching `600ms cubic-bezier(0.76, 0, 0.24, 1)`.
+- Single `ScrollTrigger` (`id: 'aether-intro-stage'`, `refreshPriority: -1`, `start: () => Math.max(0, getBridgeEnd())`, `end: 'bottom bottom'`) divides scroll into 4 equal states (`01–04`), non-scrub, reversible. Fast scrolling cancels in-flight transitions without queuing; mid-page reload snaps directly via `onRefresh`.
+- Slow idle rotation + subtle mouse pointer tilt; single `requestAnimationFrame` loop pauses when offscreen (`IntersectionObserver`) or tab hidden (`visibilitychange`).
+- `.statement` uses `text-wrap: balance`. Screen-reader DOM order remains `01–04`. Inactive CTAs block pointer clicks (`pointer-events: none`) while staying keyboard-focusable (`onFocus` scrolls to state `04`).
+- Mobile (`< 1024px`) and `prefers-reduced-motion: reduce`: Stage 1 static layout unchanged; content always visible before desktop stage activates.
 
 ---
 

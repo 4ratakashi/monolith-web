@@ -13,6 +13,15 @@ export interface WireframeShapeProps {
   className?: string;
 }
 
+export interface WireframeFrameState {
+  shape: WireframeShapeKind;
+  rotationX: number;
+  rotationY: number;
+  rotationZ: number;
+  drawProgress: number;
+  opacity?: number;
+}
+
 type Vec3 = readonly [number, number, number];
 type Edge = readonly [number, number];
 
@@ -28,8 +37,9 @@ const VIEWBOX_SIZE = 240;
 const CENTER = VIEWBOX_SIZE / 2;
 const SCALE = 84;
 const CAMERA_FOV = 4.2;
+const SVG_NS = 'http://www.w3.org/2000/svg';
 
-const DEFAULT_ANGLES: Record<
+export const DEFAULT_WIREFRAME_ANGLES: Record<
   WireframeShapeKind,
   { x: number; y: number; z: number }
 > = {
@@ -171,6 +181,108 @@ function round(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
+function computeFrame(state: WireframeFrameState) {
+  const geometry = GEOMETRIES[state.shape];
+  const clampedDraw = Math.min(1, Math.max(0, state.drawProgress));
+  const clampedOpacity = Math.min(1, Math.max(0, state.opacity ?? 1));
+
+  const projected = geometry.vertices.map((v) =>
+    rotateAndProject(v, state.rotationX, state.rotationY, state.rotationZ),
+  );
+
+  const edgeSegments = geometry.edges
+    .map(([fromIdx, toIdx]) => {
+      const a = projected[fromIdx];
+      const b = projected[toIdx];
+      const avgZ = (a.z + b.z) / 2;
+      const depthRatio = Math.min(1, Math.max(0, (1 - avgZ) / 2));
+
+      return {
+        key: `${fromIdx}-${toIdx}`,
+        x1: round(a.x),
+        y1: round(a.y),
+        x2: round(b.x),
+        y2: round(b.y),
+        avgZ,
+        strokeOpacity: round((0.28 + depthRatio * 0.68) * clampedOpacity),
+        strokeWidth: round(0.9 + depthRatio * 0.5),
+        dashOffset: round(1 - clampedDraw),
+      };
+    })
+    .sort((a, b) => b.avgZ - a.avgZ);
+
+  const dots = projected.map((pt, idx) => {
+    const depthRatio = Math.min(1, Math.max(0, (1 - pt.z) / 2));
+    return {
+      key: idx,
+      cx: round(pt.x),
+      cy: round(pt.y),
+      r: round(1.25 + depthRatio * 1.1),
+      fillOpacity: round(
+        (0.3 + depthRatio * 0.65) * clampedDraw * clampedOpacity,
+      ),
+    };
+  });
+
+  return { edgeSegments, dots };
+}
+
+/**
+ * Updates an existing WireframeShape <svg> element in place so 60fps rotation
+ * and line-draw transitions do not trigger React re-renders.
+ */
+export function syncWireframeSvg(
+  svg: SVGSVGElement,
+  state: WireframeFrameState,
+): void {
+  const { edgeSegments, dots } = computeFrame(state);
+
+  if (svg.dataset.wireframeShape !== state.shape) {
+    svg.dataset.wireframeShape = state.shape;
+    svg.replaceChildren();
+
+    for (let i = 0; i < edgeSegments.length; i += 1) {
+      const line = document.createElementNS(SVG_NS, 'line');
+      line.setAttribute('stroke', 'currentColor');
+      line.setAttribute('stroke-linecap', 'round');
+      line.setAttribute('pathLength', '1');
+      line.setAttribute('stroke-dasharray', '1');
+      svg.appendChild(line);
+    }
+
+    for (let i = 0; i < dots.length; i += 1) {
+      const circle = document.createElementNS(SVG_NS, 'circle');
+      circle.setAttribute('fill', 'currentColor');
+      svg.appendChild(circle);
+    }
+  }
+
+  const lines = svg.querySelectorAll('line');
+  for (let i = 0; i < edgeSegments.length; i += 1) {
+    const line = lines[i];
+    const edge = edgeSegments[i];
+    if (!line) break;
+    line.setAttribute('x1', String(edge.x1));
+    line.setAttribute('y1', String(edge.y1));
+    line.setAttribute('x2', String(edge.x2));
+    line.setAttribute('y2', String(edge.y2));
+    line.setAttribute('stroke-opacity', String(edge.strokeOpacity));
+    line.setAttribute('stroke-width', String(edge.strokeWidth));
+    line.setAttribute('stroke-dashoffset', String(edge.dashOffset));
+  }
+
+  const circles = svg.querySelectorAll('circle');
+  for (let i = 0; i < dots.length; i += 1) {
+    const circle = circles[i];
+    const dot = dots[i];
+    if (!circle) break;
+    circle.setAttribute('cx', String(dot.cx));
+    circle.setAttribute('cy', String(dot.cy));
+    circle.setAttribute('r', String(dot.r));
+    circle.setAttribute('fill-opacity', String(dot.fillOpacity));
+  }
+}
+
 export function WireframeShape({
   shape,
   rotationX,
@@ -179,32 +291,15 @@ export function WireframeShape({
   drawProgress = 1,
   className,
 }: WireframeShapeProps) {
-  const geometry = GEOMETRIES[shape];
-  const fallbackAngles = DEFAULT_ANGLES[shape];
-  const rx = rotationX ?? fallbackAngles.x;
-  const ry = rotationY ?? fallbackAngles.y;
-  const rz = rotationZ ?? fallbackAngles.z;
-  const clampedDraw = Math.min(1, Math.max(0, drawProgress));
-
-  const projected = geometry.vertices.map((v) =>
-    rotateAndProject(v, rx, ry, rz),
-  );
-
-  const edgeSegments = geometry.edges
-    .map(([fromIdx, toIdx]) => {
-      const a = projected[fromIdx];
-      const b = projected[toIdx];
-      const avgZ = (a.z + b.z) / 2;
-      return {
-        key: `${fromIdx}-${toIdx}`,
-        x1: round(a.x),
-        y1: round(a.y),
-        x2: round(b.x),
-        y2: round(b.y),
-        avgZ,
-      };
-    })
-    .sort((a, b) => b.avgZ - a.avgZ);
+  const fallbackAngles = DEFAULT_WIREFRAME_ANGLES[shape];
+  const { edgeSegments, dots } = computeFrame({
+    shape,
+    rotationX: rotationX ?? fallbackAngles.x,
+    rotationY: rotationY ?? fallbackAngles.y,
+    rotationZ: rotationZ ?? fallbackAngles.z,
+    drawProgress,
+    opacity: 1,
+  });
 
   return (
     <svg
@@ -214,42 +309,32 @@ export function WireframeShape({
       className={className}
       data-wireframe-shape={shape}
     >
-      {edgeSegments.map((edge) => {
-        // Map depth z in [-1, 1] (back to front) to subtle opacity hierarchy.
-        const depthRatio = Math.min(1, Math.max(0, (1 - edge.avgZ) / 2));
-        const strokeOpacity = round(0.28 + depthRatio * 0.68);
-        const strokeWidth = round(0.9 + depthRatio * 0.5);
-
-        return (
-          <line
-            key={edge.key}
-            x1={edge.x1}
-            y1={edge.y1}
-            x2={edge.x2}
-            y2={edge.y2}
-            stroke="currentColor"
-            strokeOpacity={strokeOpacity}
-            strokeWidth={strokeWidth}
-            strokeLinecap="round"
-            pathLength={1}
-            strokeDasharray={1}
-            strokeDashoffset={round(1 - clampedDraw)}
-          />
-        );
-      })}
-      {projected.map((pt, idx) => {
-        const depthRatio = Math.min(1, Math.max(0, (1 - pt.z) / 2));
-        return (
-          <circle
-            key={idx}
-            cx={round(pt.x)}
-            cy={round(pt.y)}
-            r={round(1.25 + depthRatio * 1.1)}
-            fill="currentColor"
-            fillOpacity={round((0.3 + depthRatio * 0.65) * clampedDraw)}
-          />
-        );
-      })}
+      {edgeSegments.map((edge) => (
+        <line
+          key={edge.key}
+          x1={edge.x1}
+          y1={edge.y1}
+          x2={edge.x2}
+          y2={edge.y2}
+          stroke="currentColor"
+          strokeOpacity={edge.strokeOpacity}
+          strokeWidth={edge.strokeWidth}
+          strokeLinecap="round"
+          pathLength={1}
+          strokeDasharray={1}
+          strokeDashoffset={edge.dashOffset}
+        />
+      ))}
+      {dots.map((dot) => (
+        <circle
+          key={dot.key}
+          cx={dot.cx}
+          cy={dot.cy}
+          r={dot.r}
+          fill="currentColor"
+          fillOpacity={dot.fillOpacity}
+        />
+      ))}
     </svg>
   );
 }
