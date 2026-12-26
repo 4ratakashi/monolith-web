@@ -25,6 +25,7 @@ export async function Hero() {
         label: t('label'),
         titlePrimary: t('title_primary'),
         titleSecondary: t('title_secondary'),
+        supportingCopy: t('supporting_copy'),
         scrollHint: t('scroll_hint'),
         customize: t('customize'),
         disciplines,

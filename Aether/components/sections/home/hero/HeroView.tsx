@@ -29,6 +29,7 @@ export interface HeroCopy {
   label: string;
   titlePrimary: string;
   titleSecondary: string;
+  supportingCopy: string;
   scrollHint: string;
   customize: string;
   disciplines: string[];
@@ -311,6 +312,7 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
                 ) : (
                   <h2 className={styles.secondaryTitle}>{copy.titleSecondary}</h2>
                 )}
+                <p className={styles.supportingCopy}>{copy.supportingCopy}</p>
               </div>
             </div>
             <span className={`${styles.lineH} ${styles.lineHBottom}`} aria-hidden="true" />

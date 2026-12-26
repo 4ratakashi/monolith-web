@@ -120,26 +120,15 @@ Do not introduce another font family without a separate design decision. Maintai
 
 ### 3.1 Navbar
 
-**Current state (2026-12-20):** Aether memakai `Navbar` global `@kairoshi/ui`
-(variant default) — shell identik dengan ORACLE: sticky full-width rail
-(max-width 1440px, hairline border token), `bottomSlot` GridLine horizontal,
-dropdown menu, language switcher, social links, mobile menu. Variant `capsule`
-(kapsul melayang fixed + hide-on-scroll) sudah tidak dipakai Aether.
+**Current state (2026-12-26):** Aether memakai navbar lokal khusus Aether (`AetherNavbarClient`) tanpa menyentuh `Packages/ui/src/Navbar/**` (Oracle tetap memakai `@kairoshi/ui` `Navbar` default).
 
-**Target behavior:**
+- Sticky `60px` full-width (`width: 100%`), tanpa garis grid vertikal internal (hanya hairline bawah `var(--color-border)`).
+- Komposisi awal (desktop): logo kiri, menu tengah (`HOME`, dropdown `PROJECTS`, `LABS`, `PROFILE`, `GET IN TOUCH`), tombol translate (`EN`/`ID`) dan ikon GitHub di kanan.
+- **Scroll → Hamburger (desktop & mobile):** saat `scrollY > 80px` (atau layar `< 1024px`), menu teks melipat keluar dan tombol hamburger tampil.
+- **Staggered Menu drawer:** 3 blok container berlapis (`--color-bg-deep`, `--color-accent`, `--color-bg-surface`) meluncur bergiliran (`cubic-bezier(0.76, 0, 0.24, 1)`) dari kanan dan menumpuk dengan offset kedalaman; `Projects` langsung menampilkan sub-link `Development` & `Design`.
+- Aksesibilitas & fallback: `Escape` menutup dan mengembalikan fokus ke tombol hamburger, klik backdrop menutup, `inert` saat tertutup, `prefers-reduced-motion: reduce` langsung tampil statis.
 
-- Navbar mengikuti shell ORACLE: variant default `Navbar` global — sticky rail,
-  bukan kapsul melayang.
-- `bottomSlot` wajib GridLine horizontal (`GridLine` kini global di `@kairoshi/ui`).
-- Existing navigation items and destinations remain authoritative; do not invent routes.
-- Language switcher tetap tersedia (Aether: next-intl; ORACLE: `LanguageProvider`
-  via `onLanguageChange`).
-- Mobile keeps the existing `NavbarMobile` pattern unless repository inspection identifies a better established implementation.
-- Respect reduced-motion preferences and keyboard navigation.
-
-**Files:** `Aether/components/layout/navbar/NavbarClient.tsx`,
-`Oracle/components/layout/Navbar.tsx`, `Packages/ui/src/Navbar/Navbar.tsx`,
-`Packages/ui/src/GridLine/**`.
+**Files:** `Aether/components/layout/navbar/{Navbar.tsx,NavbarClient.tsx,Navbar.module.css}`.
 
 ### 3.2 Global interaction layer
 
@@ -237,7 +226,7 @@ Hero memakai grid hairline 12 kolom × 3 baris satu layar (`height: calc(100dvh 
 
 - **Baris 1 (tipis, desktop `>= 1024px`):** `"01 — AETHER"` (kolom 1–4, `data-hero-exit="meta"`) | tombol `"Customize"` + overlay `HeroEditorSlot` (kolom 5–12, rata kanan, `data-hero-exit="card"`).
 - **Baris 2 (terbesar):** daftar disiplin `Developer`, `3D`, `Illustration`, `Graphic Design` sebagai teks biasa `<ul>/<li>` bukan link dari label i18n `home.disciplines.items.*.title` (kolom 1–4, rata bawah) | `HeroParticleIcon` (kolom 5–12, state tetap via `ParticleConfigProvider`).
-- **Baris 3:** judul `"Beyond the / Ordinary"` dua baris `TechText` (kolom 1–8, `data-hero-exit="title"`, `h1` sr-only tetap `"Beyond the Ordinary"`, ukuran dihitung dari lebar kolom 1–8 & tinggi viewport agar tidak meluap di `1024px`/`360px`) | kolom 9–12 dibagi dua sub-baris dengan 1 garis horizontal: tagline `SplitText` di atas (`data-hero-exit="secondary"`) dan penunjuk non-interaktif `"Scroll"` / `"Gulir"` di bawah.
+- **Baris 3:** judul `"Beyond the / Ordinary"` dua baris `TechText` (kolom 1–8, `data-hero-exit="title"`, `h1` sr-only tetap `"Beyond the Ordinary"`, `.titleViewport` memakai `overflow: visible` agar tepi kiri efek tidak terpotong, ukuran dihitung dari lebar kolom 1–8 & tinggi viewport agar tidak meluap di `1024px`/`360px`) | kolom 9–12 dibagi dua sub-baris dengan 1 garis horizontal: tagline `SplitText` + teks pendukung `home.hero.supporting_copy` (placeholder Lorem Ipsum menunggu data nyata) di atas (`data-hero-exit="secondary"`) dan penunjuk non-interaktif `"Scroll"` / `"Gulir"` di bawah.
 - **Animasi garis sekali jalan (`~1.2s`, `cubic-bezier(0.76, 0, 0.24, 1)`):** elemen `<span aria-hidden>` `1px` di batas sel (horizontal `scaleX` kiri→kanan `0–0.45s`, vertikal `scaleY` atas→bawah `0.35–0.78s`), isi sel muncul sesudahnya (`0.76–1.20s`). Disinkronkan ke `useIntroReveal()` dengan `useRef` guard agar tidak berjalan di balik loader dan tidak berulang. Isi terlihat secara default; state tersembunyi (`data-grid-anim`) dipasang oleh JS saja dan dilepas ke `done` setelah `1240ms` agar tidak bentrok dengan GSAP `HeroIntroBridge`.
 - **Padding & perataan:** `--hero-pad` seragam di semua sel sehingga seluruh teks rata kiri pada garis vertikal yang sama (kecuali tombol `Customize` rata kanan).
 - **Mobile (`< 1024px`) & reduced-motion:** mobile menumpuk satu kolom dengan garis horizontal saja (`eyebrow → ikon → judul → tagline → disiplin`), tanpa `Customize`, panel editor, atau `Scroll`. `prefers-reduced-motion: reduce` langsung statis tanpa animasi garis maupun hidden state.
