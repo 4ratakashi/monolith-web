@@ -323,6 +323,17 @@
   color: var(--color-accent-text);
 }
 
+.section[data-stage-active='false'] .wireframe line {
+  transition:
+    stroke 260ms ease-out,
+    stroke-opacity 300ms ease-out,
+    stroke-width 260ms ease-out;
+}
+
+.section[data-stage-active='false'] .wireframe circle {
+  transition: fill-opacity 300ms ease-out;
+}
+
 /* CTA bar */
 .ctaBar {
   display: flex;
@@ -537,7 +548,9 @@
   .patternLayer,
   .taskItem,
   .taskDot,
-  .ctaButton {
+  .ctaButton,
+  .section[data-stage-active='false'] .wireframe line,
+  .section[data-stage-active='false'] .wireframe circle {
     transition: none;
   }
 }

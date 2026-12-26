@@ -126,6 +126,7 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
     pointerX: 0,
     pointerY: 0,
     highlightThird: null as HighlightThird,
+    highlightWeights: [0, 0, 0] as [number, number, number],
     visible: true,
     pageHidden: false,
     lastFrameTs: 0,
@@ -220,6 +221,7 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
       drawProgress: inDraw,
       opacity: inOpacity,
       highlightThird: s.highlightThird,
+      highlightWeights: s.highlightWeights,
     });
 
     if (s.crossfading && outOpacity > 0.01) {
@@ -271,6 +273,7 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
       s.fromSpin = s.spinOffset;
       s.toSpin = s.spinOffset;
       s.highlightThird = null;
+      s.highlightWeights = [0, 0, 0];
 
       setActiveState(stateIndex);
       setHoveredTask(null);
@@ -312,6 +315,7 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
 
       s.currentState = stateIndex;
       s.highlightThird = null;
+      s.highlightWeights = [0, 0, 0];
 
       setActiveState(stateIndex);
       setHoveredTask(null);
@@ -380,6 +384,16 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
           const lerp = 1 - Math.exp(-dt * 8);
           s.pointerX += (s.pointerTargetX - s.pointerX) * lerp;
           s.pointerY += (s.pointerTargetY - s.pointerY) * lerp;
+
+          for (let g = 0; g < 3; g += 1) {
+            const target = s.highlightThird === g ? 1 : 0;
+            const current = s.highlightWeights[g];
+            // Faster ease-in than ease-out so hover lights up crisply and fades softly.
+            const rate = target > current ? 12 : 7.5;
+            const step = 1 - Math.exp(-dt * rate);
+            const next = current + (target - current) * step;
+            s.highlightWeights[g] = Math.abs(target - next) < 0.005 ? target : next;
+          }
 
           renderFrame();
           s.rafId = window.requestAnimationFrame(tick);

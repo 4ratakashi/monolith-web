@@ -27,6 +27,7 @@ export interface WireframeFrameState {
   drawProgress: number;
   opacity?: number;
   highlightThird?: HighlightThird;
+  highlightWeights?: readonly [number, number, number];
 }
 
 type Vec3 = readonly [number, number, number];
@@ -193,6 +194,12 @@ function computeFrame(state: WireframeFrameState) {
   const clampedDraw = Math.min(1, Math.max(0, state.drawProgress));
   const clampedOpacity = Math.min(1, Math.max(0, state.opacity ?? 1));
   const activeThird = state.highlightThird ?? null;
+  const weights: readonly [number, number, number] = state.highlightWeights ?? [
+    activeThird === 0 ? 1 : 0,
+    activeThird === 1 ? 1 : 0,
+    activeThird === 2 ? 1 : 0,
+  ];
+  const maxHighlight = Math.max(weights[0], weights[1], weights[2]);
   const edgeCount = geometry.edges.length;
 
   const projected = geometry.vertices.map((v) =>
@@ -206,9 +213,12 @@ function computeFrame(state: WireframeFrameState) {
       const avgZ = (a.z + b.z) / 2;
       const depthRatio = Math.min(1, Math.max(0, (1 - avgZ) / 2));
       const group = Math.min(2, Math.floor((edgeIdx * 3) / edgeCount));
-      const isHighlighted = activeThird !== null && group === activeThird;
-      const isDimmed = activeThird !== null && !isHighlighted;
+      const groupWeight = Math.min(1, Math.max(0, weights[group]));
+      const dimFactor = 1 - maxHighlight * 0.78;
       const baseOpacity = 0.28 + depthRatio * 0.68;
+      const targetOpacity =
+        baseOpacity * dimFactor + (Math.max(0.92, baseOpacity) - baseOpacity * dimFactor) * groupWeight;
+      const mixPercent = Math.round(groupWeight * 100);
 
       return {
         key: `${fromIdx}-${toIdx}`,
@@ -217,12 +227,14 @@ function computeFrame(state: WireframeFrameState) {
         x2: round(b.x),
         y2: round(b.y),
         avgZ,
-        stroke: isHighlighted ? 'var(--color-atmosphere)' : 'currentColor',
-        strokeOpacity: round(
-          (isHighlighted ? Math.max(0.88, baseOpacity) : isDimmed ? baseOpacity * 0.22 : baseOpacity) *
-            clampedOpacity,
-        ),
-        strokeWidth: round((isHighlighted ? 1.7 : 0.9) + depthRatio * 0.5),
+        stroke:
+          mixPercent <= 0
+            ? 'currentColor'
+            : mixPercent >= 100
+              ? 'var(--color-atmosphere)'
+              : `color-mix(in srgb, var(--color-atmosphere) ${mixPercent}%, currentColor)`,
+        strokeOpacity: round(targetOpacity * clampedOpacity),
+        strokeWidth: round(0.9 + depthRatio * 0.5 + groupWeight * 0.85),
         dashOffset: round(1 - clampedDraw),
       };
     })
@@ -230,7 +242,7 @@ function computeFrame(state: WireframeFrameState) {
 
   const dots = projected.map((pt, idx) => {
     const depthRatio = Math.min(1, Math.max(0, (1 - pt.z) / 2));
-    const dotDim = activeThird !== null ? 0.32 : 1;
+    const dotDim = 1 - maxHighlight * 0.68;
     return {
       key: idx,
       cx: round(pt.x),
