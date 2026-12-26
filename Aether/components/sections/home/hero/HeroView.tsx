@@ -18,6 +18,7 @@ const Topography = dynamic(
 
 const HERO_SHAPE_STRENGTH = 0;
 const DESKTOP_QUERY = '(min-width: 1024px)';
+const DEFAULT_TITLE_FONT_SIZE = 96;
 
 export interface HeroCopy {
   index: string;
@@ -30,7 +31,7 @@ export interface HeroCopy {
 }
 
 function splitPosterLines(text: string): [string] | [string, string] {
-  const words = text.trim().toUpperCase().split(/\s+/);
+  const words = text.trim().split(/\s+/);
   if (words.length >= 3) {
     return [words.slice(0, 2).join(' '), words.slice(2).join(' ')];
   }
@@ -40,10 +41,15 @@ function splitPosterLines(text: string): [string] | [string, string] {
   return [words.join(' ')];
 }
 
+function computeTitleFontSize(): number {
+  return Math.round(Math.min(window.innerWidth * 0.065, window.innerHeight * 0.12));
+}
+
 export function HeroView({ copy }: { copy: HeroCopy }) {
   const [topoColor, setTopoColor] = useState<string | null>(null);
   const [isDesktop, setIsDesktop] = useState(false);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [titleFontSize, setTitleFontSize] = useState(DEFAULT_TITLE_FONT_SIZE);
   const customizeButtonRef = useRef<HTMLButtonElement>(null);
   const {
     config: particleConfig,
@@ -67,10 +73,16 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
     const sync = () => {
       setIsDesktop(mq.matches);
       if (!mq.matches) setIsEditorOpen(false);
+      setTitleFontSize(computeTitleFontSize());
     };
+    const onResize = () => setTitleFontSize(computeTitleFontSize());
     sync();
     mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => {
+      mq.removeEventListener('change', sync);
+      window.removeEventListener('resize', onResize);
+    };
   }, []);
 
   useEffect(() => {
@@ -175,47 +187,49 @@ export function HeroView({ copy }: { copy: HeroCopy }) {
           {copy.titlePrimary}
         </h1>
 
-        <div className={styles.titleBlock} data-hero-exit="title" aria-hidden="true">
-          {revealStarted
-            ? titleLines.map((line) => (
-                <div key={line} className={styles.titleLine}>
-                  <TechText
-                    text={line}
-                    fontFamily="var(--font-zzz), sans-serif"
-                    fontWeight={700}
-                    fontSize={320}
-                    letterSpacing={-0.02}
-                    align="center"
-                    intro="metrics"
-                    introDuration={1.4}
-                    lineStyle="dashed"
-                    reveal="letter"
-                    draggable={false}
-                    clickKick={false}
-                    sweep
-                    speed={0.55}
-                    labels={false}
-                    selection
-                  />
-                </div>
-              ))
-            : null}
-        </div>
+        <div className={styles.bottomLeft}>
+          <div className={styles.titleBlock} data-hero-exit="title" aria-hidden="true">
+            {revealStarted
+              ? titleLines.map((line) => (
+                  <div key={line} className={styles.titleLine}>
+                    <TechText
+                      text={line}
+                      fontFamily="var(--font-zzz), sans-serif"
+                      fontWeight={700}
+                      fontSize={isDesktop ? titleFontSize : 120}
+                      letterSpacing={-0.02}
+                      align="left"
+                      intro="metrics"
+                      introDuration={1.4}
+                      lineStyle="dashed"
+                      reveal="letter"
+                      draggable={false}
+                      clickKick={false}
+                      sweep
+                      speed={0.55}
+                      labels={false}
+                      selection
+                    />
+                  </div>
+                ))
+              : null}
+          </div>
 
-        <div className={styles.taglineWrap} data-hero-exit="secondary">
-          {revealStarted ? (
-            <SplitText
-              text={copy.titleSecondary}
-              tag="h2"
-              textAlign="left"
-              splitType="words"
-              effect="rise"
-              trigger="load"
-              duration={0.75}
-              delay={45}
-              className={styles.secondaryTitle}
-            />
-          ) : null}
+          <div className={styles.taglineWrap} data-hero-exit="secondary">
+            {revealStarted ? (
+              <SplitText
+                text={copy.titleSecondary}
+                tag="h2"
+                textAlign="left"
+                splitType="words"
+                effect="rise"
+                trigger="load"
+                duration={0.75}
+                delay={45}
+                className={styles.secondaryTitle}
+              />
+            ) : null}
+          </div>
         </div>
 
         {isDesktop ? (
