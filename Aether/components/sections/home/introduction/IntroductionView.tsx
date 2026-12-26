@@ -250,21 +250,10 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
       const section = sectionRef.current;
       if (!stageActive || !section || stepCount === 0) return;
 
-      const getBridgeEnd = () => {
-        const bridgeSt = ScrollTrigger.getAll().find(
-          (t) =>
-            Boolean(t.vars.pin) &&
-            t.trigger instanceof Node &&
-            t.trigger.contains(section),
-        );
-        if (bridgeSt) return bridgeSt.end;
-        return section.getBoundingClientRect().top + window.scrollY - 60;
-      };
-
       const st = ScrollTrigger.create({
         id: 'aether-intro-stage',
         trigger: section,
-        start: () => Math.max(0, getBridgeEnd()),
+        start: 'top 60px',
         end: 'bottom bottom',
         refreshPriority: -1,
         invalidateOnRefresh: true,
@@ -279,7 +268,6 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
       });
       triggerRef.current = st;
 
-      // Refresh after the 300vh layout commits so HeroIntroBridge and this trigger agree on heights.
       const refreshRaf = window.requestAnimationFrame(() => {
         ScrollTrigger.refresh();
         snapToState(indexFromProgress(st.progress, stepCount));

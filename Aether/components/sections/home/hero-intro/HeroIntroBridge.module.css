@@ -1,6 +1,7 @@
 .bridge {
   position: relative;
   width: 100%;
+  height: calc(100dvh - 60px);
   overflow: clip;
 }
 
@@ -15,17 +16,9 @@
   will-change: opacity, transform;
 }
 
-.introSlot {
-  position: relative;
-  z-index: 2;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
 .curtain {
-  position: absolute;
-  top: 0;
+  position: fixed;
+  top: 60px;
   left: 0;
   right: 0;
   height: calc(100dvh - 60px);
@@ -36,6 +29,7 @@
   background-color: var(--color-bg-deep);
   border-left: 1px solid var(--color-border-subtle);
   clip-path: inset(0 0 0 100%);
+  visibility: hidden;
   pointer-events: none;
   will-change: clip-path;
 }
@@ -95,16 +89,15 @@
   will-change: transform;
 }
 
-.reducedMode .heroSlot {
-  position: relative;
+.reducedMode {
   height: auto;
   overflow: visible;
 }
 
-.reducedMode .introSlot {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
+.reducedMode .heroSlot {
+  position: relative;
+  height: auto;
+  overflow: visible;
 }
 
 .reducedMode .curtain {
@@ -112,16 +105,15 @@
 }
 
 @media (max-width: 1023px), (prefers-reduced-motion: reduce) {
-  .heroSlot {
-    position: relative;
+  .bridge {
     height: auto;
     overflow: visible;
   }
 
-  .introSlot {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
+  .heroSlot {
+    position: relative;
+    height: auto;
+    overflow: visible;
   }
 
   .curtain {

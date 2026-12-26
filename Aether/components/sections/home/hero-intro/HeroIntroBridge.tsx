@@ -50,18 +50,15 @@ function getLenis(): LenisLike | undefined {
 
 export function HeroIntroBridge({
   hero,
-  introduction,
   copy,
   locale,
 }: {
   hero: ReactNode;
-  introduction: ReactNode;
   copy: HeroIntroTransitionCopy;
   locale: string;
 }) {
   const bridgeRef = useRef<HTMLDivElement>(null);
   const heroSlotRef = useRef<HTMLDivElement>(null);
-  const introSlotRef = useRef<HTMLDivElement>(null);
   const curtainRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLParagraphElement>(null);
   const descriptionRef = useRef<HTMLParagraphElement>(null);
@@ -74,7 +71,7 @@ export function HeroIntroBridge({
   const skipToIntro = useCallback(() => {
     const st = scrollTriggerRef.current;
     const targetY = st
-      ? Math.max(0, st.end - 4)
+      ? Math.max(0, st.end + 2)
       : (() => {
           const el = document.getElementById('introduction');
           return el ? el.getBoundingClientRect().top + window.scrollY - 60 : 0;
@@ -122,12 +119,11 @@ export function HeroIntroBridge({
     () => {
       const bridge = bridgeRef.current;
       const heroSlot = heroSlotRef.current;
-      const introSlot = introSlotRef.current;
       const curtain = curtainRef.current;
       const heading = headingRef.current;
       const description = descriptionRef.current;
       const revealBar = revealBarRef.current;
-      if (!bridge || !heroSlot || !introSlot || !curtain || !heading || !description || !revealBar) {
+      if (!bridge || !heroSlot || !curtain || !heading || !description || !revealBar) {
         return;
       }
 
@@ -144,25 +140,22 @@ export function HeroIntroBridge({
         const heroCard = heroSlot.querySelector<HTMLElement>('[data-hero-exit="card"]');
         const heroBg = heroSlot.querySelector<HTMLElement>('[data-hero-exit="bg"]');
 
-        const swappedState = { active: false };
+        const heroHiddenState = { active: false };
 
-        const setLayerSwap = (showIntro: boolean) => {
-          if (swappedState.active === showIntro) return;
-          swappedState.active = showIntro;
-          if (showIntro) {
+        const setHeroHidden = (hidden: boolean) => {
+          if (heroHiddenState.active === hidden) return;
+          heroHiddenState.active = hidden;
+          if (hidden) {
             gsap.set(heroSlot, { opacity: 0, visibility: 'hidden', pointerEvents: 'none' });
-            gsap.set(introSlot, { opacity: 1, visibility: 'visible', pointerEvents: 'auto' });
           } else {
             gsap.set(heroSlot, { opacity: 1, visibility: 'visible', pointerEvents: 'auto' });
-            gsap.set(introSlot, { opacity: 0, visibility: 'hidden', pointerEvents: 'none' });
           }
         };
 
         gsap.set(heroSlot, { opacity: 1, visibility: 'visible', pointerEvents: 'auto' });
-        gsap.set(introSlot, { opacity: 0, visibility: 'hidden', pointerEvents: 'none' });
-        gsap.set(curtain, { clipPath: 'inset(0 0 0 100%)' });
+        gsap.set(curtain, { clipPath: 'inset(0 0 0 100%)', visibility: 'hidden' });
         gsap.set(heading, { opacity: 0, y: 24, clipPath: 'inset(0 0 100% 0)' });
-        gsap.set(description, { clipPath: 'inset(0 100% 0 0)' });
+        gsap.set(description, { opacity: 1, y: 0, clipPath: 'inset(0 100% 0 0)' });
         gsap.set(revealBar, { scaleX: 0, transformOrigin: 'left center' });
 
         const tl = gsap.timeline({
@@ -170,7 +163,7 @@ export function HeroIntroBridge({
           scrollTrigger: {
             trigger: bridge,
             start: 'top 60px',
-            end: '+=270%',
+            end: '+=212%',
             pin: true,
             pinSpacing: true,
             scrub: 0.6,
@@ -180,25 +173,32 @@ export function HeroIntroBridge({
             onRefresh: () => {
               const t = tl.time();
               exitProgressRef.current = Math.min(1, Math.max(0, t / 0.9));
-              setLayerSwap(t >= 1.24);
+              setHeroHidden(t >= 1.24);
+              const pinEnd = tl.scrollTrigger?.end ?? Infinity;
+              if (window.scrollY < pinEnd) {
+                gsap.set(curtain, { visibility: t >= 0.78 ? 'visible' : 'hidden' });
+              }
             },
             onUpdate: () => {
               const t = tl.time();
               exitProgressRef.current = Math.min(1, Math.max(0, t / 0.9));
-              setLayerSwap(t >= 1.24);
+              setHeroHidden(t >= 1.24);
+              gsap.set(curtain, { visibility: t >= 0.78 ? 'visible' : 'hidden' });
             },
             onLeave: () => {
               exitProgressRef.current = 1;
-              setLayerSwap(true);
+              setHeroHidden(true);
+              gsap.set(curtain, { visibility: 'visible' });
             },
             onLeaveBack: () => {
               exitProgressRef.current = 0;
-              setLayerSwap(false);
+              setHeroHidden(false);
+              gsap.set(curtain, { visibility: 'hidden', clipPath: 'inset(0 0 0 100%)' });
             },
           },
         });
 
-        scrollTriggerRef.current = tl.scrollTrigger ?? null;
+        const pinSt = tl.scrollTrigger;
 
         // 1. Hero exits (0.0 -> 1.0)
         if (heroMeta) {
@@ -236,7 +236,7 @@ export function HeroIntroBridge({
           0.78,
         );
 
-        // 3. Interlude heading + description text block reveal (1.28 -> 2.02)
+        // 3. Interlude heading + description text block reveal (1.28 -> 2.12)
         tl.to(
           heading,
           { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', duration: 0.34, ease: 'power3.out' },
@@ -253,23 +253,63 @@ export function HeroIntroBridge({
           { scaleX: 0, transformOrigin: 'right center', duration: 0.26, ease: 'power2.inOut' },
           1.76,
         );
+        // Brief hold after reveal completes before curtain opens over Introduction.
+        tl.to({}, { duration: 0.1 }, 2.02);
 
-        // 4. Dark curtain shrinks right-to-left to reveal Introduction (2.1 -> 2.65)
-        tl.to(
+        // 4. Unpinned curtain shrinks right-to-left directly over Introduction state 01.
+        const curtainTl = gsap.timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: {
+            trigger: bridge,
+            start: () => (pinSt ? pinSt.end : 0),
+            end: () => (pinSt ? pinSt.end + window.innerHeight * 0.55 : window.innerHeight * 0.55),
+            scrub: 0.6,
+            invalidateOnRefresh: true,
+            refreshPriority: 1,
+            onEnter: () => {
+              gsap.set(curtain, { visibility: 'visible' });
+            },
+            onEnterBack: () => {
+              gsap.set(curtain, { visibility: 'visible' });
+            },
+            onLeave: () => {
+              gsap.set(curtain, { visibility: 'hidden', clipPath: 'inset(0 100% 0 0)' });
+            },
+            onLeaveBack: () => {
+              gsap.set(curtain, { clipPath: 'inset(0 0 0 0%)', visibility: 'visible' });
+              gsap.set(heading, { opacity: 1, y: 0 });
+              gsap.set(description, { opacity: 1, y: 0 });
+            },
+            onRefresh: (self) => {
+              if (self.progress >= 1) {
+                gsap.set(curtain, { visibility: 'hidden', clipPath: 'inset(0 100% 0 0)' });
+              } else if (self.progress > 0) {
+                gsap.set(curtain, { visibility: 'visible' });
+              }
+            },
+          },
+        });
+
+        curtainTl.fromTo(
           heading,
-          { opacity: 0, y: -16, duration: 0.22, ease: 'power2.in' },
-          2.08,
+          { opacity: 1, y: 0 },
+          { opacity: 0, y: -16, duration: 0.22, ease: 'power2.in', immediateRender: false },
+          0,
         );
-        tl.to(
+        curtainTl.fromTo(
           description,
-          { opacity: 0, y: -12, duration: 0.22, ease: 'power2.in' },
-          2.1,
+          { opacity: 1, y: 0 },
+          { opacity: 0, y: -12, duration: 0.22, ease: 'power2.in', immediateRender: false },
+          0.02,
         );
-        tl.to(
+        curtainTl.fromTo(
           curtain,
-          { clipPath: 'inset(0 100% 0 0)', duration: 0.55, ease: 'power2.inOut' },
-          2.12,
+          { clipPath: 'inset(0 0 0 0%)' },
+          { clipPath: 'inset(0 100% 0 0)', duration: 0.55, ease: 'power2.inOut', immediateRender: false },
+          0.04,
         );
+
+        scrollTriggerRef.current = curtainTl.scrollTrigger ?? pinSt ?? null;
       };
 
       mm.add('(max-width: 1023px), (prefers-reduced-motion: reduce)', () => {
@@ -277,7 +317,7 @@ export function HeroIntroBridge({
         exitProgressRef.current = 0;
         scrollTriggerRef.current = null;
         gsap.set(heroSlot, { clearProps: 'all' });
-        gsap.set(introSlot, { opacity: 1, visibility: 'visible', pointerEvents: 'auto' });
+        gsap.set(curtain, { clearProps: 'all' });
       });
 
       mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
@@ -317,24 +357,20 @@ export function HeroIntroBridge({
         <div ref={heroSlotRef} className={styles.heroSlot}>
           {hero}
         </div>
+      </div>
 
-        <div ref={introSlotRef} className={styles.introSlot}>
-          {introduction}
-        </div>
-
-        <div ref={curtainRef} className={styles.curtain} aria-hidden="true">
-          <div className={styles.curtainInner}>
-            <div className={styles.headingMask}>
-              <p ref={headingRef} className={styles.heading}>
-                {copy.heading}
-              </p>
-            </div>
-            <div className={styles.revealLine}>
-              <p ref={descriptionRef} className={styles.description}>
-                {copy.description}
-              </p>
-              <span ref={revealBarRef} className={styles.revealBar} aria-hidden="true" />
-            </div>
+      <div ref={curtainRef} className={styles.curtain} aria-hidden="true">
+        <div className={styles.curtainInner}>
+          <div className={styles.headingMask}>
+            <p ref={headingRef} className={styles.heading}>
+              {copy.heading}
+            </p>
+          </div>
+          <div className={styles.revealLine}>
+            <p ref={descriptionRef} className={styles.description}>
+              {copy.description}
+            </p>
+            <span ref={revealBarRef} className={styles.revealBar} aria-hidden="true" />
           </div>
         </div>
       </div>

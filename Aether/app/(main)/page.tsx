@@ -52,13 +52,13 @@ export default async function HomePage() {
         <ParticleConfigProvider>
           <HeroIntroBridge
             hero={<Hero />}
-            introduction={<Introduction />}
             copy={{
               heading: tTransition('heading'),
               description: tTransition('description'),
             }}
             locale={locale === 'id' ? 'id' : 'en'}
           />
+          <Introduction />
           <SelectedWork />
           <Disciplines />
           <OraclePreviewIntro />
