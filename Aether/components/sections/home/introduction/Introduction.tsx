@@ -11,6 +11,8 @@ export async function Introduction() {
     label: t('label'),
     header: t('header'),
     caption: t('caption'),
+    tasksLabel: t('tasks_label'),
+    outputLabel: t('output_label'),
     steps,
     viewProjects: t('view_projects'),
     readOracle: t('read_oracle'),

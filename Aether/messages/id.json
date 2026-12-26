@@ -45,27 +45,53 @@
       "label": "PENGANTAR",
       "header": "Saya merancang dan membangun, dari masalah sampai tampilan.",
       "statement": "Aether adalah ruang portfolio untuk karya yang menyatukan ketelitian perangkat lunak, sistem visual, dan bentuk digital.",
-      "caption": "Farrel Ananta Firmansyah · Creative Developer & Digital Designer",
+      "caption": "Aratakashi Iyamizu · Creative Developer & Digital Designer",
+      "tasks_label": "Yang dilakukan",
+      "output_label": "Hasilnya",
       "steps": [
         {
           "index": "01",
           "title": "Pahami",
-          "description": "Mulai dari masalah dan batasannya."
+          "description": "Mulai dari masalah dan batasannya, sebelum memilih tampilan atau tools.",
+          "tasks": [
+            "Gali kebutuhan",
+            "Kenali pengguna",
+            "Catat batasan"
+          ],
+          "output": "Rumusan masalah"
         },
         {
           "index": "02",
           "title": "Susun",
-          "description": "Menata alur dan struktur sebelum visual."
+          "description": "Menata alur dan struktur sebelum visual.",
+          "tasks": [
+            "Susun alur",
+            "Buat sitemap",
+            "Gambar wireframe"
+          ],
+          "output": "Kerangka halaman"
         },
         {
           "index": "03",
           "title": "Bentuk",
-          "description": "Merancang antarmuka dan bahasa visual."
+          "description": "Merancang antarmuka dan bahasa visual, lalu membangunnya.",
+          "tasks": [
+            "Tentukan arah visual",
+            "Desain antarmuka",
+            "Bangun"
+          ],
+          "output": "Versi yang bisa dicoba"
         },
         {
           "index": "04",
           "title": "Rapikan",
-          "description": "Menguji, memperbaiki, lalu merapikan detail."
+          "description": "Menguji, memperbaiki, lalu merapikan detail.",
+          "tasks": [
+            "Uji",
+            "Perbaiki",
+            "Rapikan detail"
+          ],
+          "output": "Versi siap rilis"
         }
       ],
       "view_projects": "View Projects",

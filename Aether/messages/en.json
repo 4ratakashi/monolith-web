@@ -45,27 +45,53 @@
       "label": "INTRODUCTION",
       "header": "I design and build, from the problem to the pixels.",
       "statement": "Aether is a portfolio space for work that joins software craft, visual systems, and digital form.",
-      "caption": "Farrel Ananta Firmansyah · Creative Developer & Digital Designer",
+      "caption": "Aratakashi Iyamizu · Creative Developer & Digital Designer",
+      "tasks_label": "What I do",
+      "output_label": "Output",
       "steps": [
         {
           "index": "01",
           "title": "Understand",
-          "description": "Start with the problem and its limits."
+          "description": "Start with the problem and its limits, before choosing visuals or tools.",
+          "tasks": [
+            "Gather needs",
+            "Know the users",
+            "Note constraints"
+          ],
+          "output": "Problem statement"
         },
         {
           "index": "02",
           "title": "Structure",
-          "description": "Shape flow and structure before visuals."
+          "description": "Shape flow and structure before visuals.",
+          "tasks": [
+            "Map the flow",
+            "Build a sitemap",
+            "Draw wireframes"
+          ],
+          "output": "Page framework"
         },
         {
           "index": "03",
           "title": "Shape",
-          "description": "Design the interface and visual language."
+          "description": "Design the interface and visual language, then build it.",
+          "tasks": [
+            "Set the visual direction",
+            "Design the interface",
+            "Build"
+          ],
+          "output": "A version you can try"
         },
         {
           "index": "04",
           "title": "Refine",
-          "description": "Test, fix, then polish the details."
+          "description": "Test, fix, then polish the details.",
+          "tasks": [
+            "Test",
+            "Fix",
+            "Polish details"
+          ],
+          "output": "Release-ready version"
         }
       ],
       "view_projects": "View Projects",

@@ -18,37 +18,38 @@
 }
 
 .part {
+  position: relative;
   min-height: calc(100dvh - 60px);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   border-bottom: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
-}
-
-.part:last-child {
-  border-bottom: 0;
+  overflow: hidden;
 }
 
 .textPanel {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: clamp(1.5rem, 3.2vh, 2.75rem);
-  padding: clamp(2rem, 5vh, 4.5rem) clamp(1.5rem, 4vw, 4rem);
+  gap: clamp(1.25rem, 2.8vh, 2.25rem);
+  padding: clamp(1.75rem, 4.5vh, 4rem) clamp(1.5rem, 4vw, 4rem);
   min-width: 0;
 }
 
 .shapePanel {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(2rem, 5vh, 4rem);
+  padding: clamp(1.75rem, 4.5vh, 4rem);
   min-width: 0;
 }
 
 .part[data-layout='text-left'] .textPanel {
   grid-column: 1;
   grid-row: 1;
-  border-right: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
 }
 
 .part[data-layout='text-left'] .shapePanel {
@@ -59,7 +60,6 @@
 .part[data-layout='shape-left'] .shapePanel {
   grid-column: 1;
   grid-row: 1;
-  border-right: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
 }
 
 .part[data-layout='shape-left'] .textPanel {
@@ -67,10 +67,50 @@
   grid-row: 1;
 }
 
+/* Background patterns */
+.patternStage,
+.staticPattern {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.patternLayer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 600ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.patternLayer[data-active='true'] {
+  opacity: 1;
+}
+
+.patternSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  color: color-mix(in srgb, var(--color-text-primary) 11%, transparent);
+}
+
+.patternOverlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at center,
+    transparent 12%,
+    color-mix(in srgb, var(--color-bg-deep) 68%, transparent) 100%
+  );
+  pointer-events: none;
+}
+
+/* Opener (00) */
 .identity {
   display: flex;
   flex-direction: column;
-  gap: clamp(0.75rem, 1.5vh, 1.15rem);
+  gap: clamp(1rem, 2.2vh, 1.75rem);
 }
 
 .statement {
@@ -85,29 +125,69 @@
   text-wrap: balance;
 }
 
-.role {
+.authorBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.authorName {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.15vw, 1.05rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.authorRole {
   margin: 0;
   color: var(--color-text-muted);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   line-height: 1.5;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.stepCopy {
+/* Step content (01–04) */
+.stepContent {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
-  max-width: 34ch;
+  gap: clamp(0.9rem, 2vh, 1.5rem);
+  max-width: 36ch;
 }
 
-.stepIndex {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
+.stepWatermark {
+  position: absolute;
+  top: clamp(-2.75rem, -5.5vh, -1.75rem);
+  left: -0.15rem;
+  font-family: var(--font-display);
+  font-size: clamp(5.5rem, 14vh, 9.5rem);
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
-  color: var(--color-accent-text);
+  color: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.stepHeadingGroup,
+.hairline,
+.metaGroup,
+.outputRow,
+.stepDots {
+  position: relative;
+  z-index: 1;
+}
+
+.stepHeadingGroup {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.45rem, 1vh, 0.75rem);
 }
 
 .stepTitle {
@@ -116,7 +196,7 @@
   font-family: var(--font-display);
   font-size: clamp(1.75rem, 3.2vw, 2.75rem);
   font-weight: 700;
-  line-height: 1.08;
+  line-height: 1.06;
   letter-spacing: -0.025em;
 }
 
@@ -124,31 +204,141 @@
   margin: 0;
   color: var(--color-text-secondary);
   font-family: var(--font-display);
-  font-size: clamp(0.95rem, 1.2vw, 1.125rem);
+  font-size: clamp(0.92rem, 1.15vw, 1.08rem);
   font-weight: 400;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
+.hairline {
+  width: 100%;
+  height: 1px;
+  background-color: color-mix(in srgb, var(--color-text-primary) 14%, transparent);
+}
+
+.metaGroup {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.45rem, 1vh, 0.7rem);
+}
+
+.metaLabel {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.taskList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.taskItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 36px;
+  padding: 0.3rem 0.5rem 0.3rem 0;
+  background: transparent;
+  border: 0;
+  color: var(--color-text-secondary);
+  font-family: var(--font-display);
+  font-size: clamp(0.9rem, 1.1vw, 1rem);
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--motion-fast, 120ms) ease-out;
+}
+
+.taskItem:hover,
+.taskItem[data-active='true'] {
+  color: var(--color-atmosphere);
+}
+
+.taskItem:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  color: var(--color-atmosphere);
+}
+
+.taskDot {
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  background-color: color-mix(in srgb, var(--color-text-primary) 28%, transparent);
+  transition:
+    background-color var(--motion-fast, 120ms) ease-out,
+    transform var(--motion-fast, 120ms) ease-out;
+}
+
+.taskItem:hover .taskDot,
+.taskItem:focus-visible .taskDot,
+.taskItem[data-active='true'] .taskDot {
+  background-color: var(--color-atmosphere);
+  transform: scale(1.35);
+}
+
+.outputRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 0.9rem;
+}
+
+.outputValue {
+  color: var(--color-text-primary);
+  font-family: var(--font-display);
+  font-size: clamp(0.9rem, 1.1vw, 1rem);
+  font-weight: 500;
+}
+
+.stepDots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: clamp(0.25rem, 0.8vh, 0.5rem);
+}
+
+.stepDot {
+  width: 6px;
+  height: 6px;
+  background-color: color-mix(in srgb, var(--color-text-primary) 22%, transparent);
+}
+
+.stepDot[data-active='true'] {
+  width: 22px;
+  background-color: var(--color-atmosphere);
+}
+
+/* Wireframes */
 .wireframe {
-  width: min(100%, clamp(16rem, 34vw, 26rem));
+  width: min(100%, clamp(15rem, 31vw, 24rem));
   height: auto;
   display: block;
   color: var(--color-accent-text);
 }
 
-.ctaGroup {
+/* CTA bar */
+.ctaBar {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
   gap: 0.75rem;
-  margin-top: 0.5rem;
+  padding: clamp(1.75rem, 4vh, 2.75rem) clamp(1.25rem, 4vw, 2rem);
 }
 
 .ctaButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 0.8rem 1.4rem;
+  min-height: 46px;
+  padding: 0.75rem 1.45rem;
   border-radius: 0;
   border: 1px solid color-mix(in srgb, var(--color-text-primary) 18%, transparent);
   text-decoration: none;
@@ -160,7 +350,9 @@
   transition:
     background-color var(--motion-fast, 120ms) ease-out,
     border-color var(--motion-fast, 120ms) ease-out,
-    color var(--motion-fast, 120ms) ease-out;
+    color var(--motion-fast, 120ms) ease-out,
+    transform 600ms cubic-bezier(0.76, 0, 0.24, 1),
+    opacity 600ms cubic-bezier(0.76, 0, 0.24, 1);
 }
 
 .ctaPrimary {
@@ -175,7 +367,7 @@
 }
 
 .ctaSecondary {
-  background-color: transparent;
+  background-color: color-mix(in srgb, var(--color-bg-deep) 70%, transparent);
   color: var(--color-text-secondary);
 }
 
@@ -189,7 +381,7 @@
   outline-offset: 2px;
 }
 
-/* Active desktop sticky stage (only applied after matchMedia enables it) */
+/* Active desktop sticky stage */
 .floatingShapeLayer {
   position: absolute;
   inset: 0;
@@ -199,14 +391,23 @@
 
 .floatingShapeMover {
   position: absolute;
-  top: 50%;
+  top: 47%;
   left: 50%;
-  width: min(44%, clamp(16rem, 34vw, 26rem));
+  width: min(40%, clamp(15rem, 31vw, 24rem));
   will-change: transform;
 }
 
-.floatingShapeMover .wireframe {
+.floatingShapeStack {
+  position: relative;
   width: 100%;
+  aspect-ratio: 1 / 1;
+}
+
+.wireframeLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .section[data-stage-active='true'] {
@@ -224,17 +425,6 @@
   overflow: hidden;
 }
 
-.section[data-stage-active='true'] .stageFrame::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 1px;
-  background-color: color-mix(in srgb, var(--color-text-primary) 12%, transparent);
-  pointer-events: none;
-}
-
 .section[data-stage-active='true'] .part {
   position: absolute;
   inset: 0;
@@ -245,7 +435,7 @@
 }
 
 .section[data-stage-active='true'] .part .textPanel {
-  border-right: 0;
+  padding-bottom: clamp(4.75rem, 10vh, 6rem);
   opacity: 0;
   transform: translate3d(0, 20px, 0);
   pointer-events: none;
@@ -260,8 +450,33 @@
   pointer-events: auto;
 }
 
-.section[data-stage-active='true'] .part[data-active='false'] .ctaButton {
+.section[data-stage-active='true'] .ctaBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(1.25rem, 3.5vh, 2.5rem);
+  z-index: 3;
+  padding: 0 1.5rem;
   pointer-events: none;
+}
+
+.section[data-stage-active='true'] .ctaBar[data-active='false'] .ctaButton {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.section[data-stage-active='true'] .ctaBar[data-active='false'] .ctaFromLeft {
+  transform: translate3d(-44vw, 0, 0);
+}
+
+.section[data-stage-active='true'] .ctaBar[data-active='false'] .ctaFromRight {
+  transform: translate3d(44vw, 0, 0);
+}
+
+.section[data-stage-active='true'] .ctaBar[data-active='true'] .ctaButton {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
 }
 
 @media (max-width: 1023px) {
@@ -278,16 +493,14 @@
   .part[data-layout='shape-left'] .shapePanel {
     grid-column: 1;
     grid-row: 1;
-    border-right: 0;
     border-bottom: 1px solid color-mix(in srgb, var(--color-text-primary) 10%, transparent);
-    padding: clamp(2rem, 8vw, 3rem) clamp(1.25rem, 5vw, 2rem) clamp(1.5rem, 6vw, 2.25rem);
+    padding: clamp(2rem, 8vw, 3rem) clamp(1.25rem, 5vw, 2rem) clamp(1.25rem, 5vw, 2rem);
   }
 
   .part[data-layout='text-left'] .textPanel,
   .part[data-layout='shape-left'] .textPanel {
     grid-column: 1;
     grid-row: 2;
-    border-right: 0;
     padding: clamp(1.75rem, 6vw, 2.5rem) clamp(1.25rem, 5vw, 2rem) clamp(2.25rem, 8vw, 3.25rem);
   }
 
@@ -303,10 +516,15 @@
   .stepTitle {
     font-size: clamp(1.5rem, 6vw, 2.15rem);
   }
+
+  .stepWatermark {
+    top: -1.5rem;
+    font-size: clamp(4.5rem, 18vw, 6.5rem);
+  }
 }
 
 @media (max-width: 480px) {
-  .ctaGroup {
+  .ctaBar {
     flex-direction: column;
   }
 
@@ -316,6 +534,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .patternLayer,
+  .taskItem,
+  .taskDot,
   .ctaButton {
     transition: none;
   }

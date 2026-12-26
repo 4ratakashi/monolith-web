@@ -1,8 +1,12 @@
+import type { Ref } from 'react';
+
 export type WireframeShapeKind =
   | 'cube'
   | 'octahedron'
   | 'dodecahedron'
   | 'icosahedron';
+
+export type HighlightThird = 0 | 1 | 2 | null;
 
 export interface WireframeShapeProps {
   shape: WireframeShapeKind;
@@ -10,7 +14,9 @@ export interface WireframeShapeProps {
   rotationY?: number;
   rotationZ?: number;
   drawProgress?: number;
+  highlightThird?: HighlightThird;
   className?: string;
+  svgRef?: Ref<SVGSVGElement>;
 }
 
 export interface WireframeFrameState {
@@ -20,6 +26,7 @@ export interface WireframeFrameState {
   rotationZ: number;
   drawProgress: number;
   opacity?: number;
+  highlightThird?: HighlightThird;
 }
 
 type Vec3 = readonly [number, number, number];
@@ -185,17 +192,23 @@ function computeFrame(state: WireframeFrameState) {
   const geometry = GEOMETRIES[state.shape];
   const clampedDraw = Math.min(1, Math.max(0, state.drawProgress));
   const clampedOpacity = Math.min(1, Math.max(0, state.opacity ?? 1));
+  const activeThird = state.highlightThird ?? null;
+  const edgeCount = geometry.edges.length;
 
   const projected = geometry.vertices.map((v) =>
     rotateAndProject(v, state.rotationX, state.rotationY, state.rotationZ),
   );
 
   const edgeSegments = geometry.edges
-    .map(([fromIdx, toIdx]) => {
+    .map(([fromIdx, toIdx], edgeIdx) => {
       const a = projected[fromIdx];
       const b = projected[toIdx];
       const avgZ = (a.z + b.z) / 2;
       const depthRatio = Math.min(1, Math.max(0, (1 - avgZ) / 2));
+      const group = Math.min(2, Math.floor((edgeIdx * 3) / edgeCount));
+      const isHighlighted = activeThird !== null && group === activeThird;
+      const isDimmed = activeThird !== null && !isHighlighted;
+      const baseOpacity = 0.28 + depthRatio * 0.68;
 
       return {
         key: `${fromIdx}-${toIdx}`,
@@ -204,8 +217,12 @@ function computeFrame(state: WireframeFrameState) {
         x2: round(b.x),
         y2: round(b.y),
         avgZ,
-        strokeOpacity: round((0.28 + depthRatio * 0.68) * clampedOpacity),
-        strokeWidth: round(0.9 + depthRatio * 0.5),
+        stroke: isHighlighted ? 'var(--color-atmosphere)' : 'currentColor',
+        strokeOpacity: round(
+          (isHighlighted ? Math.max(0.88, baseOpacity) : isDimmed ? baseOpacity * 0.22 : baseOpacity) *
+            clampedOpacity,
+        ),
+        strokeWidth: round((isHighlighted ? 1.7 : 0.9) + depthRatio * 0.5),
         dashOffset: round(1 - clampedDraw),
       };
     })
@@ -213,13 +230,14 @@ function computeFrame(state: WireframeFrameState) {
 
   const dots = projected.map((pt, idx) => {
     const depthRatio = Math.min(1, Math.max(0, (1 - pt.z) / 2));
+    const dotDim = activeThird !== null ? 0.32 : 1;
     return {
       key: idx,
       cx: round(pt.x),
       cy: round(pt.y),
       r: round(1.25 + depthRatio * 1.1),
       fillOpacity: round(
-        (0.3 + depthRatio * 0.65) * clampedDraw * clampedOpacity,
+        (0.3 + depthRatio * 0.65) * clampedDraw * clampedOpacity * dotDim,
       ),
     };
   });
@@ -266,6 +284,7 @@ export function syncWireframeSvg(
     line.setAttribute('y1', String(edge.y1));
     line.setAttribute('x2', String(edge.x2));
     line.setAttribute('y2', String(edge.y2));
+    line.setAttribute('stroke', edge.stroke);
     line.setAttribute('stroke-opacity', String(edge.strokeOpacity));
     line.setAttribute('stroke-width', String(edge.strokeWidth));
     line.setAttribute('stroke-dashoffset', String(edge.dashOffset));
@@ -289,7 +308,9 @@ export function WireframeShape({
   rotationY,
   rotationZ,
   drawProgress = 1,
+  highlightThird = null,
   className,
+  svgRef,
 }: WireframeShapeProps) {
   const fallbackAngles = DEFAULT_WIREFRAME_ANGLES[shape];
   const { edgeSegments, dots } = computeFrame({
@@ -299,10 +320,12 @@ export function WireframeShape({
     rotationZ: rotationZ ?? fallbackAngles.z,
     drawProgress,
     opacity: 1,
+    highlightThird,
   });
 
   return (
     <svg
+      ref={svgRef}
       viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`}
       fill="none"
       aria-hidden="true"
@@ -316,7 +339,7 @@ export function WireframeShape({
           y1={edge.y1}
           x2={edge.x2}
           y2={edge.y2}
-          stroke="currentColor"
+          stroke={edge.stroke}
           strokeOpacity={edge.strokeOpacity}
           strokeWidth={edge.strokeWidth}
           strokeLinecap="round"

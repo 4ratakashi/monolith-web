@@ -469,32 +469,25 @@ The SVG particle cloud asset is acceptable when:
 
 ## 7. Home / Section 02 — Introduction
 
-**Status:** `[STAGE 2/3 IMPLEMENTED — 300vh sticky stage, single moving WireframeShape, non-scrub 600ms transitions, idle spin + pointer tilt; Stage 3 (subtle line patterns + CTA entrance) pending]`
+**Status:** `[STAGE 3/3 IMPLEMENTED — 5-state 360vh sticky stage, overlapping wireframe crossfade, interactive task highlights, per-state SVG patterns, bottom-center converging CTAs; browser visual verification pending]`
 
 ### Concept (Full 3-Stage Spec)
 
-Introduce Aether across four alternating editorial parts without photography. Name and role stay visible in part `01`. No intro animation (handled by `HeroIntroBridge`) and no exit animation.
+Introduce Aether across an opener state (`00`) and four alternating editorial parts (`01–04`) without photography or a center divider line. No intro animation (handled by `HeroIntroBridge`) and no exit animation.
 
-| Part | Step | Position | 3D Wireframe (SVG) | Background line pattern |
+| State | Step | Position | 3D Wireframe (SVG) | Background line pattern |
 |---|---|---|---|---|
-| 01 | Understand | Text left / Shape right | Cube | Grid |
-| 02 | Structure | Shape left / Text right | Octahedron | Orbit |
-| 03 | Shape | Text left / Shape right | Dodecahedron | Constellation |
-| 04 | Refine | Shape left / Text right | Icosahedron | Concentric circles |
+| 00 | Opener (eyebrow, statement, name, role) | Text left / Shape right | Cube | None (empty) |
+| 01 | Understand / Pahami | Text left / Shape right | Cube (stays right) | Grid |
+| 02 | Structure / Susun | Shape left / Text right | Octahedron | Orbit |
+| 03 | Shape / Bentuk | Text left / Shape right | Dodecahedron | Constellation |
+| 04 | Refine / Rapikan | Shape left / Text right | Icosahedron | Concentric circles |
 
-- **Scroll choreography (Stage 2):** scroll triggers discrete transitions (not scrub) inside a sticky stage totaling `~300vh`. The active wireframe travels diagonally down to the opposite panel while rotating; old edges fade out, new edges draw in, and copy appears in the opposite panel. Timing: `600ms cubic-bezier(0.76, 0, 0.24, 1)` (`ease.bootReveal`), fully reversible on scroll up.
-- **Atmosphere & CTAs (Stage 3):** faint per-part SVG/CSS line patterns (grid, orbit, constellation, concentric circles) at low opacity behind a dark overlay. After `04 Refine`, the two CTAs (`View Projects` `/projects`, `Read Oracle` `#oracle-preview`) enter from left and right toward bottom center.
-- **Content & rules:** no photo, no Three.js (pure calculated 3D→2D SVG projection), colors strictly from design tokens, all copy reused from `Aether/messages/{en,id}.json` (`home.intro.*`; `home.intro.statement` retained for SEO metadata in `page.tsx`/`layout.tsx`).
-- **Accessibility & responsiveness:** content visible by default without relying on `ScrollTrigger`. Mobile (`< 1024px`) stacks to a single column with a compact wireframe above each part's copy.
-
-### Stage 2 Implementation Scope
-
-- Desktop (`>= 1024px`, `prefers-reduced-motion: no-preference`): `300vh` `.rail` wrapper with sticky `.stageFrame` (`top: 60px; height: calc(100dvh - 60px); overflow: hidden`), without GSAP pin.
-- Single active `WireframeShape` updated imperatively via `syncWireframeSvg` (zero React re-renders per frame). Moves diagonally downward along a quadratic Bézier arc while rotating; first half fades old shape out, second half draws new shape in (`stroke-dashoffset`), matching `600ms cubic-bezier(0.76, 0, 0.24, 1)`.
-- Single `ScrollTrigger` (`id: 'aether-intro-stage'`, `refreshPriority: -1`, `start: () => Math.max(0, getBridgeEnd())`, `end: 'bottom bottom'`) divides scroll into 4 equal states (`01–04`), non-scrub, reversible. Fast scrolling cancels in-flight transitions without queuing; mid-page reload snaps directly via `onRefresh`.
-- Slow idle rotation + subtle mouse pointer tilt; single `requestAnimationFrame` loop pauses when offscreen (`IntersectionObserver`) or tab hidden (`visibilitychange`).
-- `.statement` uses `text-wrap: balance`. Screen-reader DOM order remains `01–04`. Inactive CTAs block pointer clicks (`pointer-events: none`) while staying keyboard-focusable (`onFocus` scrolls to state `04`).
-- Mobile (`< 1024px`) and `prefers-reduced-motion: reduce`: Stage 1 static layout unchanged; content always visible before desktop stage activates.
+- **Scroll choreography:** `360vh` sticky stage (`top: 60px; height: calc(100dvh - 60px); overflow: hidden`) divided evenly into 5 discrete non-scrub states (`00–04`), driven by a single `ScrollTrigger` (`id: 'aether-intro-stage'`, `refreshPriority: -1`), fully reversible. From `00 ↔ 01` the cube stays in place while only copy swaps. For `01–04`, the wireframe travels diagonally down to the opposite panel while rotating; two stacked `<svg>` layers perform an overlapping crossfade (`600ms cubic-bezier(0.76, 0, 0.24, 1)`) so brightness never dips.
+- **Step structure (`01–04`):** faint background watermark number, title, description, hairline, interactive `"What I do"` / `"Yang dilakukan"` list (3 buttons), single-line `"Output"` / `"Hasilnya"`, and 4-dot progress indicator. Hovering, focusing, or tapping item 1/2/3 highlights a distinct third of the wireframe's edges with `--color-atmosphere` while dimming the rest (resets on scroll state change).
+- **Atmosphere & CTAs:** code-generated SVG patterns (`IntroPatterns.tsx`, `aria-hidden`, `pointer-events: none`) at low opacity beneath a subtle dark radial overlay crossfade over `600ms`. At state `04`, two CTAs (`View Projects` `/projects`, `Read Oracle` `#oracle-preview`) converge from left and right into bottom center (`600ms cubic-bezier(0.76, 0, 0.24, 1)`, reversible) without overlapping copy or shape; inactive CTAs have `pointer-events: none` while keyboard focus scrolls straight to state `04`.
+- **Content & rules:** no photo, no center vertical divider, no Three.js (pure calculated 3D→2D SVG projection), colors strictly from design tokens, all copy in `Aether/messages/{en,id}.json` (`home.intro.*`; `home.intro.statement` retained for SEO metadata in `page.tsx`/`layout.tsx`).
+- **Accessibility & responsiveness:** content visible by default without relying on `ScrollTrigger`. Mobile (`< 1024px`) and `prefers-reduced-motion: reduce` disable sticky/transitions and stack opener → 4 complete steps (with static patterns and interactive wireframe highlight) → CTAs at the end.
 
 ---
 
