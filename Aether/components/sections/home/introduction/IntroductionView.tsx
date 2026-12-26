@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
@@ -43,13 +43,17 @@ const STEP_PATTERNS: readonly IntroPatternKind[] = [
   'concentric',
 ];
 
-const TOTAL_STATES = 5;
-const LAST_STATE = TOTAL_STATES - 1;
-const TRANSITION_MS = 600;
+const TOTAL_BLOCKS = 5;
 const IDLE_SPIN_RAD_PER_SEC = 0.16;
 const TRANSITION_SPIN_RAD = Math.PI * 0.85;
 const POINTER_TILT_X = 0.16;
 const POINTER_TILT_Y = 0.24;
+
+type RevealState = 'in' | 'out';
+
+function clamp01(value: number): number {
+  return Math.min(1, Math.max(0, value));
+}
 
 function sampleCubicBezier(t: number, p1: number, p2: number): number {
   const u = 1 - t;
@@ -57,7 +61,7 @@ function sampleCubicBezier(t: number, p1: number, p2: number): number {
 }
 
 function easeBootReveal(x: number): number {
-  const clamped = Math.min(1, Math.max(0, x));
+  const clamped = clamp01(x);
   let lo = 0;
   let hi = 1;
   for (let i = 0; i < 10; i += 1) {
@@ -71,15 +75,10 @@ function easeBootReveal(x: number): number {
   return sampleCubicBezier((lo + hi) / 2, 0, 1);
 }
 
-function getPanelSide(stateIndex: number): 1 | -1 {
+function getPanelSide(blockIndex: number): 1 | -1 {
   // 00 & 01 keep cube on right (+1), 02 left (-1), 03 right (+1), 04 left (-1).
-  if (stateIndex <= 1) return 1;
-  return stateIndex % 2 === 0 ? -1 : 1;
-}
-
-function stateFromProgress(progress: number): number {
-  const clamped = Math.min(1, Math.max(0, progress));
-  return Math.min(LAST_STATE, Math.floor(clamped * TOTAL_STATES));
+  if (blockIndex <= 1) return 1;
+  return blockIndex % 2 === 0 ? -1 : 1;
 }
 
 function toThird(taskIndex: number): HighlightThird {
@@ -89,16 +88,25 @@ function toThird(taskIndex: number): HighlightThird {
   return null;
 }
 
+function revealDelay(index: number): CSSProperties {
+  return { '--reveal-i': index } as CSSProperties;
+}
+
 export function IntroductionView({ copy }: { copy: IntroCopy }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const stageFrameRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
   const floatingMoverRef = useRef<HTMLDivElement>(null);
   const outgoingSvgRef = useRef<SVGSVGElement | null>(null);
   const incomingSvgRef = useRef<SVGSVGElement | null>(null);
-  const triggerRef = useRef<ScrollTrigger | null>(null);
+  const blockRefs = useRef<(HTMLElement | null)[]>([]);
+  const ctaRef = useRef<HTMLDivElement>(null);
 
   const [stageActive, setStageActive] = useState(false);
   const [activeState, setActiveState] = useState(0);
+  const [blockReveals, setBlockReveals] = useState<RevealState[]>(() =>
+    Array.from({ length: TOTAL_BLOCKS }, () => 'in'),
+  );
+  const [ctaReveal, setCtaReveal] = useState<RevealState>('in');
   const [hoveredTask, setHoveredTask] = useState<{
     step: number;
     task: HighlightThird;
@@ -107,18 +115,7 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
   const [authorName, authorRole] = copy.caption.split(' · ');
 
   const animStateRef = useRef({
-    currentState: 0,
-    transitioning: false,
-    crossfading: false,
-    startTime: 0,
-    fromSide: getPanelSide(0) as number,
-    toSide: getPanelSide(0) as number,
-    currentSide: getPanelSide(0) as number,
-    fromShape: STATE_SHAPES[0] as WireframeShapeKind,
-    toShape: STATE_SHAPES[0] as WireframeShapeKind,
-    spinOffset: 0,
-    fromSpin: 0,
-    toSpin: 0,
+    activeState: 0,
     idleAngle: 0,
     idleTime: 0,
     pointerTargetX: 0,
@@ -142,6 +139,8 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
       setStageActive(nextActive);
       if (!nextActive) {
         setActiveState(0);
+        setBlockReveals(Array.from({ length: TOTAL_BLOCKS }, () => 'in'));
+        setCtaReveal('in');
         setHoveredTask(null);
       }
     };
@@ -157,93 +156,193 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
 
   const renderFrame = useCallback(() => {
     const mover = floatingMoverRef.current;
-    const frame = stageFrameRef.current;
+    const backdrop = backdropRef.current;
     const incomingSvg = incomingSvgRef.current;
     const outgoingSvg = outgoingSvgRef.current;
-    if (!mover || !frame || !incomingSvg || !outgoingSvg) return;
+    if (!mover || !backdrop || !incomingSvg || !outgoingSvg) return;
 
-    const s = animStateRef.current;
-    const frameRect = frame.getBoundingClientRect();
+    const frameRect = backdrop.getBoundingClientRect();
+    if (frameRect.width <= 0 || frameRect.height <= 0) return;
+
+    const centers: number[] = [];
+    for (let i = 0; i < TOTAL_BLOCKS; i += 1) {
+      const block = blockRefs.current[i];
+      if (!block) return;
+      const rect = block.getBoundingClientRect();
+      centers.push(rect.top + rect.height * 0.5);
+    }
+
+    const focusY = frameRect.top + frameRect.height * 0.5;
     const halfPanelOffset = frameRect.width * 0.25;
-    const arcDip = Math.min(92, frameRect.height * 0.12);
+    const arcDip = Math.min(112, frameRect.height * 0.14);
 
-    let x = s.currentSide * halfPanelOffset;
-    let y = 0;
-    let extraSpin = s.spinOffset;
+    let fromIndex = 0;
+    let toIndex = 0;
+    let segT = 0;
+
+    if (focusY <= centers[0]) {
+      fromIndex = 0;
+      toIndex = 0;
+      segT = 0;
+    } else if (focusY >= centers[TOTAL_BLOCKS - 1]) {
+      fromIndex = TOTAL_BLOCKS - 1;
+      toIndex = TOTAL_BLOCKS - 1;
+      segT = 0;
+    } else {
+      for (let i = 0; i < TOTAL_BLOCKS - 1; i += 1) {
+        if (focusY >= centers[i] && focusY <= centers[i + 1]) {
+          fromIndex = i;
+          toIndex = i + 1;
+          const span = Math.max(1, centers[i + 1] - centers[i]);
+          segT = clamp01((focusY - centers[i]) / span);
+          break;
+        }
+      }
+    }
+
+    const fromSide = getPanelSide(fromIndex);
+    const toSide = getPanelSide(toIndex);
+    const eased = easeBootReveal(segT);
+    const side = fromSide + (toSide - fromSide) * eased;
+    const x = side * halfPanelOffset;
+    const crossing = fromSide !== toSide;
+    const y = crossing ? 4 * eased * (1 - eased) * arcDip : 0;
+
+    const fromShape = STATE_SHAPES[fromIndex] ?? 'cube';
+    const toShape = STATE_SHAPES[toIndex] ?? 'cube';
+    const crossfading = fromShape !== toShape;
+
+    // Overlapping crossfade around mid-travel keeps edge brightness steady.
+    let activeShape = toShape;
+    let outShape = fromShape;
     let inOpacity = 1;
     let outOpacity = 0;
     let inDraw = 1;
 
-    if (s.transitioning) {
-      const elapsed = performance.now() - s.startTime;
-      const rawT = Math.min(1, Math.max(0, elapsed / TRANSITION_MS));
-      const eased = easeBootReveal(rawT);
-
-      const side = s.fromSide + (s.toSide - s.fromSide) * eased;
-      s.currentSide = side;
-      x = side * halfPanelOffset;
-      y = 4 * eased * (1 - eased) * arcDip;
-      extraSpin = s.fromSpin + (s.toSpin - s.fromSpin) * eased;
-      s.spinOffset = extraSpin;
-
-      if (s.crossfading) {
-        // Overlapping crossfade keeps combined edge brightness steady with no dim dip.
-        outOpacity = Math.max(0, 1 - eased);
-        inOpacity = Math.min(1, eased * 1.15);
-        inDraw = 0.28 + eased * 0.72;
-      }
-
-      if (rawT >= 1) {
-        s.transitioning = false;
-        s.crossfading = false;
-        s.currentSide = s.toSide;
-        s.spinOffset = s.toSpin;
-        s.fromShape = s.toShape;
-        outOpacity = 0;
-        inOpacity = 1;
-        inDraw = 1;
-      }
+    if (crossfading) {
+      const fadeT = clamp01((segT - 0.25) / 0.5);
+      outOpacity = Math.max(0, 1 - fadeT * 1.12);
+      inOpacity = Math.min(1, fadeT * 1.15);
+      inDraw = 0.35 + fadeT * 0.65;
+    } else {
+      activeShape = fromShape;
+      outShape = fromShape;
     }
 
-    const base = DEFAULT_WIREFRAME_ANGLES[s.toShape];
+    const scrubProgress = fromIndex + eased * (toIndex - fromIndex);
+    const scrubSpin = scrubProgress * TRANSITION_SPIN_RAD;
+
+    const s = animStateRef.current;
+    const base = DEFAULT_WIREFRAME_ANGLES[activeShape];
     const rx =
       base.x + Math.sin(s.idleTime * 0.38) * 0.08 + s.pointerY * POINTER_TILT_X;
-    const ry = base.y + s.idleAngle + extraSpin + s.pointerX * POINTER_TILT_Y;
+    const ry = base.y + s.idleAngle + scrubSpin + s.pointerX * POINTER_TILT_Y;
     const rz = base.z;
 
     mover.style.transform = `translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px), 0)`;
 
+    const highlightMatches =
+      s.highlightThird !== null && (!crossfading || segT >= 0.5);
+
     syncWireframeSvg(incomingSvg, {
-      shape: s.toShape,
+      shape: activeShape,
       rotationX: rx,
       rotationY: ry,
       rotationZ: rz,
       drawProgress: inDraw,
       opacity: inOpacity,
-      highlightThird: s.highlightThird,
-      highlightWeights: s.highlightWeights,
+      highlightThird: highlightMatches ? s.highlightThird : null,
+      highlightWeights: highlightMatches ? s.highlightWeights : [0, 0, 0],
     });
 
-    if (s.crossfading && outOpacity > 0.01) {
-      const outBase = DEFAULT_WIREFRAME_ANGLES[s.fromShape];
+    if (crossfading && outOpacity > 0.01) {
+      const outBase = DEFAULT_WIREFRAME_ANGLES[outShape];
       outgoingSvg.style.visibility = 'visible';
       syncWireframeSvg(outgoingSvg, {
-        shape: s.fromShape,
+        shape: outShape,
         rotationX:
           outBase.x +
           Math.sin(s.idleTime * 0.38) * 0.08 +
           s.pointerY * POINTER_TILT_X,
         rotationY:
-          outBase.y + s.idleAngle + extraSpin + s.pointerX * POINTER_TILT_Y,
+          outBase.y + s.idleAngle + scrubSpin + s.pointerX * POINTER_TILT_Y,
         rotationZ: outBase.z,
         drawProgress: 1,
         opacity: outOpacity,
-        highlightThird: null,
+        highlightThird: !highlightMatches ? s.highlightThird : null,
+        highlightWeights: !highlightMatches ? s.highlightWeights : [0, 0, 0],
       });
     } else {
       outgoingSvg.style.visibility = 'hidden';
     }
   }, []);
+
+  const syncScrollStates = useCallback(
+    (forceSnap = false) => {
+      const vh = window.innerHeight;
+      const backdrop = backdropRef.current;
+      const focusY = backdrop
+        ? backdrop.getBoundingClientRect().top +
+          backdrop.getBoundingClientRect().height * 0.5
+        : vh * 0.5;
+
+      let closestIndex = 0;
+      let closestDist = Infinity;
+
+      setBlockReveals((prev) => {
+        let changed = false;
+        const next = prev.slice();
+
+        for (let i = 0; i < TOTAL_BLOCKS; i += 1) {
+          const block = blockRefs.current[i];
+          if (!block) continue;
+          const rect = block.getBoundingClientRect();
+          const dist = Math.abs(rect.top + rect.height * 0.5 - focusY);
+          if (dist < closestDist) {
+            closestDist = dist;
+            closestIndex = i;
+          }
+
+          const inMiddle = rect.top <= vh * 0.78 && rect.bottom >= vh * 0.22;
+          const nearExit = rect.bottom <= vh * 0.14 || rect.top >= vh * 0.86;
+
+          let target = prev[i];
+          if (inMiddle) {
+            target = 'in';
+          } else if (nearExit || forceSnap) {
+            target = 'out';
+          }
+
+          if (target !== prev[i]) {
+            next[i] = target;
+            changed = true;
+          }
+        }
+
+        return changed ? next : prev;
+      });
+
+      const cta = ctaRef.current;
+      if (cta) {
+        const rect = cta.getBoundingClientRect();
+        const inView = rect.top <= vh * 0.88 && rect.bottom >= vh * 0.04;
+        const outView = rect.top >= vh * 0.96 || rect.bottom <= vh * 0.02;
+        setCtaReveal((prev) => {
+          if (inView) return 'in';
+          if (outView || forceSnap) return 'out';
+          return prev;
+        });
+      }
+
+      if (closestIndex !== animStateRef.current.activeState) {
+        animStateRef.current.activeState = closestIndex;
+        setActiveState(closestIndex);
+      }
+
+      renderFrame();
+    },
+    [renderFrame],
+  );
 
   useEffect(() => {
     const activeHighlight =
@@ -255,74 +354,6 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
       renderFrame();
     }
   }, [activeState, hoveredTask, renderFrame, stageActive]);
-
-  const snapToState = useCallback(
-    (stateIndex: number) => {
-      const s = animStateRef.current;
-      const shape = STATE_SHAPES[stateIndex] ?? 'cube';
-      const side = getPanelSide(stateIndex);
-
-      s.currentState = stateIndex;
-      s.transitioning = false;
-      s.crossfading = false;
-      s.fromSide = side;
-      s.toSide = side;
-      s.currentSide = side;
-      s.fromShape = shape;
-      s.toShape = shape;
-      s.fromSpin = s.spinOffset;
-      s.toSpin = s.spinOffset;
-      s.highlightThird = null;
-      s.highlightWeights = [0, 0, 0];
-
-      setActiveState(stateIndex);
-      setHoveredTask(null);
-      renderFrame();
-    },
-    [renderFrame],
-  );
-
-  const transitionToState = useCallback(
-    (stateIndex: number) => {
-      const s = animStateRef.current;
-      if (stateIndex === s.currentState) return;
-
-      const shape = STATE_SHAPES[stateIndex] ?? 'cube';
-      const nextSide = getPanelSide(stateIndex);
-      const direction = stateIndex > s.currentState ? 1 : -1;
-      const sameShapeAndSide = shape === s.toShape && nextSide === s.currentSide;
-
-      if (sameShapeAndSide) {
-        // 00 <-> 01 keeps the cube steady in place while only copy swaps.
-        s.transitioning = false;
-        s.crossfading = false;
-        s.fromShape = shape;
-        s.toShape = shape;
-        s.fromSide = nextSide;
-        s.toSide = nextSide;
-        s.currentSide = nextSide;
-      } else {
-        s.fromShape = s.toShape;
-        s.toShape = shape;
-        s.fromSide = s.currentSide;
-        s.toSide = nextSide;
-        s.fromSpin = s.spinOffset;
-        s.toSpin = s.spinOffset + TRANSITION_SPIN_RAD * direction;
-        s.startTime = performance.now();
-        s.transitioning = true;
-        s.crossfading = s.fromShape !== s.toShape;
-      }
-
-      s.currentState = stateIndex;
-      s.highlightThird = null;
-      s.highlightWeights = [0, 0, 0];
-
-      setActiveState(stateIndex);
-      setHoveredTask(null);
-      renderFrame();
-    },
-    [renderFrame],
-  );
 
   useEffect(() => {
     let active = true;
@@ -340,26 +371,22 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
       if (!stageActive || !section) return;
 
       const st = ScrollTrigger.create({
-        id: 'aether-intro-stage',
+        id: 'aether-intro-zigzag',
         trigger: section,
-        start: 'top 60px',
-        end: 'bottom bottom',
+        start: 'top bottom',
+        end: 'bottom top',
+        scrub: true,
         refreshPriority: -1,
         invalidateOnRefresh: true,
-        onRefresh: (self) => {
-          snapToState(stateFromProgress(self.progress));
-        },
-        onUpdate: (self) => {
-          transitionToState(stateFromProgress(self.progress));
-        },
-        onLeave: () => transitionToState(LAST_STATE),
-        onLeaveBack: () => transitionToState(0),
+        onRefresh: () => syncScrollStates(true),
+        onUpdate: () => syncScrollStates(false),
+        onEnter: () => syncScrollStates(false),
+        onEnterBack: () => syncScrollStates(false),
       });
-      triggerRef.current = st;
 
       const refreshRaf = window.requestAnimationFrame(() => {
         ScrollTrigger.refresh();
-        snapToState(stateFromProgress(st.progress));
+        syncScrollStates(true);
       });
 
       const s = animStateRef.current;
@@ -388,7 +415,6 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
           for (let g = 0; g < 3; g += 1) {
             const target = s.highlightThird === g ? 1 : 0;
             const current = s.highlightWeights[g];
-            // Faster ease-in than ease-out so hover lights up crisply and fades softly.
             const rate = target > current ? 12 : 7.5;
             const step = 1 - Math.exp(-dt * rate);
             const next = current + (target - current) * step;
@@ -432,9 +458,9 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
       document.addEventListener('visibilitychange', onVisibilityChange);
 
       const onPointerMove = (event: PointerEvent) => {
-        const frame = stageFrameRef.current;
-        if (!frame || event.pointerType !== 'mouse') return;
-        const rect = frame.getBoundingClientRect();
+        const backdrop = backdropRef.current;
+        if (!backdrop || event.pointerType !== 'mouse') return;
+        const rect = backdrop.getBoundingClientRect();
         const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
         const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
         s.pointerTargetX = Math.min(1, Math.max(-1, nx));
@@ -446,7 +472,7 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
         s.pointerTargetY = 0;
       };
 
-      const onResize = () => renderFrame();
+      const onResize = () => syncScrollStates(true);
 
       section.addEventListener('pointermove', onPointerMove);
       section.addEventListener('pointerleave', onPointerLeave);
@@ -462,26 +488,15 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
         section.removeEventListener('pointermove', onPointerMove);
         section.removeEventListener('pointerleave', onPointerLeave);
         window.removeEventListener('resize', onResize);
-        triggerRef.current = null;
         st.kill();
       };
     },
     {
       scope: sectionRef,
-      dependencies: [renderFrame, snapToState, stageActive, transitionToState],
+      dependencies: [renderFrame, stageActive, syncScrollStates],
       revertOnUpdate: true,
     },
   );
-
-  const handleCtaFocus = () => {
-    if (!stageActive || activeState === LAST_STATE) return;
-    const st = triggerRef.current;
-    if (st) {
-      const targetY = st.start + (st.end - st.start) * 0.92;
-      window.scrollTo({ top: targetY, behavior: 'auto' });
-    }
-    transitionToState(LAST_STATE);
-  };
 
   const setTaskHighlight = (stepIndex: number, taskIndex: number) => {
     setHoveredTask({ step: stepIndex, task: toThird(taskIndex) });
@@ -504,8 +519,6 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
     );
   };
 
-  const ctasActive = !stageActive || activeState === LAST_STATE;
-
   return (
     <section
       ref={sectionRef}
@@ -515,9 +528,9 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
       aria-labelledby="introduction-heading"
     >
       <div className={styles.rail}>
-        <div ref={stageFrameRef} className={styles.stageFrame}>
-          {stageActive && (
-            <div className={styles.patternStage} aria-hidden="true">
+        {stageActive && (
+          <div ref={backdropRef} className={styles.stickyBackdrop} aria-hidden="true">
+            <div className={styles.patternStage}>
               {STEP_PATTERNS.map((pattern, idx) => (
                 <div
                   key={pattern}
@@ -529,10 +542,8 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
               ))}
               <div className={styles.patternOverlay} />
             </div>
-          )}
 
-          {stageActive && (
-            <div className={styles.floatingShapeLayer} aria-hidden="true">
+            <div className={styles.floatingShapeLayer}>
               <div ref={floatingMoverRef} className={styles.floatingShapeMover}>
                 <div className={styles.floatingShapeStack}>
                   <WireframeShape
@@ -548,29 +559,54 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
                 </div>
               </div>
             </div>
-          )}
+          </div>
+        )}
 
-          {/* State 00: Opener */}
+        <div className={styles.blocksFlow}>
           <article
+            ref={(el) => {
+              blockRefs.current[0] = el;
+            }}
             className={`${styles.part} ${styles.openerPart}`}
             data-layout="text-left"
             data-intro-part="00"
-            data-active={!stageActive || activeState === 0 ? 'true' : 'false'}
+            data-reveal={stageActive ? blockReveals[0] : undefined}
           >
             <div className={styles.textPanel}>
-              <div className={shared.eyebrow}>
-                <span className={shared.eyebrowIndex}>{copy.index}</span>
-                <span className={shared.eyebrowLine} aria-hidden="true" />
-                <span>{copy.label}</span>
-              </div>
+              <div className={styles.openerContent}>
+                <div
+                  className={`${shared.eyebrow} ${styles.revealItem}`}
+                  style={revealDelay(0)}
+                >
+                  <span className={shared.eyebrowIndex}>{copy.index}</span>
+                  <span className={shared.eyebrowLine} aria-hidden="true" />
+                  <span>{copy.label}</span>
+                </div>
 
-              <div className={styles.identity}>
-                <h2 id="introduction-heading" className={styles.statement}>
-                  {copy.header}
-                </h2>
-                <div className={styles.authorBlock}>
-                  <p className={styles.authorName}>{authorName}</p>
-                  {authorRole && <p className={styles.authorRole}>{authorRole}</p>}
+                <div className={styles.identity}>
+                  <h2
+                    id="introduction-heading"
+                    className={`${styles.statement} ${styles.revealItem}`}
+                    style={revealDelay(1)}
+                  >
+                    {copy.header}
+                  </h2>
+                  <div className={styles.authorBlock}>
+                    <p
+                      className={`${styles.authorName} ${styles.revealItem}`}
+                      style={revealDelay(2)}
+                    >
+                      {authorName}
+                    </p>
+                    {authorRole && (
+                      <p
+                        className={`${styles.authorRole} ${styles.revealItem}`}
+                        style={revealDelay(3)}
+                      >
+                        {authorRole}
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -582,22 +618,23 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
             )}
           </article>
 
-          {/* States 01–04 */}
           {copy.steps.map((step, index) => {
             const shape = STEP_SHAPES[index] ?? 'cube';
             const pattern = STEP_PATTERNS[index] ?? 'grid';
             const isReversed = index % 2 === 1;
-            const isActive = !stageActive || activeState === index + 1;
             const localHighlight =
               hoveredTask && hoveredTask.step === index ? hoveredTask.task : null;
 
             return (
               <article
                 key={step.index}
+                ref={(el) => {
+                  blockRefs.current[index + 1] = el;
+                }}
                 className={styles.part}
                 data-layout={isReversed ? 'shape-left' : 'text-left'}
                 data-intro-part={step.index}
-                data-active={isActive ? 'true' : 'false'}
+                data-reveal={stageActive ? blockReveals[index + 1] : undefined}
               >
                 {!stageActive && (
                   <div className={styles.staticPattern} aria-hidden="true">
@@ -608,24 +645,51 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
 
                 <div className={styles.textPanel}>
                   <div className={styles.stepContent}>
-                    <span className={styles.stepWatermark} aria-hidden="true">
+                    <span
+                      className={`${styles.stepWatermark} ${styles.revealItem}`}
+                      style={revealDelay(0)}
+                      aria-hidden="true"
+                    >
                       {step.index}
                     </span>
 
                     <div className={styles.stepHeadingGroup}>
-                      <h3 className={styles.stepTitle}>{step.title}</h3>
-                      <p className={styles.stepDescription}>{step.description}</p>
+                      <h3
+                        className={`${styles.stepTitle} ${styles.revealItem}`}
+                        style={revealDelay(1)}
+                      >
+                        {step.title}
+                      </h3>
+                      <p
+                        className={`${styles.stepDescription} ${styles.revealItem}`}
+                        style={revealDelay(2)}
+                      >
+                        {step.description}
+                      </p>
                     </div>
 
-                    <div className={styles.hairline} aria-hidden="true" />
+                    <div
+                      className={`${styles.hairline} ${styles.revealItem}`}
+                      style={revealDelay(3)}
+                      aria-hidden="true"
+                    />
 
                     <div className={styles.metaGroup}>
-                      <span className={styles.metaLabel}>{copy.tasksLabel}</span>
+                      <span
+                        className={`${styles.metaLabel} ${styles.revealItem}`}
+                        style={revealDelay(4)}
+                      >
+                        {copy.tasksLabel}
+                      </span>
                       <ul className={styles.taskList}>
                         {step.tasks.map((task, taskIdx) => {
                           const isTaskActive = localHighlight === toThird(taskIdx);
                           return (
-                            <li key={task}>
+                            <li
+                              key={task}
+                              className={styles.revealItem}
+                              style={revealDelay(5 + taskIdx)}
+                            >
                               <button
                                 type="button"
                                 className={styles.taskItem}
@@ -653,23 +717,12 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
                       </ul>
                     </div>
 
-                    <div className={styles.outputRow}>
+                    <div
+                      className={`${styles.outputRow} ${styles.revealItem}`}
+                      style={revealDelay(5 + step.tasks.length)}
+                    >
                       <span className={styles.metaLabel}>{copy.outputLabel}</span>
                       <span className={styles.outputValue}>{step.output}</span>
-                    </div>
-
-                    <div
-                      className={styles.stepDots}
-                      aria-label={`${step.index} / 04`}
-                    >
-                      {copy.steps.map((dotStep, dotIdx) => (
-                        <span
-                          key={dotStep.index}
-                          className={styles.stepDot}
-                          data-active={dotIdx === index ? 'true' : 'false'}
-                          aria-hidden="true"
-                        />
-                      ))}
                     </div>
                   </div>
                 </div>
@@ -687,22 +740,26 @@ export function IntroductionView({ copy }: { copy: IntroCopy }) {
             );
           })}
 
-          {/* CTA bar: centered bottom in desktop state 04, static end on mobile */}
           <div
+            ref={ctaRef}
             className={styles.ctaBar}
-            data-active={ctasActive ? 'true' : 'false'}
+            data-reveal={stageActive ? ctaReveal : undefined}
           >
             <Link
               href="/projects"
               className={`${styles.ctaButton} ${styles.ctaPrimary} ${styles.ctaFromLeft}`}
-              onFocus={handleCtaFocus}
+              onFocus={() => {
+                if (stageActive) setCtaReveal('in');
+              }}
             >
               <RollingText text={copy.viewProjects} />
             </Link>
             <a
               href="#oracle-preview"
               className={`${styles.ctaButton} ${styles.ctaSecondary} ${styles.ctaFromRight}`}
-              onFocus={handleCtaFocus}
+              onFocus={() => {
+                if (stageActive) setCtaReveal('in');
+              }}
             >
               <RollingText text={copy.readOracle} />
             </a>

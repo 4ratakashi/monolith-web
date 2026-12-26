@@ -7,23 +7,47 @@
 }
 
 .rail {
+  position: relative;
   width: 100%;
   max-width: var(--spacing-content, 1440px);
   margin-inline: auto;
   border-inline: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
 }
 
-.stageFrame {
+.stickyBackdrop {
+  position: sticky;
+  top: 60px;
+  height: calc(100dvh - 60px);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.blocksFlow {
   position: relative;
+  z-index: 2;
+}
+
+.section[data-stage-active='true'] {
+  margin-top: calc(-1 * (100dvh - 60px));
+}
+
+.section[data-stage-active='true'] .blocksFlow {
+  margin-top: calc(-1 * (100dvh - 60px));
 }
 
 .part {
   position: relative;
-  min-height: calc(100dvh - 60px);
+  min-height: 80vh;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
   border-bottom: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
-  overflow: hidden;
+  overflow-x: clip;
+}
+
+.section[data-stage-active='true'] .part {
+  border-bottom: 0;
 }
 
 .textPanel {
@@ -33,7 +57,7 @@
   flex-direction: column;
   justify-content: center;
   gap: clamp(1.25rem, 2.8vh, 2.25rem);
-  padding: clamp(1.75rem, 4.5vh, 4rem) clamp(1.5rem, 4vw, 4rem);
+  padding: clamp(2rem, 5vh, 4.5rem) clamp(1.5rem, 4vw, 4rem);
   min-width: 0;
 }
 
@@ -50,6 +74,7 @@
 .part[data-layout='text-left'] .textPanel {
   grid-column: 1;
   grid-row: 1;
+  align-items: flex-end;
 }
 
 .part[data-layout='text-left'] .shapePanel {
@@ -65,6 +90,24 @@
 .part[data-layout='shape-left'] .textPanel {
   grid-column: 2;
   grid-row: 1;
+  align-items: flex-start;
+}
+
+.openerContent,
+.stepContent {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 36ch);
+  text-align: left;
+}
+
+.openerContent {
+  gap: clamp(1.25rem, 2.8vh, 2.25rem);
+}
+
+.stepContent {
+  gap: clamp(0.9rem, 2vh, 1.5rem);
 }
 
 /* Background patterns */
@@ -121,7 +164,6 @@
   font-weight: 400;
   line-height: 1.06;
   letter-spacing: -0.02em;
-  max-width: 17ch;
   text-wrap: balance;
 }
 
@@ -151,14 +193,6 @@
 }
 
 /* Step content (01–04) */
-.stepContent {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(0.9rem, 2vh, 1.5rem);
-  max-width: 36ch;
-}
-
 .stepWatermark {
   position: absolute;
   top: clamp(-2.75rem, -5.5vh, -1.75rem);
@@ -178,8 +212,7 @@
 .stepHeadingGroup,
 .hairline,
 .metaGroup,
-.outputRow,
-.stepDots {
+.outputRow {
   position: relative;
   z-index: 1;
 }
@@ -297,30 +330,67 @@
   font-weight: 500;
 }
 
-.stepDots {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: clamp(0.25rem, 0.8vh, 0.5rem);
+/* Text reveal: visible by default; hidden state applied by JS via data-reveal */
+.revealItem {
+  opacity: 1;
+  transform: none;
 }
 
-.stepDot {
-  width: 6px;
-  height: 6px;
-  background-color: color-mix(in srgb, var(--color-text-primary) 22%, transparent);
+.section[data-stage-active='true'] .part .revealItem {
+  transition:
+    opacity 600ms cubic-bezier(0.76, 0, 0.24, 1) calc(var(--reveal-i, 0) * 80ms),
+    transform 600ms cubic-bezier(0.76, 0, 0.24, 1) calc(var(--reveal-i, 0) * 80ms);
 }
 
-.stepDot[data-active='true'] {
-  width: 22px;
-  background-color: var(--color-atmosphere);
+.section[data-stage-active='true'] .part[data-reveal='out'] .revealItem {
+  opacity: 0;
+  transition:
+    opacity 420ms cubic-bezier(0.4, 0, 1, 1) 0ms,
+    transform 420ms cubic-bezier(0.4, 0, 1, 1) 0ms;
+}
+
+.section[data-stage-active='true'] .part[data-layout='text-left'][data-reveal='out'] .revealItem {
+  transform: translate3d(-32px, 0, 0);
+}
+
+.section[data-stage-active='true'] .part[data-layout='shape-left'][data-reveal='out'] .revealItem {
+  transform: translate3d(32px, 0, 0);
 }
 
 /* Wireframes */
+.floatingShapeLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.floatingShapeMover {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(40%, clamp(15rem, 31vw, 24rem));
+  will-change: transform;
+}
+
+.floatingShapeStack {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+
 .wireframe {
   width: min(100%, clamp(15rem, 31vw, 24rem));
   height: auto;
   display: block;
   color: var(--color-accent-text);
+}
+
+.wireframeLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .section[data-stage-active='false'] .wireframe line {
@@ -341,7 +411,8 @@
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  padding: clamp(1.75rem, 4vh, 2.75rem) clamp(1.25rem, 4vw, 2rem);
+  padding: clamp(2.5rem, 7vh, 5rem) clamp(1.25rem, 4vw, 2rem) clamp(3.5rem, 9vh, 6rem);
+  overflow-x: clip;
 }
 
 .ctaButton {
@@ -392,102 +463,27 @@
   outline-offset: 2px;
 }
 
-/* Active desktop sticky stage */
-.floatingShapeLayer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.floatingShapeMover {
-  position: absolute;
-  top: 47%;
-  left: 50%;
-  width: min(40%, clamp(15rem, 31vw, 24rem));
-  will-change: transform;
-}
-
-.floatingShapeStack {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-}
-
-.wireframeLayer {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.section[data-stage-active='true'] {
-  margin-top: calc(-1 * (100dvh - 60px));
-}
-
-.section[data-stage-active='true'] .rail {
-  height: 360vh;
-}
-
-.section[data-stage-active='true'] .stageFrame {
-  position: sticky;
-  top: 60px;
-  height: calc(100dvh - 60px);
-  overflow: hidden;
-}
-
-.section[data-stage-active='true'] .part {
-  position: absolute;
-  inset: 0;
-  min-height: 0;
-  border-bottom: 0;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.section[data-stage-active='true'] .part .textPanel {
-  padding-bottom: clamp(4.75rem, 10vh, 6rem);
+.section[data-stage-active='true'] .ctaBar[data-reveal='out'] .ctaButton {
   opacity: 0;
-  transform: translate3d(0, 20px, 0);
-  pointer-events: none;
   transition:
-    opacity 600ms cubic-bezier(0.76, 0, 0.24, 1),
-    transform 600ms cubic-bezier(0.76, 0, 0.24, 1);
+    background-color var(--motion-fast, 120ms) ease-out,
+    border-color var(--motion-fast, 120ms) ease-out,
+    color var(--motion-fast, 120ms) ease-out,
+    transform 420ms cubic-bezier(0.4, 0, 1, 1),
+    opacity 420ms cubic-bezier(0.4, 0, 1, 1);
 }
 
-.section[data-stage-active='true'] .part[data-active='true'] .textPanel {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  pointer-events: auto;
-}
-
-.section[data-stage-active='true'] .ctaBar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: clamp(1.25rem, 3.5vh, 2.5rem);
-  z-index: 3;
-  padding: 0 1.5rem;
-  pointer-events: none;
-}
-
-.section[data-stage-active='true'] .ctaBar[data-active='false'] .ctaButton {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.section[data-stage-active='true'] .ctaBar[data-active='false'] .ctaFromLeft {
+.section[data-stage-active='true'] .ctaBar[data-reveal='out'] .ctaFromLeft {
   transform: translate3d(-44vw, 0, 0);
 }
 
-.section[data-stage-active='true'] .ctaBar[data-active='false'] .ctaFromRight {
+.section[data-stage-active='true'] .ctaBar[data-reveal='out'] .ctaFromRight {
   transform: translate3d(44vw, 0, 0);
 }
 
-.section[data-stage-active='true'] .ctaBar[data-active='true'] .ctaButton {
+.section[data-stage-active='true'] .ctaBar[data-reveal='in'] .ctaButton {
   opacity: 1;
   transform: translate3d(0, 0, 0);
-  pointer-events: auto;
 }
 
 @media (max-width: 1023px) {
@@ -512,7 +508,14 @@
   .part[data-layout='shape-left'] .textPanel {
     grid-column: 1;
     grid-row: 2;
+    align-items: flex-start;
     padding: clamp(1.75rem, 6vw, 2.5rem) clamp(1.25rem, 5vw, 2rem) clamp(2.25rem, 8vw, 3.25rem);
+  }
+
+  .openerContent,
+  .stepContent {
+    width: 100%;
+    max-width: 42ch;
   }
 
   .wireframe {
@@ -549,6 +552,7 @@
   .taskItem,
   .taskDot,
   .ctaButton,
+  .section[data-stage-active='true'] .part .revealItem,
   .section[data-stage-active='false'] .wireframe line,
   .section[data-stage-active='false'] .wireframe circle {
     transition: none;

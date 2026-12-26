@@ -469,25 +469,28 @@ The SVG particle cloud asset is acceptable when:
 
 ## 7. Home / Section 02 — Introduction
 
-**Status:** `[STAGE 3/3 IMPLEMENTED — 5-state 360vh sticky stage, overlapping wireframe crossfade, interactive task highlights, per-state SVG patterns, bottom-center converging CTAs; browser visual verification pending]`
+**Status:** `[ZIG-ZAG STAGE IMPLEMENTED — 5 normal-flow 80vh blocks, sticky scrubbed 3D wireframe with crossfade, per-block staggered enter/exit, converging CTAs; browser visual verification pending]`
 
-### Concept (Full 3-Stage Spec)
+### Concept (Zig-Zag Normal-Flow Layout)
 
-Introduce Aether across an opener state (`00`) and four alternating editorial parts (`01–04`) without photography or a center divider line. No intro animation (handled by `HeroIntroBridge`) and no exit animation.
+Introduce Aether across an opener block (`00`) and four alternating editorial steps (`01–04`) in normal document flow (`min-height: 80vh`) without photography, center divider lines, or the old 4-dot indicator. Remains separate from `HeroIntroBridge`.
 
-| State | Step | Position | 3D Wireframe (SVG) | Background line pattern |
+| Block | Step | Text Position | 3D Wireframe (SVG) | Background line pattern |
 |---|---|---|---|---|
-| 00 | Opener (eyebrow, statement, name, role) | Text left / Shape right | Cube | None (empty) |
-| 01 | Understand / Pahami | Text left / Shape right | Cube (stays right) | Grid |
-| 02 | Structure / Susun | Shape left / Text right | Octahedron | Orbit |
-| 03 | Shape / Bentuk | Text left / Shape right | Dodecahedron | Constellation |
-| 04 | Refine / Rapikan | Shape left / Text right | Icosahedron | Concentric circles |
+| 00 | Opener (eyebrow, statement, name, role) | Left (shape right) | Cube | None (empty) |
+| 01 | Understand / Pahami | Left (shape right) | Cube (stays right) | Grid |
+| 02 | Structure / Susun | Right (shape left) | Octahedron | Orbit |
+| 03 | Shape / Bentuk | Left (shape right) | Dodecahedron | Constellation |
+| 04 | Refine / Rapikan | Right (shape left) | Icosahedron | Concentric circles |
 
-- **Scroll choreography:** `360vh` sticky stage (`top: 60px; height: calc(100dvh - 60px); overflow: hidden`) divided evenly into 5 discrete non-scrub states (`00–04`), driven by a single `ScrollTrigger` (`id: 'aether-intro-stage'`, `refreshPriority: -1`), fully reversible. From `00 ↔ 01` the cube stays in place while only copy swaps. For `01–04`, the wireframe travels diagonally down to the opposite panel while rotating; two stacked `<svg>` layers perform an overlapping crossfade (`600ms cubic-bezier(0.76, 0, 0.24, 1)`) so brightness never dips.
-- **Step structure (`01–04`):** faint background watermark number, title, description, hairline, interactive `"What I do"` / `"Yang dilakukan"` list (3 buttons), single-line `"Output"` / `"Hasilnya"`, and 4-dot progress indicator. Hovering, focusing, or tapping item 1/2/3 highlights a distinct third of the wireframe's edges with `--color-atmosphere` while dimming the rest (resets on scroll state change).
-- **Atmosphere & CTAs:** code-generated SVG patterns (`IntroPatterns.tsx`, `aria-hidden`, `pointer-events: none`) at low opacity beneath a subtle dark radial overlay crossfade over `600ms`. At state `04`, two CTAs (`View Projects` `/projects`, `Read Oracle` `#oracle-preview`) converge from left and right into bottom center (`600ms cubic-bezier(0.76, 0, 0.24, 1)`, reversible) without overlapping copy or shape; inactive CTAs have `pointer-events: none` while keyboard focus scrolls straight to state `04`.
-- **Content & rules:** no photo, no center vertical divider, no Three.js (pure calculated 3D→2D SVG projection), colors strictly from design tokens, all copy in `Aether/messages/{en,id}.json` (`home.intro.*`; `home.intro.statement` retained for SEO metadata in `page.tsx`/`layout.tsx`).
-- **Accessibility & responsiveness:** content visible by default without relying on `ScrollTrigger`. Mobile (`< 1024px`) and `prefers-reduced-motion: reduce` disable sticky/transitions and stack opener → 4 complete steps (with static patterns and interactive wireframe highlight) → CTAs at the end.
+- **Mirrored desktop grid (`>= 1024px`):** two equal columns (`repeat(2, minmax(0, 1fr))`). Right-side text (`02`/`04`) is the reference column width (`min(100%, 36ch)`) and padding offset from the center line; left-side text (`00`/`01`/`03`) mirrors that exact box position (`align-items: flex-end` on `.textPanel`, `text-align: left` inside the mirrored column).
+- **Sticky backdrop (patterns + 1 wireframe instance):** `.stickyBackdrop` (`position: sticky; top: 60px; height: calc(100dvh - 60px); z-index: 0; pointer-events: none`) sits beneath `.blocksFlow` (`margin-top: calc(-1 * (100dvh - 60px)); z-index: 2`), so the 3D shape never overlays text even while crossing sides.
+- **Scrubbed 3D choreography:** a single `ScrollTrigger` (`id: 'aether-intro-zigzag'`, `scrub: true`, `refreshPriority: -1`) computes progress from actual block centers. `00 ↔ 01` keeps the cube steady on the right. Between opposite sides (`01↔02`, `02↔03`, `03↔04`), the shape follows an eased in-out curve (`cubic-bezier(0.76, 0, 0.24, 1)`) dipping downward as it crosses, while two stacked `<svg>` layers perform an overlapping crossfade around mid-travel. Idle spin, pointer tilt, and task edge highlights (`--color-atmosphere`) run without React re-renders and pause offscreen or when the tab is hidden.
+- **Text animations (uniform across all blocks):** applies to eyebrow, watermark, title, description, hairline, each task item, output row, author name, and role. Content is visible by default; JS applies `data-reveal="out"` when a block is near leaving the viewport (`bottom <= 14%` or `top >= 86%`) and `data-reveal="in"` in the middle zone (`top <= 78%` and `bottom >= 22%`), repeatable forward and backward. Enter: `opacity 0→1` + `translateX ±32px` from the block's side, `600ms cubic-bezier(0.76, 0, 0.24, 1)`, stagger `80ms`. Exit: reverse toward the same side, `420ms cubic-bezier(0.4, 0, 1, 1)`.
+- **Step structure (`01–04`):** watermark number, title, description, hairline, interactive `"What I do"` / `"Yang dilakukan"` list (3 buttons), single-line `"Output"` / `"Hasilnya"`. Hovering, focusing, or tapping item 1/2/3 highlights a distinct third of the wireframe's edges with `--color-atmosphere`.
+- **Atmosphere & CTAs:** code-generated SVG patterns (`IntroPatterns.tsx`, `aria-hidden`, `pointer-events: none`) crossfade inside the sticky backdrop following the active block. After block `04`, two CTAs (`View Projects` `/projects`, `Read Oracle` `#oracle-preview`) sit centered in normal flow and converge from left and right (`±44vw`, reversible) while remaining keyboard focusable.
+- **Content & rules:** no photo, no center vertical divider, no 4-dot indicator, no Three.js, colors strictly from design tokens, `transform` and `opacity` only, all copy in `Aether/messages/{en,id}.json`.
+- **Mobile & reduced-motion:** `< 1024px` or `prefers-reduced-motion: reduce` disables sticky backdrop, scrub, hidden states, and transitions; renders a static single-column stack with patterns and shapes inline.
 
 ---
 
