@@ -1,4 +1,4 @@
-/* ── Hero Section — Swiss Modern Poster ────────────────────────────────────── */
+/* ── Hero Section — Hairline Grid ──────────────────────────────────────────── */
 .hero {
   position: relative;
   height: calc(100dvh - 60px);
@@ -44,50 +44,155 @@
   );
 }
 
-/* ── Foreground: 12-column Swiss poster grid ───────────────────────────────── */
+/* ── Foreground: 12-column × 3-row hairline grid ───────────────────────────── */
 .inner {
-  --hero-pad-x: clamp(1.25rem, 3vw, 2.5rem);
-  --hero-title-size: min(6.5vw, 12vh);
+  --hero-pad: clamp(1rem, 2vw, 1.5rem);
+  --hero-pad-row1-y: clamp(0.65rem, 1.2vh, 0.95rem);
+  --hero-title-size: min(9vw, 10.5vh, 120px);
+  --hero-ease: cubic-bezier(0.76, 0, 0.24, 1);
   position: relative;
   z-index: 2;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-template-rows: auto minmax(0, 1fr) auto;
-  column-gap: clamp(0.75rem, 1.5vw, 1.5rem);
   height: 100%;
   width: 100%;
-  padding: clamp(1rem, 2.2vh, 1.75rem) var(--hero-pad-x) max(64px, clamp(4rem, 6vh, 5rem));
+}
+
+/* ── Shared hairline elements (animated via scaleX / scaleY) ───────────────── */
+.lineH,
+.lineV {
+  position: absolute;
+  background-color: var(--color-border);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.lineH {
+  left: 0;
+  right: 0;
+  height: 1px;
+  transform-origin: left center;
+}
+
+.lineHBottom {
+  bottom: 0;
+}
+
+.lineV {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  transform-origin: top center;
+}
+
+.lineVEnd {
+  right: 0;
+}
+
+/* ── Load animation state machine (installed by JS only) ───────────────────── */
+.inner[data-grid-anim='pending'] .lineH {
+  transform: scaleX(0);
+}
+
+.inner[data-grid-anim='pending'] .lineV {
+  transform: scaleY(0);
+}
+
+.inner[data-grid-anim='pending'] .cellContent {
   opacity: 0;
-  transform: translateY(10px);
+  transform: translate3d(0, 10px, 0);
 }
 
-.innerEntered {
-  animation: fadeSlideIn var(--motion-intro, 600ms)
-    var(--motion-ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) 60ms forwards;
+.inner[data-grid-anim='playing'] .lineH {
+  transform: scaleX(0);
+  animation: heroLineDrawX 0.45s var(--hero-ease) forwards;
 }
 
-@keyframes fadeSlideIn {
+.inner[data-grid-anim='playing'] .lineV {
+  transform: scaleY(0);
+  animation: heroLineDrawY 0.43s var(--hero-ease) 0.35s forwards;
+}
+
+.inner[data-grid-anim='playing'] .cellContent {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  animation: heroCellReveal 0.44s var(--hero-ease) 0.76s forwards;
+}
+
+@keyframes heroLineDrawX {
+  from {
+    transform: scaleX(0);
+  }
   to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: scaleX(1);
   }
 }
 
-.metaRow {
+@keyframes heroLineDrawY {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes heroCellReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ── Base cell wrapper ─────────────────────────────────────────────────────── */
+.cellMeta,
+.cellCustomize,
+.cellDisciplines,
+.cellIcon,
+.cellTitle,
+.cellSide,
+.cellTagline,
+.cellScroll {
   position: relative;
-  z-index: 4;
-  grid-column: 1 / span 6;
+  min-width: 0;
+  min-height: 0;
+}
+
+.cellContent {
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Row 1: Eyebrow (col 1-4) | Customize (col 5-12) ───────────────────────── */
+.cellMeta {
+  grid-column: 1 / 5;
   grid-row: 1;
-  align-self: center;
-  justify-self: start;
+  display: flex;
+  align-items: center;
+  padding: var(--hero-pad-row1-y) var(--hero-pad);
+  z-index: 4;
+}
+
+.cellMeta .cellContent {
+  display: flex;
+  align-items: center;
+}
+
+.metaRow {
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
   color: var(--color-text-muted);
   font-family: var(--font-mono);
-  font-size: clamp(0.75rem, 0.8vw, 0.875rem);
+  font-size: clamp(0.7rem, 0.78vw, 0.8125rem);
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  line-height: 1.2;
 }
 
 .metaIndex {
@@ -100,13 +205,25 @@
   background-color: var(--color-border-strong);
 }
 
+.cellCustomize {
+  grid-column: 5 / 13;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: var(--hero-pad-row1-y) var(--hero-pad);
+  z-index: 6;
+}
+
+.cellCustomize .cellContent {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
 .customizeWrap {
   position: relative;
-  z-index: 5;
-  grid-column: 7 / span 6;
-  grid-row: 1;
-  justify-self: end;
-  align-self: center;
+  z-index: 6;
 }
 
 .customizeButton {
@@ -142,25 +259,93 @@
   outline-offset: 2px;
 }
 
-.iconStage {
-  position: relative;
-  z-index: 2;
-  grid-column: 6 / -1;
+.editorOverlay {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 20;
+  width: min(360px, calc(100vw - 2.5rem));
+  pointer-events: auto;
+}
+
+/* ── Row 2: Disciplines (col 1-4) | Particle Icon (col 5-12) ───────────────── */
+.cellDisciplines {
+  grid-column: 1 / 5;
   grid-row: 2;
   display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: var(--hero-pad);
+  z-index: 4;
+}
+
+.cellDisciplines .cellContent {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   align-items: flex-start;
+}
+
+.disciplinesList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.3rem, 0.7vh, 0.55rem);
+  margin: 0;
+  padding: 0;
+}
+
+.disciplineItem {
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: clamp(0.75rem, 0.85vw, 0.875rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.35;
+}
+
+.cellIcon {
+  grid-column: 5 / 13;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
   justify-content: center;
-  min-height: 0;
-  width: 100%;
-  padding-top: clamp(0.5rem, 2vh, 1.5rem);
-  overflow: visible;
+  padding: var(--hero-pad);
+  z-index: 2;
+}
+
+.iconContent {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .particleIcon {
-  width: min(612px, 85%);
-  height: min(425px, 92%);
+  width: min(620px, 100%);
+  height: min(440px, 100%);
   min-height: 0;
   margin: 0 auto;
+}
+
+/* ── Row 3: Title (col 1-8) | Tagline + Scroll (col 9-12) ──────────────────── */
+.cellTitle {
+  grid-column: 1 / 9;
+  grid-row: 3;
+  display: flex;
+  align-items: flex-end;
+  padding: var(--hero-pad);
+  z-index: 4;
+}
+
+.titleContent {
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+}
+
+.titleViewport {
+  width: 100%;
+  overflow: hidden;
 }
 
 .srHeading {
@@ -170,20 +355,6 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-.bottomLeft {
-  position: relative;
-  z-index: 4;
-  grid-column: 1 / span 9;
-  grid-row: 3;
-  align-self: end;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 24px;
-  width: 100%;
-  min-width: 0;
 }
 
 .titleBlock {
@@ -200,13 +371,33 @@
 /* TechText indents left-aligned glyphs by 5% of its canvas width */
 .titleLine {
   width: 105.263%;
-  height: calc(var(--hero-title-size) * 1.42);
+  height: calc(var(--hero-title-size) * 1.36);
   margin-left: -5.263%;
   pointer-events: none;
 }
 
 .titleLine + .titleLine {
-  margin-top: calc(var(--hero-title-size) * -0.47);
+  margin-top: calc(var(--hero-title-size) * -0.44);
+}
+
+.cellSide {
+  grid-column: 9 / 13;
+  grid-row: 3;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  z-index: 4;
+}
+
+.cellTagline {
+  grid-row: 1;
+  display: flex;
+  align-items: flex-start;
+  padding: var(--hero-pad);
+}
+
+.cellTagline .cellContent {
+  display: flex;
+  align-items: flex-start;
 }
 
 .taglineWrap {
@@ -216,38 +407,36 @@
 .secondaryTitle {
   color: var(--color-text-primary);
   font-family: var(--font-instrument);
-  font-size: clamp(1.35rem, 2.4vw, 2.35rem);
+  font-size: clamp(1.25rem, 2.1vw, 2.15rem);
   font-style: italic;
-  line-height: 1.08;
+  font-weight: 400;
+  line-height: 1.12;
   letter-spacing: -0.01em;
 }
 
+.cellScroll {
+  grid-row: 2;
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(0.75rem, 1.4vh, 1.1rem) var(--hero-pad);
+}
+
+.cellScroll .cellContent {
+  display: flex;
+  align-items: flex-end;
+}
+
 .scrollHint {
-  position: relative;
-  z-index: 4;
-  grid-column: 10 / span 3;
-  grid-row: 3;
-  justify-self: end;
-  align-self: end;
   color: var(--color-text-muted);
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  line-height: 1.4;
+  line-height: 1.3;
   user-select: none;
 }
 
-.editorOverlay {
-  position: absolute;
-  top: calc(100% + 0.5rem);
-  right: 0;
-  z-index: 20;
-  width: min(360px, calc(100vw - 2.5rem));
-  pointer-events: auto;
-}
-
-/* ── Mobile / Tablet Stack (<1024px) ───────────────────────────────────────── */
+/* ── Mobile / Tablet Stack (<1024px) — horizontal hairlines only ───────────── */
 @media (max-width: 1023px) {
   .hero {
     height: auto;
@@ -255,58 +444,86 @@
   }
 
   .inner {
-    --hero-pad-x: 1rem;
+    --hero-pad: 1rem;
+    --hero-pad-row1-y: 0.875rem;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1.5rem;
+    align-items: stretch;
+    height: auto;
     min-height: calc(100dvh - 60px);
-    padding: 1.25rem var(--hero-pad-x) 2rem;
   }
 
-  .metaRow {
-    align-self: flex-start;
+  .lineV {
+    display: none;
   }
 
-  .iconStage {
+  .cellMeta {
+    order: 1;
+  }
+
+  .cellIcon {
+    order: 2;
     flex: 1 1 auto;
-    justify-content: flex-start;
-    align-items: center;
-    width: 100%;
-    min-height: 200px;
-    padding-top: 0;
+    min-height: 210px;
+    padding-block: 1.25rem;
   }
 
   .particleIcon {
-    width: min(360px, 88vw);
-    height: clamp(200px, 34dvh, 320px);
-    margin: 0;
+    width: min(340px, 88vw);
+    height: clamp(200px, 32dvh, 300px);
   }
 
-  .bottomLeft {
-    gap: 24px;
+  .cellTitle {
+    order: 3;
+    padding-block: 1.25rem;
   }
 
   .titleLine {
     width: 105.263%;
-    height: clamp(56px, 16vw, 108px);
+    height: clamp(50px, 14.5vw, 96px);
     margin-left: -5.263%;
   }
 
   .titleLine + .titleLine {
-    margin-top: calc(-1 * clamp(14px, 4.2vw, 28px));
+    margin-top: calc(-1 * clamp(12px, 3.8vw, 24px));
+  }
+
+  .cellSide {
+    order: 4;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cellTagline {
+    padding-block: 1.15rem;
   }
 
   .secondaryTitle {
-    font-size: clamp(1.35rem, 5.2vw, 1.9rem);
+    font-size: clamp(1.3rem, 5vw, 1.85rem);
+  }
+
+  .cellDisciplines {
+    order: 5;
+    padding-block: 1.15rem;
+  }
+
+  .disciplinesList {
+    gap: 0.35rem;
   }
 }
 
-/* ── Reduced Motion ─────────────────────────────────────────────────────────── */
+/* ── Reduced Motion — completely static ────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .inner,
-  .innerEntered {
+  .inner .lineH,
+  .inner .lineV,
+  .inner[data-grid-anim] .lineH,
+  .inner[data-grid-anim] .lineV {
+    transform: none;
+    animation: none;
+  }
+
+  .inner .cellContent,
+  .inner[data-grid-anim] .cellContent {
     opacity: 1;
     transform: none;
     animation: none;

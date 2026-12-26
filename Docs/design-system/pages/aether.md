@@ -229,37 +229,19 @@ The order is intentional: identity → context → proof of work → breadth →
 
 ---
 
-## 5. Home / Section 01 — Hero: Swiss Modern Poster
+## 5. Home / Section 01 — Hero: Hairline Grid & Line Animation
 
-**Status:** `[SWISS POSTER IMPLEMENTED 2026-12-26 — browser visual verification pending]`
+**Status:** `[HAIRLINE GRID IMPLEMENTED 2026-12-26 — browser visual verification pending]`
 
-Hero disusun ulang menjadi poster Swiss modern satu layar (`height: calc(100dvh - 60px)`) di atas
-grid 12 kolom dengan background topografi full-bleed yang diredupkan:
+Hero memakai grid hairline 12 kolom × 3 baris satu layar (`height: calc(100dvh - 60px)`), sudut tajam (`border-radius: 0`), sel berbagi garis `1px` (`var(--color-border)`), dengan background topografi redup di belakang:
 
-- **Baris atas (desktop `>= 1024px`):** kiri `"01 — AETHER"` (`data-hero-exit="meta"`), kanan
-  tombol `"Customize"` (`Kustomisasi` di ID) sebagai pemicu overlay panel editor
-  (`data-hero-exit="card"`).
-- **Tengah atas:** `HeroParticleIcon` (Three.js, warna token runtime, state dibagi lewat
-  `ParticleConfigProvider` sehingga tetap tersinkron dengan Contact) tampil besar dan terpusat.
-- **Bawah:** judul `"BEYOND THE"` / `"ORDINARY"` dua baris sangat besar (`TechText` dengan
-  auto-fit internal, `align="center"`, `intro="metrics"`, `fontSize={320}`) sedikit menimpa bagian
-  bawah ikon (`data-hero-exit="title"`). `h1` sr-only tetap `"Beyond the Ordinary"`.
-- **Baris paling bawah:** tagline `"Where Ideas Take Form"` di kiri (`SplitText`,
-  `data-hero-exit="secondary"`), teks penunjuk non-interaktif `"Scroll"` / `"Gulir"` di kanan.
-- **Panel Editor Overlay (`HeroEditorSlot.tsx`):** tertutup secara default, dibuka lewat tombol
-  `"Customize"`, ditutup lewat tombol `X`, toggle `"Customize"`, atau `Escape` (fokus kembali ke
-  tombol). Di `< 1024px` tombol `"Customize"` dan panel editor tidak dirender. Wrapper
-  `.editorOverlay` berada di dalam `[data-hero-exit="card"]` agar ikut keluar saat scroll.
-- **Background:** `BgTopography` tetap penuh di belakang (`data-hero-exit="bg"`) dengan garis
-  diredupkan (`opacity: 0.65`, `glow: 0.42`, `brightness: 0.78`), gradasi gelap `--color-bg-deep`
-  di belakang judul (`.heroBottomFade`, tinggi `58%`), dan `HERO_SHAPE_STRENGTH = 0` agar ikon
-  tidak tampil dua kali.
-- **Mobile (`< 1024px`):** satu kolom berurutan (`01 — AETHER` → ikon partikel → judul dua baris
-  auto-fit tanpa meluap di `360px` → tagline), tanpa tombol `"Customize"`, panel editor, maupun
-  penunjuk `"Scroll"`.
-- **Dihapus:** tombol & logika scroll `Explore Work`, deskripsi panjang, koordinat, `.heroRightFade`,
-  dan key i18n `home.hero.coord` / `home.hero.description`. `HeroIntroBridge.tsx`, `Packages/**`,
-  dan section lain tidak diubah.
+- **Baris 1 (tipis, desktop `>= 1024px`):** `"01 — AETHER"` (kolom 1–4, `data-hero-exit="meta"`) | tombol `"Customize"` + overlay `HeroEditorSlot` (kolom 5–12, rata kanan, `data-hero-exit="card"`).
+- **Baris 2 (terbesar):** daftar disiplin `Developer`, `3D`, `Illustration`, `Graphic Design` sebagai teks biasa `<ul>/<li>` bukan link dari label i18n `home.disciplines.items.*.title` (kolom 1–4, rata bawah) | `HeroParticleIcon` (kolom 5–12, state tetap via `ParticleConfigProvider`).
+- **Baris 3:** judul `"Beyond the / Ordinary"` dua baris `TechText` (kolom 1–8, `data-hero-exit="title"`, `h1` sr-only tetap `"Beyond the Ordinary"`, ukuran dihitung dari lebar kolom 1–8 & tinggi viewport agar tidak meluap di `1024px`/`360px`) | kolom 9–12 dibagi dua sub-baris dengan 1 garis horizontal: tagline `SplitText` di atas (`data-hero-exit="secondary"`) dan penunjuk non-interaktif `"Scroll"` / `"Gulir"` di bawah.
+- **Animasi garis sekali jalan (`~1.2s`, `cubic-bezier(0.76, 0, 0.24, 1)`):** elemen `<span aria-hidden>` `1px` di batas sel (horizontal `scaleX` kiri→kanan `0–0.45s`, vertikal `scaleY` atas→bawah `0.35–0.78s`), isi sel muncul sesudahnya (`0.76–1.20s`). Disinkronkan ke `useIntroReveal()` dengan `useRef` guard agar tidak berjalan di balik loader dan tidak berulang. Isi terlihat secara default; state tersembunyi (`data-grid-anim`) dipasang oleh JS saja dan dilepas ke `done` setelah `1240ms` agar tidak bentrok dengan GSAP `HeroIntroBridge`.
+- **Padding & perataan:** `--hero-pad` seragam di semua sel sehingga seluruh teks rata kiri pada garis vertikal yang sama (kecuali tombol `Customize` rata kanan).
+- **Mobile (`< 1024px`) & reduced-motion:** mobile menumpuk satu kolom dengan garis horizontal saja (`eyebrow → ikon → judul → tagline → disiplin`), tanpa `Customize`, panel editor, atau `Scroll`. `prefers-reduced-motion: reduce` langsung statis tanpa animasi garis maupun hidden state.
+- **Dipertahankan:** `BgTopography` redup (`opacity: 0.65`, `glow: 0.42`, `brightness: 0.78`), `.heroBottomFade`, `HERO_SHAPE_STRENGTH = 0`, `HeroParticleIcon`, efek `TechText`, panel `HeroEditorSlot`, dan hook `data-hero-exit` untuk `HeroIntroBridge.tsx`.
 
 Catatan sebelumnya (2026-12-20, dua-panel + emboss topografi) digantikan oleh tata letak poster
 di atas. Detail particle editor tetap berlaku:

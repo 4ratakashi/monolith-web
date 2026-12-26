@@ -1,8 +1,22 @@
 import { getTranslations } from 'next-intl/server';
 import { HeroView } from './HeroView';
 
+const DISCIPLINE_KEYS = [
+  'developer',
+  'three_d',
+  'illustration',
+  'graphic_design',
+] as const;
+
 export async function Hero() {
-  const t = await getTranslations('home.hero');
+  const [t, tDisciplines] = await Promise.all([
+    getTranslations('home.hero'),
+    getTranslations('home.disciplines'),
+  ]);
+
+  const disciplines = DISCIPLINE_KEYS.map((key) =>
+    tDisciplines(`items.${key}.title`),
+  );
 
   return (
     <HeroView
@@ -13,6 +27,7 @@ export async function Hero() {
         titleSecondary: t('title_secondary'),
         scrollHint: t('scroll_hint'),
         customize: t('customize'),
+        disciplines,
         editor: {
           panelLabel: t('editor.panel_label'),
           closeAria: t('editor.close_aria'),
