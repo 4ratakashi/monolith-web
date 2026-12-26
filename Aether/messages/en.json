@@ -43,41 +43,34 @@
     "intro": {
       "index": "02",
       "label": "INTRODUCTION",
-      "header": "Work shaped at the edge of code and form.",
+      "header": "I design and build, from the problem to the pixels.",
       "statement": "Aether is a portfolio space for work that joins software craft, visual systems, and digital form.",
-      "photo_alt": "Introduction portrait",
-      "photo_pending": "Portrait asset pending",
-      "thinking_steps": [
-        "Read the brief and the real constraints.",
-        "Map where technology and design must meet.",
-        "Shape the form before polishing the surface.",
-        "Ship with clarity, restraint, and intent."
-      ],
-      "greeting": "Aether is a portfolio space for work that joins software craft, visual systems, and digital form. Projects start where technology, design, and expression overlap — then get refined until the interface feels deliberate, not decorative.",
-      "questions": [
+      "photo_alt": "Farrel Ananta Firmansyah portrait",
+      "caption": "Farrel Ananta Firmansyah · Creative Developer & Digital Designer",
+      "steps": [
         {
-          "question": "What kind of work lives in Aether?",
-          "answer": "Work across development, visual craft, and spatial/digital form — selected pieces that show how systems and aesthetics hold together."
+          "index": "01",
+          "title": "Understand",
+          "description": "Start with the problem and its limits."
         },
         {
-          "question": "How do projects usually start?",
-          "answer": "From a clear problem and constraints first; then structure, interface, and visual language are shaped together so nothing feels bolted on."
+          "index": "02",
+          "title": "Structure",
+          "description": "Shape flow and structure before visuals."
         },
         {
-          "question": "What should we talk about next?",
-          "answer": "Collaborations, commissions, or technical builds where craft and clarity matter."
+          "index": "03",
+          "title": "Shape",
+          "description": "Design the interface and visual language."
+        },
+        {
+          "index": "04",
+          "title": "Refine",
+          "description": "Test, fix, then polish the details."
         }
       ],
       "view_projects": "View Projects",
-      "read_oracle": "Read ORACLE",
-      "outline_bg": "INTRO",
-      "bubble_ai_label": "AETHER",
-      "bubble_user_label": "YOU",
-      "audio": {
-        "play": "Play",
-        "pause": "Pause",
-        "pending": "Audio asset pending"
-      }
+      "read_oracle": "Read Oracle"
     },
     "hero_intro_transition": {
       "heading": "Let's know about me",

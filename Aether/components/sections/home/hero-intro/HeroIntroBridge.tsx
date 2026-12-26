@@ -69,7 +69,7 @@ export function HeroIntroBridge({
 
   const exitProgressRef = useRef(0);
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [staticMode, setStaticMode] = useState(false);
 
   const skipToIntro = useCallback(() => {
     const st = scrollTriggerRef.current;
@@ -133,8 +133,8 @@ export function HeroIntroBridge({
 
       const mm = gsap.matchMedia();
 
-      const buildTransition = (isMobile: boolean) => {
-        setReducedMotion(false);
+      const buildTransition = () => {
+        setStaticMode(false);
         exitProgressRef.current = 0;
 
         const heroMeta = heroSlot.querySelector<HTMLElement>('[data-hero-exit="meta"]');
@@ -144,7 +144,6 @@ export function HeroIntroBridge({
         const heroCard = heroSlot.querySelector<HTMLElement>('[data-hero-exit="card"]');
         const heroBg = heroSlot.querySelector<HTMLElement>('[data-hero-exit="bg"]');
 
-        const endDistance = isMobile ? '+=180%' : '+=270%';
         const swappedState = { active: false };
 
         const setLayerSwap = (showIntro: boolean) => {
@@ -171,13 +170,18 @@ export function HeroIntroBridge({
           scrollTrigger: {
             trigger: bridge,
             start: 'top 60px',
-            end: endDistance,
+            end: '+=270%',
             pin: true,
             pinSpacing: true,
             scrub: 0.6,
             anticipatePin: 1,
             invalidateOnRefresh: true,
             refreshPriority: 1,
+            onRefresh: () => {
+              const t = tl.time();
+              exitProgressRef.current = Math.min(1, Math.max(0, t / 0.9));
+              setLayerSwap(t >= 1.24);
+            },
             onUpdate: () => {
               const t = tl.time();
               exitProgressRef.current = Math.min(1, Math.max(0, t / 0.9));
@@ -216,7 +220,7 @@ export function HeroIntroBridge({
         if (heroCard) {
           tl.to(
             heroCard,
-            { opacity: 0, x: isMobile ? 0 : 72, y: isMobile ? 36 : 0, duration: 0.72, ease: 'power2.in' },
+            { opacity: 0, x: 72, duration: 0.72, ease: 'power2.in' },
             0.12,
           );
         }
@@ -268,8 +272,8 @@ export function HeroIntroBridge({
         );
       };
 
-      mm.add('(prefers-reduced-motion: reduce)', () => {
-        setReducedMotion(true);
+      mm.add('(max-width: 1023px), (prefers-reduced-motion: reduce)', () => {
+        setStaticMode(true);
         exitProgressRef.current = 0;
         scrollTriggerRef.current = null;
         gsap.set(heroSlot, { clearProps: 'all' });
@@ -277,11 +281,7 @@ export function HeroIntroBridge({
       });
 
       mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-        buildTransition(false);
-      });
-
-      mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
-        buildTransition(true);
+        buildTransition();
       });
 
       if (window.location.hash === '#introduction') {
@@ -300,18 +300,18 @@ export function HeroIntroBridge({
   const contextValue = useMemo<HeroIntroContextValue>(
     () => ({
       isBridged: true,
-      staticMode: reducedMotion,
+      staticMode,
       exitProgressRef,
       skipToIntro,
     }),
-    [reducedMotion, skipToIntro],
+    [staticMode, skipToIntro],
   );
 
   return (
     <HeroIntroContext.Provider value={contextValue}>
       <div
         ref={bridgeRef}
-        className={reducedMotion ? `${styles.bridge} ${styles.reducedMode}` : styles.bridge}
+        className={staticMode ? `${styles.bridge} ${styles.reducedMode}` : styles.bridge}
         data-locale={locale}
       >
         <div ref={heroSlotRef} className={styles.heroSlot}>

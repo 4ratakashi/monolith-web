@@ -43,41 +43,34 @@
     "intro": {
       "index": "02",
       "label": "PENGANTAR",
-      "header": "Karya yang dibentuk di pertemuan kode dan bentuk.",
+      "header": "Saya merancang dan membangun, dari masalah sampai tampilan.",
       "statement": "Aether adalah ruang portfolio untuk karya yang menyatukan ketelitian perangkat lunak, sistem visual, dan bentuk digital.",
-      "photo_alt": "Potret pengantar",
-      "photo_pending": "Aset potret belum tersedia",
-      "thinking_steps": [
-        "Baca brief dan batasan yang nyata.",
-        "Petakan titik temu teknologi dan desain.",
-        "Bentuk komposisi sebelum menghaluskan permukaan.",
-        "Rilis dengan kejelasan, keseimbangan, dan tujuan."
-      ],
-      "greeting": "Aether adalah ruang portfolio untuk karya yang menyatukan ketelitian perangkat lunak, sistem visual, dan bentuk digital. Proyek berangkat dari titik temu teknologi, desain, dan ekspresi — lalu diasah hingga antarmuka terasa disengaja, bukan dekoratif.",
-      "questions": [
+      "photo_alt": "Potret Farrel Ananta Firmansyah",
+      "caption": "Farrel Ananta Firmansyah · Creative Developer & Digital Designer",
+      "steps": [
         {
-          "question": "Karya seperti apa yang ada di Aether?",
-          "answer": "Karya lintas development, ketelitian visual, dan bentuk spasial/digital — dipilih untuk menunjukkan bagaimana sistem dan estetika saling menopang."
+          "index": "01",
+          "title": "Pahami",
+          "description": "Mulai dari masalah dan batasannya."
         },
         {
-          "question": "Bagaimana proyek biasanya dimulai?",
-          "answer": "Dari masalah dan batasan yang jelas dulu; lalu struktur, antarmuka, dan bahasa visual dibentuk bersama agar tidak terasa tempelan."
+          "index": "02",
+          "title": "Susun",
+          "description": "Menata alur dan struktur sebelum visual."
         },
         {
-          "question": "Apa yang perlu kita bahas selanjutnya?",
-          "answer": "Kolaborasi, komisi, atau build teknis di mana ketelitian dan kejelasan penting."
+          "index": "03",
+          "title": "Bentuk",
+          "description": "Merancang antarmuka dan bahasa visual."
+        },
+        {
+          "index": "04",
+          "title": "Rapikan",
+          "description": "Menguji, memperbaiki, lalu merapikan detail."
         }
       ],
-      "view_projects": "Lihat Proyek",
-      "read_oracle": "Baca ORACLE",
-      "outline_bg": "INTRO",
-      "bubble_ai_label": "AETHER",
-      "bubble_user_label": "YOU",
-      "audio": {
-        "play": "Putar",
-        "pause": "Jeda",
-        "pending": "Aset audio belum tersedia"
-      }
+      "view_projects": "View Projects",
+      "read_oracle": "Read Oracle"
     },
     "hero_intro_transition": {
       "heading": "Kenali saya lebih dekat",

@@ -1,6 +1,7 @@
-export type IntroQuestion = {
-  question: string;
-  answer: string;
+export type IntroStep = {
+  index: string;
+  title: string;
+  description: string;
 };
 
 export type IntroCopy = {
@@ -8,13 +9,8 @@ export type IntroCopy = {
   label: string;
   header: string;
   photoAlt: string;
-  photoPending: string;
-  outlineBg: string;
-  bubbleAiLabel: string;
-  bubbleUserLabel: string;
-  thinkingSteps: string[];
-  greeting: string;
-  questions: IntroQuestion[];
+  caption: string;
+  steps: IntroStep[];
   viewProjects: string;
   readOracle: string;
 };

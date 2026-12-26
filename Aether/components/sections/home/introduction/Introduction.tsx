@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { IntroductionView } from './IntroductionView';
-import type { IntroCopy, IntroLocale, IntroQuestion } from './intro-types';
+import type { IntroCopy, IntroLocale, IntroStep } from './intro-types';
 
 export async function Introduction() {
   const [t, locale] = await Promise.all([
@@ -8,21 +8,15 @@ export async function Introduction() {
     getLocale(),
   ]);
 
-  const questions = t.raw('questions') as IntroQuestion[];
-  const thinkingSteps = t.raw('thinking_steps') as string[];
+  const steps = t.raw('steps') as IntroStep[];
 
   const copy: IntroCopy = {
     index: t('index'),
     label: t('label'),
     header: t('header'),
     photoAlt: t('photo_alt'),
-    photoPending: t('photo_pending'),
-    outlineBg: t('outline_bg'),
-    bubbleAiLabel: t('bubble_ai_label'),
-    bubbleUserLabel: t('bubble_user_label'),
-    thinkingSteps,
-    greeting: t('greeting'),
-    questions,
+    caption: t('caption'),
+    steps,
     viewProjects: t('view_projects'),
     readOracle: t('read_oracle'),
   };

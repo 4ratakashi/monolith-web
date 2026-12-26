@@ -3,481 +3,328 @@
   width: 100%;
   background-color: var(--color-bg-deep);
   color: var(--color-text-primary);
-  overflow-x: clip;
-  isolation: isolate;
+  border-top: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
 }
 
-/* ── Subtle Outline Background Typography with Scroll Parallax ────────────── */
-
-.outlineLayer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: clip;
-  z-index: 0;
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;
-  padding-top: clamp(3rem, 12vh, 8rem);
-}
-
-.outlineWord {
-  display: block;
-  font-family: var(--font-display);
-  font-size: clamp(7rem, 22vw, 20rem);
-  font-weight: 700;
-  line-height: 0.85;
-  letter-spacing: -0.04em;
-  color: transparent;
-  -webkit-text-stroke: 1px color-mix(in srgb, var(--color-text-primary) 6%, transparent);
-  user-select: none;
-  white-space: nowrap;
-  transform: translate3d(-0.04em, 0, 0);
-  will-change: transform;
-}
-
-/* ── Aligned Two-Column Layout (top-to-bottom flush start → end) ──────────── */
-
-.columns {
-  position: relative;
-  z-index: 1;
+.grid {
   width: 100%;
   max-width: var(--spacing-content, 1440px);
+  min-height: calc(100dvh - 60px);
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 6vw, 5.5rem);
+  border-inline: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: clamp(2rem, 4.5vw, 4.5rem);
-  align-items: stretch;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
 }
 
-.leftColumn {
+.eyebrowRow {
+  grid-column: 1 / -1;
+  grid-row: 1;
   display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding-block: clamp(2.5rem, 6vh, 4.5rem) clamp(3rem, 7vh, 5rem);
+  align-items: center;
+  padding: clamp(0.75rem, 1.8vh, 1.15rem) clamp(1.25rem, 2.5vw, 2rem);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
 }
 
-/* ── Header (Instrument Serif) ────────────────────────────────────────────── */
-
-.headerBlock {
+.statementBlock {
+  grid-column: 1 / 8;
+  grid-row: 2;
   display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  margin-bottom: clamp(2rem, 4.5vh, 3.25rem);
+  align-items: flex-end;
+  padding: clamp(1.25rem, 3vh, 2.5rem) clamp(1.25rem, 2.5vw, 2rem);
+  border-right: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
 }
 
-.header {
+.statement {
   margin: 0;
   color: var(--color-text-primary);
   font-family: var(--font-instrument);
-  font-size: clamp(2.15rem, 4.4vw, 3.85rem);
+  font-size: clamp(2rem, 3.6vw, 3.5rem);
   font-weight: 400;
   line-height: 1.06;
   letter-spacing: -0.02em;
-  max-width: 16ch;
+  max-width: 18ch;
 }
 
-.titleWord {
-  display: inline-block;
-  will-change: transform, opacity;
+.stepsBlock {
+  grid-column: 1 / 8;
+  grid-row: 3 / 5;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  border-right: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
 }
 
-/* ── Structural Hairline Dividers ─────────────────────────────────────────── */
-
-.hairline {
-  width: 100%;
-  height: 1px;
-  background-color: color-mix(in srgb, var(--color-text-primary) 14%, transparent);
-  transform-origin: left center;
-  will-change: transform;
-}
-
-/* ── ThoughtLine 01–04 Connected Process Rail ─────────────────────────────── */
-
-.thoughtRail {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(1.75rem, 4vh, 2.75rem);
-  padding-block: clamp(2.5rem, 5.5vh, 3.75rem);
-}
-
-.railTrack {
-  position: absolute;
-  top: clamp(2.5rem, 5.5vh, 3.75rem);
-  bottom: clamp(2.5rem, 5.5vh, 3.75rem);
-  left: 2.35rem;
-  width: 1px;
-  background-color: color-mix(in srgb, var(--color-text-primary) 12%, transparent);
-  pointer-events: none;
-}
-
-.railFill {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background-color: var(--color-accent-text);
-  transform-origin: top center;
-  transform: scaleY(0);
-  will-change: transform;
-}
-
-.thoughtItem {
+.stepRow {
   position: relative;
   display: grid;
-  grid-template-columns: 1.75rem 1.25rem minmax(0, 1fr);
-  align-items: start;
-  column-gap: 0.65rem;
-  will-change: transform, opacity;
-}
-
-.thoughtIndex {
-  padding-top: 0.12rem;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: 1rem;
+  padding: clamp(0.75rem, 1.8vh, 1.25rem) clamp(1.25rem, 2.5vw, 2rem);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
   color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
   transition: color var(--motion-base, 200ms) ease-out;
 }
 
-.thoughtItem[data-active] .thoughtIndex,
-.thoughtItem[data-settled] .thoughtIndex {
-  color: var(--color-accent-text);
+.stepRow:last-child {
+  border-bottom: 0;
 }
 
-.thoughtNode {
-  justify-self: center;
-  margin-top: 0.42rem;
-  width: 7px;
-  height: 7px;
-  border: 1px solid color-mix(in srgb, var(--color-text-primary) 35%, transparent);
-  background-color: var(--color-bg-deep);
-  transition:
-    background-color var(--motion-base, 200ms) ease-out,
-    border-color var(--motion-base, 200ms) ease-out,
-    transform var(--motion-base, 200ms) ease-out;
+.stepRow[data-active='true'] {
+  color: var(--color-text-primary);
 }
 
-.thoughtItem[data-active] .thoughtNode {
-  border-color: var(--color-accent-text);
-  background-color: var(--color-accent-text);
-  transform: scale(1.2);
+.stepMarker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background-color: var(--color-accent);
+  opacity: 0;
+  transition: opacity var(--motion-base, 200ms) ease-out;
 }
 
-.thoughtItem[data-settled] .thoughtNode {
-  border-color: var(--color-accent-soft);
-  background-color: var(--color-accent-soft);
+.stepRow[data-active='true'] .stepMarker {
+  opacity: 1;
 }
 
-.thoughtContent {
-  min-width: 0;
-}
-
-.thoughtLineWidget {
-  width: 100%;
-  font-family: var(--font-display);
-  font-weight: 400;
-  line-height: 1.45;
-}
-
-.thoughtItem :global(.thought-line__head) {
-  white-space: normal;
-  align-items: flex-start;
-  width: 100%;
-}
-
-.thoughtItem :global(.thought-line__glyph) {
-  margin-top: 0.14em;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.glyphSpin {
-  animation: introGlyphSpin 1s linear infinite;
-}
-
-.glyphDone {
-  color: var(--color-accent-text);
-}
-
-.glyphPending {
-  display: block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--color-text-muted) 65%, transparent);
-}
-
-@keyframes introGlyphSpin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.thoughtItem :global(.thought-line__label) {
-  min-width: 0;
-  flex: 1;
-}
-
-.thoughtItem :global(.thought-line__text) {
-  width: auto;
-  max-width: 44ch;
-}
-
-/* ── Conversation Bubbles (tight rhythm, AETHER / YOU micro-labels) ───────── */
-
-.conversation {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(2.25rem, 5.5vh, 3.75rem);
-  padding-top: clamp(2.5rem, 5.5vh, 3.75rem);
-}
-
-.messageGroupAi,
-.messageGroupUser {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  max-width: min(100%, 48ch);
-  will-change: transform, opacity;
-}
-
-.messageGroupAi {
-  align-self: flex-start;
-  align-items: flex-start;
-}
-
-.messageGroupUser {
-  align-self: flex-end;
-  align-items: flex-end;
-}
-
-.messageLabel {
+.stepIndex {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  transition: color var(--motion-base, 200ms) ease-out;
 }
 
-.messageGroupUser .messageLabel {
-  color: var(--color-accent-text);
+.stepRow[data-active='true'] .stepIndex {
+  color: var(--color-accent);
 }
 
-.messageAi,
-.messageUser {
-  width: 100%;
-  padding: clamp(0.95rem, 1.5vw, 1.25rem) clamp(1.1rem, 1.8vw, 1.4rem);
-  border: 1px solid color-mix(in srgb, var(--color-text-primary) 14%, transparent);
-  border-radius: 0;
+.stepBody {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 1.25rem;
+  min-width: 0;
 }
 
-.messageAi {
-  background-color: var(--color-bg-surface);
-  color: var(--color-text-primary);
-}
-
-.messageUser {
-  background-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
-  border-color: color-mix(in srgb, var(--color-accent-soft) 50%, transparent);
-  color: var(--color-text-primary);
-}
-
-.messageAi p,
-.messageUser p {
+.stepTitle {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(0.95rem, 1.1vw, 1.05rem);
-  line-height: 1.62;
+  font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+  font-weight: 600;
+  line-height: 1.3;
+  color: inherit;
 }
 
-/* ── Right Column: GPU-translated full-height portrait (zero sticky glitch) ─ */
-
-.rightColumn {
-  align-self: stretch;
-  min-width: 0;
-  position: relative;
+.stepDescription {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(0.875rem, 1vw, 0.95rem);
+  font-weight: 400;
+  line-height: 1.45;
+  color: inherit;
 }
 
-.stickyMedia {
-  height: calc(100dvh - 60px);
+.mediaBlock {
+  grid-column: 8 / 13;
+  grid-row: 2 / 4;
+  margin: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  justify-content: stretch;
-  border-left: 1px solid color-mix(in srgb, var(--color-text-primary) 10%, transparent);
-  will-change: transform;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
 }
 
-.photoWrap {
+.photoFrame {
   position: relative;
+  flex: 1 1 0%;
+  min-height: clamp(18rem, 48dvh, 38rem);
   width: 100%;
-  flex: 1;
-  min-height: 0;
-  overflow: visible;
+  background-color: var(--color-bg-surface);
+  overflow: hidden;
 }
 
-.photoCanvas,
-.photoStatic,
-.photoFallback {
+.photo {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-}
-
-.photoStatic {
   object-fit: cover;
   object-position: center 22%;
 }
 
 .photoFallback {
+  width: 100%;
+  height: 100%;
   background-color: var(--color-bg-surface);
 }
 
-/* ── Centered End CTAs (StarButton, no overflow clipping for canvas bleed) ── */
-
-.ctaDivider {
-  position: relative;
-  z-index: 1;
-  width: calc(100% - clamp(2.5rem, 12vw, 11rem));
-  max-width: var(--spacing-content, 1440px);
-  height: 1px;
-  margin-inline: auto;
-  background-color: color-mix(in srgb, var(--color-text-primary) 14%, transparent);
-  transform-origin: left center;
-  will-change: transform;
+.caption {
+  flex: 0 0 auto;
+  padding: clamp(0.65rem, 1.4vh, 0.9rem) clamp(1rem, 2vw, 1.5rem);
+  border-top: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
 }
 
-.ctaRow {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: var(--spacing-content, 1440px);
-  margin-inline: auto;
-  padding: clamp(3rem, 7vh, 5rem) clamp(1.25rem, 6vw, 5.5rem)
-    clamp(4.5rem, 10vh, 7rem);
-  display: flex;
-  flex-wrap: wrap;
+.ctaBlock {
+  grid-column: 8 / 13;
+  grid-row: 4;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ctaButton {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 1.5rem 2.25rem;
-}
-
-.ctaMotionSlot {
-  will-change: transform, opacity;
-}
-
-.ctaPrimary,
-.ctaSecondary {
-  min-height: 48px;
-  padding: 0.9rem 1.85rem;
+  min-height: 52px;
+  padding: 0.85rem 1rem;
+  border-radius: 0;
+  text-decoration: none;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.14em;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    background-color var(--motion-fast, 120ms) ease-out,
+    border-color var(--motion-fast, 120ms) ease-out,
+    color var(--motion-fast, 120ms) ease-out;
 }
 
 .ctaPrimary {
-  padding: 0.95rem 2.25rem;
-  font-weight: 600;
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--color-accent) 24%, var(--color-bg-surface)) 0%,
-    var(--color-bg-surface) 58%,
-    color-mix(in srgb, var(--color-accent-soft) 18%, var(--color-bg-surface)) 100%
-  );
+  background-color: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+  color: var(--color-text-primary);
+}
+
+.ctaPrimary:hover {
+  background-color: color-mix(in srgb, var(--color-accent) 28%, transparent);
 }
 
 .ctaSecondary {
+  background-color: transparent;
   color: var(--color-text-secondary);
 }
 
-/* ── Mobile & Reduced Motion: non-sticky, natural order, zero slide ───────── */
+.ctaSecondary:hover {
+  background-color: color-mix(in srgb, var(--color-text-primary) 6%, transparent);
+  color: var(--color-text-primary);
+}
 
-@media (max-width: 1023px), (prefers-reduced-motion: reduce) {
-  .outlineLayer {
-    display: none;
+.ctaButton:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+  z-index: 1;
+}
+
+@media (max-width: 1023px) {
+  .grid {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    border-inline: 0;
   }
 
-  .columns {
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
-    padding-top: clamp(3rem, 7vw, 4.5rem);
+  .eyebrowRow,
+  .statementBlock,
+  .mediaBlock,
+  .stepsBlock,
+  .ctaBlock {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    border-right: 0;
   }
 
-  .leftColumn {
-    padding-block: 0;
+  .statementBlock {
+    padding: clamp(1.75rem, 6vw, 2.5rem) clamp(1.25rem, 5vw, 2rem);
   }
 
-  .headerBlock {
-    margin-bottom: 2rem;
+  .statement {
+    font-size: clamp(1.85rem, 7.2vw, 2.85rem);
+    max-width: 20ch;
   }
 
-  .thoughtRail {
-    gap: 1.35rem;
-    padding-block: 2rem;
-  }
-
-  .railTrack {
-    top: 2rem;
-    bottom: 2rem;
-  }
-
-  .railFill {
-    transform: scaleY(1);
-  }
-
-  .thoughtItem {
-    opacity: 1;
-    transform: none;
-  }
-
-  .thoughtItem :global(.thought-line) {
-    --tl-font: 14px;
-  }
-
-  .conversation {
-    gap: 1.5rem;
-    padding-top: 2rem;
-  }
-
-  .stickyMedia {
-    height: auto;
-    transform: none;
-    border-left: none;
-  }
-
-  .photoWrap {
+  .photoFrame {
     flex: none;
+    min-height: 0;
     aspect-ratio: 4 / 5;
-    overflow: hidden;
   }
 
-  .ctaDivider {
-    margin-top: 2.5rem;
+  .caption {
+    padding: 0.85rem clamp(1.25rem, 5vw, 2rem);
   }
 
-  .ctaRow {
-    padding-block: 2.5rem 3.5rem;
-    gap: 1.25rem;
+  .stepsBlock {
+    grid-template-rows: auto;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
   }
 
-  .hairline,
-  .ctaDivider {
-    transform: none;
-  }
-
-  .thoughtIndex,
-  .thoughtNode {
+  .stepRow {
+    align-items: start;
+    padding: 1.1rem clamp(1.25rem, 5vw, 2rem);
+    color: var(--color-text-primary);
     transition: none;
   }
 
-  .glyphSpin {
-    animation: none;
+  .stepMarker {
+    opacity: 0;
+  }
+
+  .stepRow[data-static='true'] .stepIndex {
+    color: var(--color-accent);
+  }
+
+  .stepBody {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.25rem;
+  }
+
+  .ctaBlock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .ctaBlock {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ctaPrimary {
+    border-right: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepRow,
+  .stepMarker,
+  .stepIndex,
+  .ctaButton {
+    transition: none;
+  }
+
+  .stepRow {
+    color: var(--color-text-primary);
+  }
+
+  .stepMarker {
+    opacity: 0;
+  }
+
+  .stepRow[data-static='true'] .stepIndex {
+    color: var(--color-accent);
   }
 }
