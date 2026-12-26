@@ -469,33 +469,31 @@ The SVG particle cloud asset is acceptable when:
 
 ## 7. Home / Section 02 — Introduction
 
-**Status:** `[IMPLEMENTED — Swiss 12-Col Hairline Grid (static portrait + scroll-active steps + RollingText CTAs) 2026-12-26]`
+**Status:** `[STAGE 1/3 IN PROGRESS — 4-part foundation + static SVG WireframeShape; Stage 2 (scroll transitions) & Stage 3 (subtle line patterns + CTA entrance) pending]`
 
-### Purpose
+### Concept (Full 3-Stage Spec)
 
-Introduce Aether concisely in normal document flow immediately after `HeroIntroBridge`. Keep copy minimal and factual; no invented personal claims.
+Introduce Aether across four alternating editorial parts without photography. Name and role stay visible in part `01`. No intro animation (handled by `HeroIntroBridge`) and no exit animation.
 
-### Layout
+| Part | Step | Position | 3D Wireframe (SVG) | Background line pattern |
+|---|---|---|---|---|
+| 01 | Understand | Text left / Shape right | Cube | Grid |
+| 02 | Structure | Shape left / Text right | Octahedron | Orbit |
+| 03 | Shape | Text left / Shape right | Dodecahedron | Constellation |
+| 04 | Refine | Shape left / Text right | Icosahedron | Concentric circles |
 
-- **Desktop (`>= 1024px`):** exposed 12-column hairline grid (`max-width: 1440px`, sharp corners `border-radius: 0`, `min-height: calc(100dvh - 60px)`), sized to fit without clipping at `700px` viewport height.
-  - Top row (`1 / -1`): eyebrow `02 — INTRODUCTION`.
-  - Left (`1 / 8`): large `Instrument Serif` statement above 4 always-visible hairline step rows (`01–04`, title + single sentence, fixed row height).
-  - Right (`8 / 13`): static portrait (`INTRO_ASSETS.portraitSources[0]`, `<img>` with `position: absolute; inset: 0; object-fit: cover`), caption (`Farrel Ananta Firmansyah · Creative Developer & Digital Designer`), and two hairline CTAs side by side.
-- **Mobile (`< 1024px`):** single-column natural order (eyebrow → statement → portrait → caption → 4 steps → CTAs) without pinning or sticky portrait.
-- Removed: `AETHER`/`YOU` chat bubbles, `ThoughtLine` rail, `IntroPixelPortrait` pixel canvas, `translate3d` portrait shift, `INTRO` outline background + parallax, all entrance/exit animations, and `StarBorder` buttons.
+- **Scroll choreography (Stage 2):** scroll triggers discrete transitions (not scrub) inside a sticky stage totaling `~300vh`. The active wireframe travels diagonally down to the opposite panel while rotating; old edges fade out, new edges draw in, and copy appears in the opposite panel. Timing: `600ms cubic-bezier(0.76, 0, 0.24, 1)` (`ease.bootReveal`), fully reversible on scroll up.
+- **Atmosphere & CTAs (Stage 3):** faint per-part SVG/CSS line patterns (grid, orbit, constellation, concentric circles) at low opacity behind a dark overlay. After `04 Refine`, the two CTAs (`View Projects` `/projects`, `Read Oracle` `#oracle-preview`) enter from left and right toward bottom center.
+- **Content & rules:** no photo, no Three.js (pure calculated 3D→2D SVG projection), colors strictly from design tokens, all copy reused from `Aether/messages/{en,id}.json` (`home.intro.*`; `home.intro.statement` retained for SEO metadata in `page.tsx`/`layout.tsx`).
+- **Accessibility & responsiveness:** content visible by default without relying on `ScrollTrigger`. Mobile (`< 1024px`) stacks to a single column with a compact wireframe above each part's copy.
 
-### Scroll behavior & interaction
+### Stage 1 Implementation Scope
 
-- `HeroIntroBridge` (`refreshPriority: 1`) now disables pin/curtain on mobile (`< 1024px`) and `prefers-reduced-motion: reduce` so Hero and Introduction remain visible in normal document flow, and calls `setLayerSwap` in `onRefresh` on desktop so reloading mid-page never leaves `introSlot` hidden.
-- Single `ScrollTrigger` (`id: 'aether-intro-steps'`, `refreshPriority: -1`, desktop & `no-preference` only) runs from `getBridgeEnd()` to `bottom 50%` of the section to highlight steps `01–04` sequentially (`--color-text-primary` + `--color-accent` marker/index vs `--color-text-muted`).
-- Hover, focus, and tap temporarily activate that step until the next scroll update.
-- No entrance or exit animation; all content is visible by default (no initial `opacity: 0` or transform tied to `ScrollTrigger`).
-- Mobile & `prefers-reduced-motion`: no scroll activation, all steps rendered at `--color-text-primary` without transitions.
-
-### CTAs & i18n
-
-- `View Projects` (`/projects`, primary subtle `--color-accent` tint) and `Read Oracle` (`#oracle-preview`, secondary) rendered as minimalist sharp-corner hairline buttons using `RollingText` and `:focus-visible` `--color-focus-ring`.
-- Localized via `home.intro.*` in `Aether/messages/{en,id}.json` (`header`, `caption`, `steps`, `photo_alt`, `view_projects`, `read_oracle`); `home.intro.statement` is retained for SEO metadata in `page.tsx` and `layout.tsx`. Unused keys (`photo_pending`, `thinking_steps`, `greeting`, `questions`, `outline_bg`, `bubble_ai_label`, `bubble_user_label`, `audio`) removed.
+- Four two-panel parts in normal document flow (`min-height: calc(100dvh - 60px)` each), no sticky stage or `ScrollTrigger`.
+- `WireframeShape` SVG component with self-computed vertices/edges and perspective 3D→2D projection for `cube`, `octahedron`, `dodecahedron`, and `icosahedron`. Static viewing angles in Stage 1; accepts rotation (`rotationX`, `rotationY`, `rotationZ`) and `drawProgress` props prepared for Stage 2.
+- Eyebrow `02 — INTRODUCTION`, large `Instrument Serif` statement (`copy.header`), name and role (`copy.caption`) rendered in part `01`.
+- Static CTAs in part `04` using `RollingText`.
+- Removed portrait photo (`portrait.png`), `intro-assets.ts`, `photo_alt`/`photoAlt`, and previous scroll-step/image logic.
 
 ---
 
