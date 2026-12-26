@@ -9,12 +9,13 @@ export async function Hero() {
       copy={{
         index: t('index'),
         label: t('label'),
-        coord: t('coord'),
         titlePrimary: t('title_primary'),
         titleSecondary: t('title_secondary'),
-        description: t('description'),
+        scrollHint: t('scroll_hint'),
+        customize: t('customize'),
         editor: {
           panelLabel: t('editor.panel_label'),
+          closeAria: t('editor.close_aria'),
           colorLabel: t('editor.color_label'),
           reset: t('editor.reset'),
           resetAria: t('editor.reset_aria'),

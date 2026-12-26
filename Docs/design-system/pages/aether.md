@@ -229,53 +229,40 @@ The order is intentional: identity → context → proof of work → breadth →
 
 ---
 
-## 5. Home / Section 01 — Hero: SVG Particle Cloud
+## 5. Home / Section 01 — Hero: Swiss Modern Poster
 
-**Status:** `[SUPERSEDED 2026-12-20 — HERO VISUAL = TOPOGRAPHY ICON EMBOSS]`
+**Status:** `[SWISS POSTER IMPLEMENTED 2026-12-26 — browser visual verification pending]`
 
-Keputusan user (2026-12-20): particle cloud dihapus. Renderer Canvas partikel
-(`Aether/components/sections/home/hero/ParticleCloudScene.tsx` + CSS module) dihapus dari kode,
-dan kunci copy `home.hero.scene_*` di `Aether/messages/{en,id}.json` ikut dibersihkan.
-Visual hero kini = `Aether/components/motion/background-topography/BgTopography.tsx` dengan
-silhouette icon Aether (`Aether/public/assets/images/hero/aether-icon.svg`) di-emboss ke relief
-terrain lewat prop `shape` (raster alpha → texture bump pada jalur sculpt shader). Kekuatan bump
-mudah dituning lewat konstanta `HERO_SHAPE_STRENGTH` di `HeroView.tsx`; pembentukan icon
-mengikuti intro rise topografi (±2.8s). Warna tetap satu sumber: token `--color-accent-text`
-dikirim runtime ke komponen.
+Hero disusun ulang menjadi poster Swiss modern satu layar (`height: calc(100dvh - 60px)`) di atas
+grid 12 kolom dengan background topografi full-bleed yang diredupkan:
 
-Update layout hero (2026-12-20, disetujui user): hero menjadi **dua panel dalam satu grid
-12 kolom**, dengan background topografi tetap full-bleed di belakang keduanya.
+- **Baris atas (desktop `>= 1024px`):** kiri `"01 — AETHER"` (`data-hero-exit="meta"`), kanan
+  tombol `"Customize"` (`Kustomisasi` di ID) sebagai pemicu overlay panel editor
+  (`data-hero-exit="card"`).
+- **Tengah atas:** `HeroParticleIcon` (Three.js, warna token runtime, state dibagi lewat
+  `ParticleConfigProvider` sehingga tetap tersinkron dengan Contact) tampil besar dan terpusat.
+- **Bawah:** judul `"BEYOND THE"` / `"ORDINARY"` dua baris sangat besar (`TechText` dengan
+  auto-fit internal, `align="center"`, `intro="metrics"`, `fontSize={320}`) sedikit menimpa bagian
+  bawah ikon (`data-hero-exit="title"`). `h1` sr-only tetap `"Beyond the Ordinary"`.
+- **Baris paling bawah:** tagline `"Where Ideas Take Form"` di kiri (`SplitText`,
+  `data-hero-exit="secondary"`), teks penunjuk non-interaktif `"Scroll"` / `"Gulir"` di kanan.
+- **Panel Editor Overlay (`HeroEditorSlot.tsx`):** tertutup secara default, dibuka lewat tombol
+  `"Customize"`, ditutup lewat tombol `X`, toggle `"Customize"`, atau `Escape` (fokus kembali ke
+  tombol). Di `< 1024px` tombol `"Customize"` dan panel editor tidak dirender. Wrapper
+  `.editorOverlay` berada di dalam `[data-hero-exit="card"]` agar ikut keluar saat scroll.
+- **Background:** `BgTopography` tetap penuh di belakang (`data-hero-exit="bg"`) dengan garis
+  diredupkan (`opacity: 0.65`, `glow: 0.42`, `brightness: 0.78`), gradasi gelap `--color-bg-deep`
+  di belakang judul (`.heroBottomFade`, tinggi `58%`), dan `HERO_SHAPE_STRENGTH = 0` agar ikon
+  tidak tampil dua kali.
+- **Mobile (`< 1024px`):** satu kolom berurutan (`01 — AETHER` → ikon partikel → judul dua baris
+  auto-fit tanpa meluap di `360px` → tagline), tanpa tombol `"Customize"`, panel editor, maupun
+  penunjuk `"Scroll"`.
+- **Dihapus:** tombol & logika scroll `Explore Work`, deskripsi panjang, koordinat, `.heroRightFade`,
+  dan key i18n `home.hero.coord` / `home.hero.description`. `HeroIntroBridge.tsx`, `Packages/**`,
+  dan section lain tidak diubah.
 
-- **Panel kiri (kolom 1–5):** meta `01 / AETHER / REALM`, judul TechText "Beyond the Ordinary",
-  serif italic "Where Ideas Take Form", deskripsi split-text, dan CTA "Explore Work" sebagai
-  penutup kolom. Konten rata tengah secara vertikal terhadap hero. Kotak bergaris pada tagline
-  dan CTA melayang tengah-bawah dihapus. CTA memakai komponen kit
-  `Aether/components/ui/scan-button` (`ScanGridButton`: bracket sudut + scanline hover,
-  warna token internal komponen) — bukan pill custom. Skala tipografi panel kiri dinaikkan
-  agar kolom terasa penuh: meta ±0.75–0.875rem, TechText 108px, serif clamp ±1.9–2.9rem,
-  deskripsi clamp ±1–1.125rem. Koordinat meta dipindah ke baris meta panel kiri
-  (`margin-left: auto`, ujung kanan selebar judul). SplitText hanya dirender sekali setelah intro selesai
-  (`revealStarted`) — tanpa remount lewat pergantian `key`, sehingga animasi masuk teks tidak
-  jalan dua kali. Klik CTA memicu scroll lambat ease-in (rAF ±1.6s) ke section berikutnya;
-  `prefers-reduced-motion` melompat instan.
-- **Panel kanan (kolom 6–12):** area scene untuk icon topografi. Posisi icon dihitung relatif
-  panel kanan lewat prop `shapeAnchor` `BgTopography` (NDC dari rect area scene → ray kamera →
-  ground), bukan offset kamera viewport. Di bawah area scene dipasang **icon particle WebGL**
-  (`HeroParticleIcon.tsx`, Three.js `three@0.187`, model mengikuti generator particle-cloud
-  referensi): ikon SVG dirasterisasi ke canvas 560px lalu disampling **lattice grid seragam**
-  (step 4px, alpha > 90) sehingga partikel berpola rapat dan tajam — bukan sampling acak
-  terbobot. World plane lebar 9, kedalaman z ±0.425; `PointsMaterial` size 0.085
-  (sizeAttenuation) warna token runtime `--color-text-primary`. Dinamika **pegas-velocity**
-  (spring 0.065, damping 0.84) menuju target; idle `sin(t*1.8+tx)*0.12` pada z; **repulsion**
-  sebagai impuls velocity radius 1.6 dari pointer yang di-unproject ke plane icon; parallax
-  kamera kecil dari pointer (OrbitControls sengaja tidak dipakai agar scroll hero bebas).
-  Intro: partikel berangkat tersebar radius ±5.5–11 lalu ditarik pegas membentuk siluet.
-  Kamera fov 48 auto-fit aspect container; DPR cap 2; loop berhenti offscreen/tab hidden;
-  dispose penuh. `prefers-reduced-motion` render posisi target statis. Elemen ini target
-  kustomisasi panel editor nanti. Komponen ASCII grid (`HeroAsciiIcon*`) sudah dihapus.
-- **Gradasi panel kanan:** overlay gelap-ke-transparan dari tepi kanan hero
-  (`.heroRightFade`, z-index di atas background, di bawah konten) supaya icon particle dan panel
-  editor lebih terbaca di atas relief topografi.
+Catatan sebelumnya (2026-12-20, dua-panel + emboss topografi) digantikan oleh tata letak poster
+di atas. Detail particle editor tetap berlaku:
 - **Particle Editor Panel (`HeroEditorSlot.tsx`, update 2026-12-21):** menggantikan placeholder
   di kanan bawah panel kanan. Tetap memakai renderer **Three.js** (`HeroParticleIcon.tsx`) dengan
   single-pass `ShaderMaterial` bergaya **constellation / rasi bintang** (3.766 titik maks:

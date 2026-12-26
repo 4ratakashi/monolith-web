@@ -12,12 +12,13 @@
     "hero": {
       "index": "01",
       "label": "AETHER",
-      "coord": "06.2088° S / 106.8456° E",
       "title_primary": "Beyond the Ordinary",
       "title_secondary": "Where Ideas Take Form",
-      "description": "An exploration of technology, design, and visual expression — transformed into meaningful digital experiences.",
+      "scroll_hint": "Scroll",
+      "customize": "Customize",
       "editor": {
         "panel_label": "Particle editor",
+        "close_aria": "Close particle editor",
         "color_label": "Color",
         "reset": "Reset",
         "reset_aria": "Reset particle settings to defaults",

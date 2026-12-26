@@ -1,7 +1,7 @@
 'use client';
 
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
-import { AlertCircle, Check, Copy, Download, RotateCcw } from 'lucide-react';
+import { AlertCircle, Check, Copy, Download, RotateCcw, X } from 'lucide-react';
 import {
   DEFAULT_PARTICLE_CONFIG,
   PARTICLE_LIMITS,
@@ -13,6 +13,7 @@ import styles from './HeroEditorSlot.module.css';
 
 export interface HeroEditorCopy {
   panelLabel: string;
+  closeAria: string;
   colorLabel: string;
   reset: string;
   resetAria: string;
@@ -48,12 +49,14 @@ export function HeroEditorSlot({
   copy,
   onChange,
   onReset,
+  onClose,
 }: {
   active?: boolean;
   config: ParticleConfig;
   copy: HeroEditorCopy;
   onChange: (patch: Partial<ParticleConfig>) => void;
   onReset: () => void;
+  onClose?: () => void;
 }) {
   const [hasEntered, setHasEntered] = useState(active);
   const [copyState, setCopyState] = useState<CopyState>('idle');
@@ -180,20 +183,33 @@ export function HeroEditorSlot({
           </div>
         </div>
 
-        <button
-          type="button"
-          className={styles.resetButton}
-          onClick={handleReset}
-          disabled={isDefault}
-          aria-label={copy.resetAria}
-        >
-          <RotateCcw
-            key={resetTick}
-            className={resetTick > 0 ? `${styles.resetIcon} ${styles.resetSpin}` : styles.resetIcon}
-            aria-hidden="true"
-          />
-          <span>{copy.reset}</span>
-        </button>
+        <div className={styles.headerActions}>
+          <button
+            type="button"
+            className={styles.resetButton}
+            onClick={handleReset}
+            disabled={isDefault}
+            aria-label={copy.resetAria}
+          >
+            <RotateCcw
+              key={resetTick}
+              className={resetTick > 0 ? `${styles.resetIcon} ${styles.resetSpin}` : styles.resetIcon}
+              aria-hidden="true"
+            />
+            <span>{copy.reset}</span>
+          </button>
+
+          {onClose ? (
+            <button
+              type="button"
+              className={styles.closeButton}
+              onClick={onClose}
+              aria-label={copy.closeAria}
+            >
+              <X className={styles.actionIcon} aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
       </div>
 
       <div className={styles.colorRow}>

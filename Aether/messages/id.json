@@ -12,12 +12,13 @@
     "hero": {
       "index": "01",
       "label": "AETHER",
-      "coord": "06.2088° S / 106.8456° E",
       "title_primary": "Beyond the Ordinary",
       "title_secondary": "Where Ideas Take Form",
-      "description": "Eksplorasi teknologi, desain, dan ekspresi visual — diwujudkan menjadi pengalaman digital yang bermakna.",
+      "scroll_hint": "Gulir",
+      "customize": "Kustomisasi",
       "editor": {
         "panel_label": "Editor partikel",
+        "close_aria": "Tutup editor partikel",
         "color_label": "Warna",
         "reset": "Reset",
         "reset_aria": "Kembalikan pengaturan partikel ke awal",
