@@ -2,6 +2,7 @@ export { AtlasLogoFull, AtlasLogoIcon } from "./logos/AtlasLogo";
 export { AetherLogoFull, AetherLogoIcon } from "./logos/AetherLogo";
 export { SidebarTooltip } from "./Tooltip/SidebarTooltip";
 export { Navbar } from "./Navbar/Navbar";
+export { MegaMenuPanel } from "./Navbar/MegaMenuPanel";
 export { Card } from "./Card/Card";
 export type { CardProps } from "./Card/Card";
 export { Input, Textarea } from "./Input/Input";
@@ -26,6 +27,8 @@ export type {
   NavItem,
   NavLinkItem,
   NavDropdownItemData,
+  NavMegaMenuItemData,
+  MegaMenuPanelProps,
   DropdownMenuItem,
   SocialItem,
   LanguageOption,

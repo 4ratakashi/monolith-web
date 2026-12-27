@@ -42,6 +42,19 @@ Tag Footer (pills, sama styling Tag Pills Aether)
 Artikel sudah halaman penuh — cukup kompresi bento untuk metadata bar; code
 block horizontal-scroll terkontrol di dalam `<pre>`.
 
+## Navbar & Mega Menu
+
+Oracle tetap memakai `Navbar` dari `@kairoshi/ui` (`Packages/ui/src/Navbar/**`, kembali *locked* pasca task) **tanpa** animasi hover `RollingText` dan **tanpa** penciutan hamburger saat scroll.
+
+- Item `Articles` memakai `NavMegaMenuItemData` (`type: "mega"`) yang merender `MegaMenuPanel` selebar `max-width: 1440px`, 3 kolom dipisah hairline `1px solid var(--color-border)`, sudut tajam, warna dari token.
+  - Kolom 1: card artikel terbaru (`getPosts({ limit: 1, sortBy: 'publishedAt', sortOrder: 'desc' })` → `/articles/[slug]`).
+  - Kolom 2: card series terbaru (`getSeries({ limit: 1, sortBy: 'createdAt', sortOrder: 'desc' })` → `/series/[slug]`).
+  - Kolom 3: tautan `View All Articles` (`/articles`) dan indeks topik dari `getTags()` (`/articles?tags=[slug]`).
+- Perilaku: slide atas→bawah memakai `transform` + `clip-path` (bukan `height`), latar diredupkan, buka saat hover (`150ms`) atau keyboard tanpa celah hover; tutup dengan `Escape`, klik luar, fokus keluar, atau `scroll`. `prefers-reduced-motion: reduce` langsung tampil statis.
+- Di drawer mobile (`< 960px`), item `Articles` menjadi accordion ringkas dari `mobileContent`.
+- Data dikirim dari Server Component `Oracle/app/layout.tsx` melalui prop `megaMenuData?: OracleMegaMenuData` pada `BlogNavbar` (menggunakan `Promise.allSettled` sehingga kegagalan API menampilkan fallback aman).
+- Item `Home`, dropdown `Series`, `About`, pemilih bahasa, sosial, logo, dan `GridLine` bawah tidak berubah.
+
 ## Bahasa
 
 Single-language. Field `language` per artikel akan ditambahkan (TODO #8).

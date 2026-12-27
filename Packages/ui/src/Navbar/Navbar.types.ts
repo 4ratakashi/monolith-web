@@ -22,7 +22,26 @@ export interface NavDropdownItemData {
   viewAllLabel?: string;
 }
 
-export type NavItem = NavLinkItem | NavDropdownItemData;
+export interface NavMegaMenuItemData {
+  type: "mega";
+  label: string;
+  href?: string;
+  columns: [React.ReactNode, React.ReactNode, React.ReactNode];
+  mobileContent?: React.ReactNode;
+}
+
+export interface MegaMenuPanelProps {
+  id?: string;
+  isOpen: boolean;
+  onClose: () => void;
+  columns: [React.ReactNode, React.ReactNode, React.ReactNode];
+  ariaLabel: string;
+  topOffset?: string;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
+}
+
+export type NavItem = NavLinkItem | NavDropdownItemData | NavMegaMenuItemData;
 
 export interface SocialItem {
   label: string;

@@ -95,6 +95,33 @@ export function NavbarMobileMenu({
                     );
                   }
 
+                  if (item.type === "mega") {
+                    const isExpanded = openDropdownLabel === item.label;
+                    return (
+                      <div key={item.label} className={styles.dropdownGroup}>
+                        <button
+                          type="button"
+                          className={`${styles.navListItem} ${styles.dropdownTrigger} font-zzz`}
+                          aria-expanded={isExpanded}
+                          onClick={() =>
+                            setOpenDropdownLabel(isExpanded ? null : item.label)
+                          }
+                        >
+                          <span>{item.label}</span>
+                          <ChevronDown
+                            size={18}
+                            className={`${styles.chevron} ${isExpanded ? styles.chevronOpen : ""}`}
+                          />
+                        </button>
+                        {isExpanded && item.mobileContent && (
+                          <div className={styles.dropdownContent} onClick={onClose}>
+                            {item.mobileContent}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
+
                   const isExpanded = openDropdownLabel === item.label;
 
                   return (

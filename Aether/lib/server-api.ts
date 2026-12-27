@@ -67,6 +67,13 @@ export function getFeaturedProjects(limit = 4): Promise<FetchResult<ServerProjec
   );
 }
 
+export function getLatestProjects(limit = 2): Promise<FetchResult<ServerProject[]>> {
+  return fetchJson<ServerProject[]>(
+    `/projects?page=1&limit=${limit}&sortBy=publishedAt&sortOrder=desc`,
+    'projects'
+  );
+}
+
 export function getLatestOraclePosts(limit = 3): Promise<FetchResult<OraclePostPreview[]>> {
   return fetchJson<OraclePostPreview[]>(
     `/posts?page=1&limit=${limit}&sortBy=publishedAt&sortOrder=desc`,

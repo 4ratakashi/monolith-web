@@ -120,15 +120,20 @@ Do not introduce another font family without a separate design decision. Maintai
 
 ### 3.1 Navbar
 
-**Current state (2026-12-26):** Aether memakai navbar lokal khusus Aether (`AetherNavbarClient`) tanpa menyentuh `Packages/ui/src/Navbar/**` (Oracle tetap memakai `@kairoshi/ui` `Navbar` default).
+**Current state (2026-12-26):** Aether memakai navbar lokal khusus Aether (`AetherNavbarClient`) dengan kerangka mega menu bersama `MegaMenuPanel` dari `@kairoshi/ui` (`Packages/ui/src/Navbar/**`, kembali *locked* pasca task).
 
 - Sticky `60px` full-width (`width: 100%`), tanpa garis grid vertikal internal (hanya hairline bawah `var(--color-border)`).
-- Komposisi awal (desktop): logo kiri, menu tengah (`HOME`, dropdown `PROJECTS`, `LABS`, `PROFILE`, `GET IN TOUCH`), tombol translate (`EN`/`ID`) dan ikon GitHub di kanan.
-- **Scroll → Hamburger (desktop & mobile):** saat `scrollY > 80px` (atau layar `< 1024px`), menu teks melipat keluar dan tombol hamburger tampil.
-- **Staggered Menu drawer:** 3 blok container berlapis (`--color-bg-deep`, `--color-accent`, `--color-bg-surface`) meluncur bergiliran (`cubic-bezier(0.76, 0, 0.24, 1)`) dari kanan dan menumpuk dengan offset kedalaman; `Projects` langsung menampilkan sub-link `Development` & `Design`.
-- Aksesibilitas & fallback: `Escape` menutup dan mengembalikan fokus ke tombol hamburger, klik backdrop menutup, `inert` saat tertutup, `prefers-reduced-motion: reduce` langsung tampil statis.
+- Komposisi awal (desktop): logo kiri, menu tengah (`HOME`, mega menu `PROJECTS`, `LABS`, `PROFILE`, `GET IN TOUCH`) memakai animasi hover `RollingText` (di-import langsung dari `Aether/components/typography/rolling-text/RollingText.tsx`), tombol translate (`EN`/`ID`) dan ikon GitHub di kanan.
+- **Mega Menu `Projects`:** memakai `MegaMenuPanel` selebar `max-width: 1440px`, 3 kolom dipisah hairline `1px solid var(--color-border)`, sudut tajam, warna dari token. Slide atas→bawah memakai `transform` + `clip-path` (tanpa `height`), latar halaman diredupkan, `prefers-reduced-motion: reduce` langsung tampil statis. Buka saat hover (`150ms`) atau keyboard tanpa celah hover; tutup dengan `Escape` (fokus balik ke trigger), klik luar, fokus keluar, `scroll`, atau saat navbar menciut ke hamburger.
+  - Kolom 1: Card **Development** (project terbaru dari `getLatestProjects(2)` via `server-api.ts`, tautan ke `/projects/development`).
+  - Kolom 2: Card **Creativity** (project ke-2 bila tersedia atau tampilan cadangan sampai API `/projects` memiliki field `category`, tautan ke `/projects/design`).
+  - Kolom 3: tautan `View Archive` (`/projects`) dan daftar disiplin `Developer`, `3D`, `Illustration`, `Graphic Design` (teks biasa).
+  - Props `MegaMenuPanel`: `{ id, isOpen, onClose, columns, ariaLabel, topOffset, onMouseEnter, onMouseLeave }`.
+- **Scroll → Hamburger (desktop & mobile):** saat `scrollY > 80px` (atau layar `< 1024px`), menu teks melipat keluar, mega menu tertutup otomatis, dan tombol hamburger tampil.
+- **Staggered Menu drawer:** 3 blok container berlapis (`--color-bg-deep`, `--color-accent`, `--color-bg-surface`) meluncur bergiliran (`cubic-bezier(0.76, 0, 0.24, 1)`) dari kanan dan menumpuk dengan offset kedalaman; `Projects` tampil sebagai **accordion ringkas** berisi tautan `Development`, `Design`, `View Archive`, dan teks disiplin.
+- Aksesibilitas & fallback: `Escape` menutup dan mengembalikan fokus ke tombol hamburger/trigger, klik backdrop menutup, `inert` saat tertutup, `prefers-reduced-motion: reduce` langsung tampil statis.
 
-**Files:** `Aether/components/layout/navbar/{Navbar.tsx,NavbarClient.tsx,Navbar.module.css}`.
+**Files:** `Aether/components/layout/navbar/{Navbar.tsx,NavbarClient.tsx,Navbar.module.css}`, `Aether/lib/server-api.ts`.
 
 ### 3.2 Global interaction layer
 

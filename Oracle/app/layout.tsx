@@ -1,13 +1,56 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { IBM_Plex_Mono } from "next/font/google";
-import { BlogNavbar } from "@/components/layout/Navbar";
+import { BlogNavbar, type OracleMegaMenuData } from "@/components/layout/Navbar";
 import { BlogFooter } from "@/components/layout/Footer";
 import { VisitTracker } from "@/components/analytics/VisitTracker";
 import { AnimationProvider } from "@/components/layout/AnimationProvider";
 import { LanguageProvider } from "@/components/providers/LanguageProvider";
+import { getPosts, getTags } from "@/lib/api/posts";
+import { getSeries } from "@/lib/api/series";
 import { UI_COLOR_FALLBACKS } from "@/lib/design/tokens";
 import "../styles/globals.css";
+
+async function getOracleMegaMenuData(): Promise<OracleMegaMenuData> {
+  const [postResult, seriesResult, tagsResult] = await Promise.allSettled([
+    getPosts({ limit: 1, sortBy: "publishedAt", sortOrder: "desc" }),
+    getSeries({ limit: 1, sortBy: "createdAt", sortOrder: "desc" }),
+    getTags(),
+  ]);
+
+  const latestPost =
+    postResult.status === "fulfilled" ? postResult.value.data?.[0] ?? null : null;
+  const latestSeries =
+    seriesResult.status === "fulfilled" ? seriesResult.value.data?.[0] ?? null : null;
+  const tags =
+    tagsResult.status === "fulfilled" ? (tagsResult.value.data ?? []).slice(0, 8) : [];
+
+  return {
+    latestArticle: latestPost
+      ? {
+          title: latestPost.title,
+          slug: latestPost.slug,
+          excerpt: latestPost.excerpt,
+          coverImage: latestPost.coverImage,
+          readTime: latestPost.readTime,
+        }
+      : null,
+    latestSeries: latestSeries
+      ? {
+          title: latestSeries.title,
+          slug: latestSeries.slug,
+          description: latestSeries.description,
+          coverImage: latestSeries.coverImage,
+          totalPosts: latestSeries.totalPosts,
+        }
+      : null,
+    topics: tags.map((tag) => ({
+      slug: tag.slug,
+      label: tag.label,
+      count: tag.count,
+    })),
+  };
+}
 
 // ── Font Loaders ──────────────────────────────────────────────────────────────
 
@@ -76,7 +119,13 @@ export const viewport: Viewport = {
 
 // ── Root Layout ───────────────────────────────────────────────────────────────
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const megaMenuData = await getOracleMegaMenuData();
+
   return (
     <html
       lang="id"
@@ -86,7 +135,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <LanguageProvider defaultLocale="id">
           <VisitTracker site="ORACLE" />
-          <BlogNavbar />
+          <BlogNavbar megaMenuData={megaMenuData} />
           <main>
             <AnimationProvider>{children}</AnimationProvider>
           </main>

@@ -1,16 +1,45 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { AetherNavbarClient } from "./NavbarClient";
+import { getLatestProjects } from "@/lib/server-api";
+import { AetherNavbarClient, type MegaProjectCardData } from "./NavbarClient";
+
+function toCardData(
+  project: {
+    title: string;
+    description: string;
+    thumbnail: string | null;
+    techStack: string[];
+    publishedAt: string | null;
+    createdAt: string;
+  } | null,
+): MegaProjectCardData | null {
+  if (!project) return null;
+  return {
+    title: project.title,
+    description: project.description,
+    thumbnail: project.thumbnail,
+    meta: project.techStack.slice(0, 2).join(" · ") || null,
+    date: project.publishedAt ?? project.createdAt,
+  };
+}
 
 export async function AetherNavbar() {
-  const [tNav, tProjects, locale] = await Promise.all([
+  const [tNav, tProjects, locale, latestResult] = await Promise.all([
     getTranslations("nav"),
     getTranslations("projects"),
     getLocale(),
+    getLatestProjects(2),
   ]);
+
+  const projects = latestResult.status === "ok" ? latestResult.data : [];
+  const developmentProject = toCardData(projects[0] ?? null);
+  const creativityProject = toCardData(projects[1] ?? null);
 
   return (
     <AetherNavbarClient
       locale={locale}
+      developmentProject={developmentProject}
+      creativityProject={creativityProject}
+      projectsFetchFailed={latestResult.status === "error"}
       copy={{
         home: tNav("home"),
         projects: tNav("projects"),

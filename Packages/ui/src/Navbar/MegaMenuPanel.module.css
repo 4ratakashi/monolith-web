@@ -1,0 +1,104 @@
+/* Mega menu panel shared across Aether and Oracle — sharp corners, tokens only */
+.root {
+  --mega-ease: cubic-bezier(0.76, 0, 0.24, 1);
+  --mega-exit: cubic-bezier(0.4, 0, 1, 1);
+  position: fixed;
+  top: var(--mega-top, 60px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 95;
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s linear 0.34s;
+}
+
+.root[data-open='true'] {
+  pointer-events: auto;
+  visibility: visible;
+  transition: visibility 0s linear 0s;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--color-bg-deep) 64%, transparent);
+  opacity: 0;
+  transition: opacity 0.24s var(--mega-exit);
+}
+
+.root[data-open='true'] .scrim {
+  opacity: 1;
+  transition: opacity 0.32s var(--mega-ease);
+}
+
+.panelOuter {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  background-color: var(--color-bg-canvas);
+  border-bottom: 1px solid var(--color-border);
+  transform: translate3d(0, -10px, 0);
+  clip-path: inset(0 0 100% 0);
+  opacity: 0;
+  transition:
+    transform 0.24s var(--mega-exit),
+    clip-path 0.24s var(--mega-exit),
+    opacity 0.2s var(--mega-exit);
+  will-change: transform, clip-path, opacity;
+}
+
+.root[data-open='true'] .panelOuter {
+  transform: translate3d(0, 0, 0);
+  clip-path: inset(0 0 0 0);
+  opacity: 1;
+  transition:
+    transform 0.36s var(--mega-ease),
+    clip-path 0.36s var(--mega-ease),
+    opacity 0.24s var(--mega-ease);
+}
+
+.rail {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  border-inline: 1px solid var(--color-border);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background-color: var(--color-bg-canvas);
+}
+
+.column {
+  min-width: 0;
+  padding: 1.5rem;
+}
+
+.column + .column {
+  border-left: 1px solid var(--color-border);
+}
+
+@media (max-width: 1024px) {
+  .column {
+    padding: 1.25rem;
+  }
+}
+
+@media (max-width: 960px) {
+  .root {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .scrim,
+  .panelOuter {
+    transition: none;
+    will-change: auto;
+  }
+
+  .panelOuter {
+    transform: none;
+    clip-path: none;
+  }
+}

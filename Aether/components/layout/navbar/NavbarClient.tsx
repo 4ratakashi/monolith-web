@@ -1,14 +1,26 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Code2, Github, Globe, Menu, Palette, X } from "lucide-react";
-import { AetherLogoFull, AetherLogoIcon } from "@kairoshi/ui";
+import { ArrowUpRight, ChevronDown, Code2, Github, Globe, Menu, Palette, X } from "lucide-react";
+import { AetherLogoFull, AetherLogoIcon, MegaMenuPanel } from "@kairoshi/ui";
+import { RollingText } from "@/components/typography/rolling-text/RollingText";
 import styles from "./Navbar.module.css";
 
 const SCROLL_COLLAPSE_Y = 80;
+const MEGA_HOVER_OPEN_DELAY_MS = 150;
+const MEGA_HOVER_CLOSE_DELAY_MS = 120;
 const GITHUB_URL = "https://github.com/4ratakashi";
 const DRAWER_ID = "aether-staggered-menu";
+const DISCIPLINES = ["Developer", "3D", "Illustration", "Graphic Design"] as const;
+
+export interface MegaProjectCardData {
+  title: string;
+  description: string;
+  thumbnail: string | null;
+  meta: string | null;
+  date: string;
+}
 
 export interface AetherNavbarCopy {
   home: string;
@@ -25,27 +37,125 @@ export interface AetherNavbarCopy {
   closeMenu: string;
 }
 
+interface AetherNavbarClientProps {
+  copy: AetherNavbarCopy;
+  locale: string;
+  developmentProject: MegaProjectCardData | null;
+  creativityProject: MegaProjectCardData | null;
+  projectsFetchFailed?: boolean;
+}
+
+function ProjectMegaCard({
+  href,
+  eyebrow,
+  fallbackDesc,
+  project,
+  emptyLabel,
+  onNavigate,
+  icon: Icon,
+}: {
+  href: string;
+  eyebrow: string;
+  fallbackDesc: string;
+  project: MegaProjectCardData | null;
+  emptyLabel: string;
+  onNavigate: () => void;
+  icon: typeof Code2;
+}) {
+  return (
+    <Link href={href} className={styles.megaCard} onClick={onNavigate}>
+      <div className={styles.megaCardHeader}>
+        <span className={styles.megaEyebrow}>
+          <Icon size={13} aria-hidden="true" />
+          <span>{eyebrow}</span>
+        </span>
+        <ArrowUpRight size={14} className={styles.megaArrow} aria-hidden="true" />
+      </div>
+
+      {project?.thumbnail ? (
+        <div className={styles.megaThumbWrap}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={project.thumbnail} alt={project.title} className={styles.megaThumb} />
+        </div>
+      ) : null}
+
+      <div className={styles.megaCardBody}>
+        <p className={styles.megaCardTitle}>{project ? project.title : emptyLabel}</p>
+        <p className={styles.megaCardDesc}>{project ? project.description : fallbackDesc}</p>
+      </div>
+
+      {project?.meta ? <span className={styles.megaCardMeta}>{project.meta}</span> : null}
+    </Link>
+  );
+}
+
 export function AetherNavbarClient({
   copy,
   locale,
-}: {
-  copy: AetherNavbarCopy;
-  locale: string;
-}) {
+  developmentProject,
+  creativityProject,
+  projectsFetchFailed = false,
+}: AetherNavbarClientProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProjectsOpen, setIsProjectsOpen] = useState(false);
+  const [isMobileProjectsOpen, setIsMobileProjectsOpen] = useState(false);
   const [activeLang, setActiveLang] = useState(locale.toUpperCase());
 
+  const headerRef = useRef<HTMLElement>(null);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
-  const projectsRef = useRef<HTMLDivElement>(null);
+  const projectsTriggerRef = useRef<HTMLButtonElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const megaOpenTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const megaCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const megaPanelId = useId();
+
+  const clearMegaTimers = useCallback(() => {
+    if (megaOpenTimerRef.current) {
+      clearTimeout(megaOpenTimerRef.current);
+      megaOpenTimerRef.current = null;
+    }
+    if (megaCloseTimerRef.current) {
+      clearTimeout(megaCloseTimerRef.current);
+      megaCloseTimerRef.current = null;
+    }
+  }, []);
+
+  const closeProjects = useCallback(
+    (returnFocus = false) => {
+      clearMegaTimers();
+      setIsProjectsOpen(false);
+      if (returnFocus) {
+        projectsTriggerRef.current?.focus();
+      }
+    },
+    [clearMegaTimers],
+  );
+
+  const scheduleProjectsOpen = () => {
+    if (isScrolled) return;
+    clearMegaTimers();
+    if (isProjectsOpen) return;
+    megaOpenTimerRef.current = setTimeout(() => {
+      setIsProjectsOpen(true);
+    }, MEGA_HOVER_OPEN_DELAY_MS);
+  };
+
+  const scheduleProjectsClose = () => {
+    clearMegaTimers();
+    megaCloseTimerRef.current = setTimeout(() => {
+      setIsProjectsOpen(false);
+    }, MEGA_HOVER_CLOSE_DELAY_MS);
+  };
 
   useEffect(() => {
     const syncScroll = () => {
       const scrolled = window.scrollY > SCROLL_COLLAPSE_Y;
       setIsScrolled(scrolled);
-      if (scrolled) setIsProjectsOpen(false);
+      if (scrolled) {
+        clearMegaTimers();
+        setIsProjectsOpen(false);
+      }
     };
     syncScroll();
     window.addEventListener("scroll", syncScroll, { passive: true });
@@ -53,25 +163,25 @@ export function AetherNavbarClient({
   }, []);
 
   useEffect(() => {
-    if (!isProjectsOpen) return;
-    const onPointerDown = (event: MouseEvent) => {
-      if (!projectsRef.current?.contains(event.target as Node)) {
-        setIsProjectsOpen(false);
-      }
-    };
+    if (!isProjectsOpen) return undefined;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsProjectsOpen(false);
+      if (event.key === "Escape") closeProjects(true);
     };
-    document.addEventListener("mousedown", onPointerDown);
+    const onScroll = () => closeProjects(false);
     window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      document.removeEventListener("mousedown", onPointerDown);
       window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("scroll", onScroll);
     };
-  }, [isProjectsOpen]);
+  }, [isProjectsOpen, closeProjects]);
 
   useEffect(() => {
-    if (!isMenuOpen) return;
+    return () => clearMegaTimers();
+  }, [clearMegaTimers]);
+
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
     closeBtnRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -85,6 +195,7 @@ export function AetherNavbarClient({
 
   const handleCloseMenu = () => {
     setIsMenuOpen(false);
+    setIsMobileProjectsOpen(false);
     hamburgerRef.current?.focus();
   };
 
@@ -92,19 +203,25 @@ export function AetherNavbarClient({
     setActiveLang((prev) => (prev === "EN" ? "ID" : "EN"));
   };
 
+  const emptyDevLabel = projectsFetchFailed
+    ? activeLang === "ID"
+      ? "Data proyek belum tersedia"
+      : "Project data unavailable"
+    : activeLang === "ID"
+      ? "Belum ada proyek development"
+      : "No development projects yet";
+
+  const emptyDesignLabel = projectsFetchFailed
+    ? activeLang === "ID"
+      ? "Data proyek belum tersedia"
+      : "Project data unavailable"
+    : activeLang === "ID"
+      ? "Belum ada proyek kategori design"
+      : "No design category data yet";
+
   const projectLinks = [
-    {
-      title: copy.developmentLabel,
-      description: copy.developmentDesc,
-      href: "/projects/development",
-      icon: Code2,
-    },
-    {
-      title: copy.designLabel,
-      description: copy.designDesc,
-      href: "/projects/design",
-      icon: Palette,
-    },
+    { title: copy.developmentLabel, href: "/projects/development" },
+    { title: copy.designLabel, href: "/projects/design" },
   ];
 
   const mainLinks = [
@@ -114,11 +231,58 @@ export function AetherNavbarClient({
     { label: copy.contact, href: "/contact" },
   ];
 
+  const megaColumns: [React.ReactNode, React.ReactNode, React.ReactNode] = [
+    <ProjectMegaCard
+      key="development"
+      href="/projects/development"
+      eyebrow={copy.developmentLabel}
+      fallbackDesc={copy.developmentDesc}
+      project={developmentProject}
+      emptyLabel={emptyDevLabel}
+      icon={Code2}
+      onNavigate={() => closeProjects(false)}
+    />,
+    <ProjectMegaCard
+      key="creativity"
+      href="/projects/design"
+      eyebrow="Creativity"
+      fallbackDesc={copy.designDesc}
+      project={creativityProject}
+      emptyLabel={emptyDesignLabel}
+      icon={Palette}
+      onNavigate={() => closeProjects(false)}
+    />,
+    <div key="index" className={styles.megaIndexCol}>
+      <Link href="/projects" className={styles.megaViewAll} onClick={() => closeProjects(false)}>
+        <RollingText text={copy.viewArchive} />
+        <ArrowUpRight size={14} aria-hidden="true" />
+      </Link>
+
+      <div className={styles.megaDisciplines}>
+        <span className={styles.megaEyebrow}>Disciplines</span>
+        <ul className={styles.megaDisciplineList}>
+          {DISCIPLINES.map((discipline) => (
+            <li key={discipline} className={styles.megaDisciplineItem}>
+              {discipline}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>,
+  ];
+
   return (
     <>
       <header
+        ref={headerRef}
         className={styles.header}
         data-scrolled={isScrolled ? "true" : "false"}
+        onBlurCapture={(event) => {
+          if (!isProjectsOpen) return;
+          const nextTarget = event.relatedTarget as Node | null;
+          if (nextTarget && headerRef.current?.contains(nextTarget)) return;
+          closeProjects(false);
+        }}
       >
         <div className={styles.bar}>
           <Link href="/" className={styles.logoLink} aria-label="AETHER Home">
@@ -132,18 +296,27 @@ export function AetherNavbarClient({
             inert={isScrolled || undefined}
           >
             <Link href="/" className={styles.navLink}>
-              {copy.home}
+              <RollingText text={copy.home} />
             </Link>
 
-            <div className={styles.dropdownWrap} ref={projectsRef}>
+            <div
+              className={styles.dropdownWrap}
+              onMouseEnter={scheduleProjectsOpen}
+              onMouseLeave={scheduleProjectsClose}
+            >
               <button
+                ref={projectsTriggerRef}
                 type="button"
                 className={styles.navButton}
                 aria-expanded={isProjectsOpen}
-                aria-haspopup="menu"
-                onClick={() => setIsProjectsOpen((open) => !open)}
+                aria-controls={megaPanelId}
+                aria-haspopup="true"
+                onClick={() => {
+                  clearMegaTimers();
+                  setIsProjectsOpen((open) => !open);
+                }}
               >
-                <span>{copy.projects}</span>
+                <RollingText text={copy.projects} />
                 <ChevronDown
                   size={14}
                   className={styles.chevron}
@@ -151,47 +324,16 @@ export function AetherNavbarClient({
                   aria-hidden="true"
                 />
               </button>
-
-              {isProjectsOpen ? (
-                <div className={styles.dropdownPanel} role="menu">
-                  {projectLinks.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        className={styles.dropdownItem}
-                        role="menuitem"
-                        onClick={() => setIsProjectsOpen(false)}
-                      >
-                        <Icon size={16} className={styles.dropdownIcon} aria-hidden="true" />
-                        <span className={styles.dropdownText}>
-                          <span className={styles.dropdownTitle}>{item.title}</span>
-                          <span className={styles.dropdownDesc}>{item.description}</span>
-                        </span>
-                      </Link>
-                    );
-                  })}
-                  <Link
-                    href="/projects"
-                    className={styles.dropdownFooter}
-                    role="menuitem"
-                    onClick={() => setIsProjectsOpen(false)}
-                  >
-                    {copy.viewArchive}
-                  </Link>
-                </div>
-              ) : null}
             </div>
 
             <Link href="/labs" className={styles.navLink}>
-              {copy.labs}
+              <RollingText text={copy.labs} />
             </Link>
             <Link href="/about" className={styles.navLink}>
-              {copy.about}
+              <RollingText text={copy.about} />
             </Link>
             <Link href="/contact" className={styles.navLink}>
-              {copy.contact}
+              <RollingText text={copy.contact} />
             </Link>
           </nav>
 
@@ -229,6 +371,17 @@ export function AetherNavbarClient({
             </button>
           </div>
         </div>
+
+        <MegaMenuPanel
+          id={megaPanelId}
+          isOpen={isProjectsOpen && !isScrolled}
+          onClose={() => closeProjects(false)}
+          columns={megaColumns}
+          ariaLabel={`${copy.projects} menu`}
+          topOffset="60px"
+          onMouseEnter={clearMegaTimers}
+          onMouseLeave={scheduleProjectsClose}
+        />
       </header>
 
       <div
@@ -247,7 +400,12 @@ export function AetherNavbarClient({
           <div className={`${styles.stackLayer} ${styles.layerBack}`} aria-hidden="true" />
           <div className={`${styles.stackLayer} ${styles.layerAccent}`} aria-hidden="true" />
 
-          <div className={`${styles.stackLayer} ${styles.layerFront}`} role="dialog" aria-modal="true" aria-label="Navigation menu">
+          <div
+            className={`${styles.stackLayer} ${styles.layerFront}`}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation menu"
+          >
             <div className={styles.drawerHeader}>
               <Link
                 href="/"
@@ -276,21 +434,46 @@ export function AetherNavbarClient({
               </div>
 
               <div className={styles.drawerItem} data-stagger="1">
-                <Link href="/projects" className={styles.drawerLink} onClick={handleCloseMenu}>
-                  {copy.projects}
-                </Link>
-                <div className={styles.drawerSubLinks}>
-                  {projectLinks.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={styles.drawerSubLink}
-                      onClick={handleCloseMenu}
-                    >
-                      {item.title}
-                    </Link>
-                  ))}
-                </div>
+                <button
+                  type="button"
+                  className={styles.drawerAccordionTrigger}
+                  aria-expanded={isMobileProjectsOpen}
+                  onClick={() => setIsMobileProjectsOpen((open) => !open)}
+                >
+                  <span className={styles.drawerLink}>{copy.projects}</span>
+                  <ChevronDown
+                    size={18}
+                    className={styles.chevron}
+                    data-open={isMobileProjectsOpen ? "true" : "false"}
+                    aria-hidden="true"
+                  />
+                </button>
+                {isMobileProjectsOpen ? (
+                  <div className={styles.drawerAccordionPanel}>
+                    <div className={styles.drawerSubLinks}>
+                      {projectLinks.map((item) => (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          className={styles.drawerSubLink}
+                          onClick={handleCloseMenu}
+                        >
+                          {item.title}
+                        </Link>
+                      ))}
+                      <Link
+                        href="/projects"
+                        className={styles.drawerSubLinkAccent}
+                        onClick={handleCloseMenu}
+                      >
+                        {copy.viewArchive}
+                      </Link>
+                    </div>
+                    <p className={styles.drawerDisciplines}>
+                      {DISCIPLINES.join(" · ")}
+                    </p>
+                  </div>
+                ) : null}
               </div>
 
               {mainLinks.slice(1).map((item, index) => (
